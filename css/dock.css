@@ -1,0 +1,50 @@
+/* stats bar + parts dock (the resizable sidebar on desktop) */
+#stats,#dock{display:flex;overflow-x:auto;flex:none}
+#stats{background:var(--panel);border-top:1px solid var(--grid);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#stats div{--gc:var(--ok);position:relative;flex:1 0 88px;padding:4px 12px 8px;border-right:1px solid var(--grid);font-size:11px;line-height:14px;color:var(--mute);white-space:nowrap}
+#stats b{display:block;font-size:15px;line-height:20px}
+#stats div::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--gc) var(--f,0%),var(--grid) 0);visibility:hidden}
+#stats .s1::after,#stats .s2::after{visibility:visible}
+#stats .s1{--gc:var(--k1)}#stats .s1 b{color:var(--k1)}#stats .s2{--gc:var(--bad)}#stats .s2 b{color:var(--bad)}
+/* parts bar: graph paper tray with comic stickers */
+#dock{gap:12px;padding:20px 12px 12px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/16px 16px,var(--panel);border-top:3px solid var(--ok);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.cat{--c:#5fed83;position:relative;display:flex;flex-direction:column;padding:14px 8px 8px;border:3px solid var(--edge);border-radius:16px;background:color-mix(in srgb,var(--c) 9%,var(--panel));box-shadow:0 4px 0 var(--drop)}
+.cat>span{position:absolute;left:12px;top:-12px;padding:0 10px;border:2px solid var(--ink);border-radius:99px;background:var(--c);color:#0b0f0c;font-weight:600;font-size:12px;line-height:18px;box-shadow:0 2px 0 var(--drop)}
+.cat>div{display:flex;gap:8px}.cat{flex:none!important}
+.card{position:relative;flex:0 0 92px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;padding:7px 4px 7px;border:2px solid var(--edge);border-radius:12px;background:var(--card);color:var(--fg);font-weight:500;font-size:11px;line-height:14px;text-align:center;box-shadow:0 3px 0 var(--drop);transition:transform .1s,box-shadow .1s,background .15s;touch-action:pan-x}
+.card canvas{width:64px;height:64px;border-radius:10px;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--c) 30%,transparent),transparent 72%)}
+.card b{padding:0 8px;border:2px solid var(--ink);border-radius:99px;background:#f2cc60;color:#0b0f0c;font-size:12px;line-height:16px;box-shadow:0 2px 0 var(--drop)}
+.card b{white-space:nowrap}
+.pips{position:absolute;top:6px;left:6px;display:flex;gap:2px}.pips i{display:block;width:6px;height:6px;border:1.5px solid var(--edge);border-radius:2px}.pips i.on{background:var(--c);border-color:var(--ink)}
+@media (hover:hover){.card:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 6px 0 var(--drop);background:color-mix(in srgb,var(--c) 14%,var(--card))}}
+.card:active:not(:disabled){transform:translateY(2px);translate:none;box-shadow:0 1px 0 var(--drop)}
+.card:disabled{opacity:.62;cursor:not-allowed}.card:disabled b{background:var(--line);color:var(--mute)}
+.card.lock{border-style:dashed;filter:grayscale(1);opacity:.5}
+.card.max:disabled{opacity:1;cursor:default}.card.max b{background:var(--ok);color:var(--bg)}
+.lv{position:absolute;top:3px;left:3px;padding:0 4px;border:1.5px solid var(--ink);border-radius:99px;background:var(--c);color:#0b0f0c;font-weight:700;font-size:9px;line-height:13px}
+@media (hover:hover) and (pointer:fine) and (min-height:521px){
+.game{flex-direction:row}
+.game #dock{order:-1;width:var(--dock-w,176px);flex-direction:column;overflow:hidden auto;gap:18px;padding:18px 6px 10px;border:0;border-right:3px solid var(--ok)}
+.fa #dock{order:0;border-right:0;border-left:3px solid var(--ok)}.game #dock.off{display:none}
+.cat{padding:12px 4px 4px;border-radius:12px}.cat>div{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.card{padding:3px 2px 4px;gap:2px;font-size:10px;line-height:12px}.card canvas{width:48px;height:48px}.card b{font-size:10px;line-height:12px;padding:0 4px}
+}
+
+/* corner collapse/expand button is desktop-only */
+#dock-tg{display:none}
+/* desktop: drag the handle on the dock's inner edge to resize it */
+@media (hover:hover) and (pointer:fine) and (min-height:521px){
+.game{position:relative}
+#dock-rs{position:absolute;top:0;bottom:0;width:9px;left:calc(var(--dock-w,176px) - 4px);cursor:ew-resize;z-index:6}
+#dock-rs::after{content:"";position:absolute;top:50%;left:3.5px;translate:0 -50%;width:2px;height:64px;border-radius:2px;background:var(--line);transition:height .15s,background .15s}
+#dock-rs:hover::after,#dock-rs.drag::after{background:var(--ok);height:140px}
+.fa #dock-rs{left:auto;right:calc(var(--dock-w,176px) - 4px)}
+/* small corner button to collapse / expand the sidebar */
+#dock-tg{position:absolute;top:8px;z-index:7;width:24px;height:24px;padding:0;display:grid;place-items:center;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--mute);font-size:15px;line-height:1;box-shadow:none}#dock-tg:active:not(:disabled){translate:none;box-shadow:none}
+#dock-tg:hover{color:var(--fg);border-color:var(--ok)}
+.game #dock-tg{left:calc(var(--dock-w,176px) - 28px)}
+.fa .game #dock-tg{left:auto;right:calc(var(--dock-w,176px) - 28px)}
+.game:has(#dock.off) #dock-tg{left:8px;top:56px;color:var(--ok);border-color:var(--ok)}
+.fa .game:has(#dock.off) #dock-tg{left:auto;right:8px}
+.game:has(#dock.off) #dock-rs{display:none}
+}

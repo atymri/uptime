@@ -1,0 +1,20 @@
+/* header: brand - live HUD chips - primary actions - grouped overflow menu */
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px}
+.brand{display:flex;align-items:baseline;gap:8px;margin-right:auto;min-width:0}
+.brand strong{font-size:18px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+.hactions{display:flex;gap:8px;align-items:center;margin-left:auto;flex:none}
+/* one overflow menu for game / settings actions */
+.menu-wrap{position:relative;display:flex}
+#speed{height:36px;padding:0 14px}
+#gear{width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:20px;line-height:1}
+#set{position:absolute;top:calc(100% + 8px);right:0;z-index:12;display:grid;gap:2px;min-width:200px;padding:10px;background:var(--panel);border:2px solid var(--line);border-radius:12px;box-shadow:0 6px 0 var(--drop)}
+#set[hidden]{display:none}
+.menu-title{margin:6px 6px 2px;font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
+#set button{display:block;width:100%;margin:0;padding:7px 10px;border:0;border-radius:8px;background:none;box-shadow:none;text-align:left;font-weight:500}
+#set button:active:not(:disabled){translate:none;box-shadow:none}
+#set button:hover{background:color-mix(in srgb,var(--line) 40%,transparent)}
+#set button:focus-visible{outline:2px solid var(--ok);outline-offset:-2px}
+#set #theme .lbl{display:inline}
+/* play / pause / restart: square icon buttons, same sticker look as every other button */
+.mctl{width:36px;height:36px;padding:0;display:grid;place-items:center}
+.mctl svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;display:block}

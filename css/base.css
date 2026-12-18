@@ -1,0 +1,16 @@
+/* reset, app frame, chips, buttons */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/20px 'Mona Sans',Vz,system-ui,sans-serif}
+html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+@media (pointer:coarse){button{min-height:40px}}
+.game{height:100%;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.main{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
+.chip{background:var(--panel);border:2px solid var(--line);border-radius:99px;padding:3px 12px}b{font-family:'JetBrains Mono',Vz,monospace;font-weight:500;color:var(--ok)}
+.hp{display:inline-block;width:110px;height:10px;background:var(--line);border-radius:9px;overflow:hidden}.hp i{display:block;height:100%;background:var(--ok)}
+/* buttons: one comic "sticker" system: solid edge, hard drop shadow, press-in on tap */
+button{font:600 14px/20px 'Mona Sans',Vz,system-ui,sans-serif;color:var(--fg);background:var(--btn);border:2px solid var(--edge);border-radius:10px;padding:6px 14px;cursor:pointer;box-shadow:0 3px 0 var(--drop);transition:background .15s,translate .06s,box-shadow .06s}
+.go{background:var(--go);color:#fff;border-color:color-mix(in srgb,var(--go) 45%,#000)}
+@media (hover:hover){button:hover:not(:disabled){background:color-mix(in srgb,var(--ok) 16%,var(--btn))}.go:hover:not(:disabled){background:color-mix(in srgb,#fff 14%,var(--go))}}
+button:active:not(:disabled){translate:0 2px;box-shadow:0 1px 0 var(--drop)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--ok);outline-offset:3px}

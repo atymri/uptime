@@ -1,0 +1,30 @@
+/* short screens, RTL (Persian) overrides */
+@media (max-height:520px){
+.game{flex-direction:row}
+header{gap:5px;padding:3px 8px}.brand{display:none}
+.chip{padding:0 8px;font-size:12px;line-height:20px}.hp{width:56px;height:8px}
+button{padding:3px 10px;min-height:32px;font-size:12px;line-height:18px;box-shadow:0 2px 0 var(--drop)}.mctl,#gear{width:32px;height:32px;padding:0}#speed{height:32px;padding:0 10px}#theme .lbl{display:none}#hud .chip:nth-child(3){display:none}
+.stage{min-height:0}
+#log{top:6px;left:6px;padding:6px 8px;max-width:min(300px,42%);font-size:11px;line-height:15px}
+#side{top:6px;right:6px;width:196px;padding:8px}#side p{margin:4px 0}
+#start{bottom:8px;font-size:15px;padding:6px 20px}
+#zoom{left:6px;bottom:6px}
+#stats div{flex:1 0 auto;padding:1px 8px 4px;font-size:10px;line-height:15px}#stats b{display:inline;margin-left:4px;font-size:11px;line-height:15px}#stats div::after{left:8px;right:8px;bottom:1px;height:2px}
+#dock{width:190px;flex-direction:column;overflow:hidden auto;gap:18px;padding:16px 8px 10px;border-top:0;border-left:3px solid var(--ok)}
+.cat{flex:none!important;padding:12px 5px 5px;border-radius:12px}.cat>span{left:8px;top:-10px;font-size:11px;line-height:16px}
+.cat>div{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.card{padding:3px 2px 4px;font-size:10px;line-height:12px;gap:2px;touch-action:pan-y}.card canvas{width:44px;height:44px}.card b{font-size:10px;line-height:12px;padding:0 4px;border-width:1.5px}
+.pips{top:4px;left:4px;gap:1px}.pips i{width:4px;height:4px;border-width:1px}
+#over>div{padding:16px}
+.mascot{width:72px;height:72px}.end h2,.news h2{font-size:18px;line-height:24px}.np canvas{width:48px;height:48px}.e503{font-size:46px}.nt{font-size:22px}.burst i{width:46px;height:46px;font-size:12px}
+.hello .mascot{width:60px;height:60px}.logo{font-size:32px;-webkit-text-stroke-width:6px}.hh{margin-bottom:8px}.strip{gap:8px;margin-bottom:8px}.pn{gap:4px;padding:6px}.pn canvas{width:44px;height:44px}.pn p{font-size:11px;line-height:14px}.oops{padding:6px 8px;margin-bottom:8px}.oops>strong{margin-bottom:4px}
+}
+html.fa,.fa body,.fa button{font-family:'Mona Sans',Vz,system-ui,sans-serif}.fa b{font-family:'JetBrains Mono',Vz,monospace}
+.fa :is(.e503,.nt,.burst i,.bubble,.end h2,.stk){font-family:Lz,sans-serif;font-weight:400}
+.fa :is(p,h2,#log,#side strong,#side button,.nt,.oops>strong,.stk,.bubble,.chip,#stats div,header button,#trash){direction:rtl}.fa #side button{text-align:right}
+@media (hover:hover) and (pointer:fine) and (min-height:521px){.fa #dock{direction:rtl}.fa .cat>span{left:auto;right:12px}}
+.fa .burst i{direction:rtl}.fa .er{direction:rtl;padding:1px 2px 1px 10px}.fa #stats b{direction:ltr;text-align:right}
+
+/* RTL menu items */
+.fa #set button{text-align:right}
+.fa .menu-title{text-align:right}

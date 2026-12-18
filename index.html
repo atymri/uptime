@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Uptime: a system design tower defense</title>
+<meta name="claude:search" content="Uptime is a comic-style tower defense game about system design. Buy servers, caches, load balancers, queues and database shards to survive fourteen waves of traffic and crashes. GitHub-inspired graph-paper look.">
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/header.css">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/dock.css">
+<link rel="stylesheet" href="css/overlays.css">
+<link rel="stylesheet" href="css/responsive.css">
+<script>{let t;try{t=localStorage.getItem('uptime-theme')}catch{}document.documentElement.dataset.theme=t=='light'||t=='dark'?t:matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'}</script>
+
+</head>
+<body>
+<div class="game"><div class="main"><header><div class="brand"><strong>Uptime</strong></div><span id="hud" style="display:contents"></span><div class="hactions"><button id="speed">Speed 1×</button><button id="rst" class="mctl" aria-label="Restart"></button><button id="pause" class="mctl" aria-label="Pause"></button><div class="menu-wrap"><button id="gear" aria-haspopup="true" aria-expanded="false" title="Menu">⋮</button><div id="set" hidden><div class="menu-title">Settings</div><button id="theme" aria-label="Switch between dark and light mode"></button><button data-lang></button></div></div></div></header>
+<div class="stage"><canvas id="c"></canvas><div id="log"></div><div id="side"></div><button id="start" class="go"></button><div id="act" hidden><button></button><button></button></div><div id="trash">🗑 Drop here to remove</div></div><div id="stats"></div></div><div id="dock"></div></div><div id="over"></div><canvas id="ghost" width="80" height="80"></canvas>
+<div id="rotate"><div class="intro"><span class="burst"><i>NEW!</i></span><canvas class="mascot" width="160" height="160"></canvas><div class="logo">Uptime</div><span class="bubble">Can you keep it online?</span><div class="strip"><div class="pn"><canvas width="160" height="160" data-k="users"></canvas><p>Visitors send requests.</p></div><div class="pn"><canvas width="160" height="160" data-k="cache"></canvas><p>Buy parts from the bar.</p></div><div class="pn"><canvas width="160" height="160" data-k="db"></canvas><p>Traffic grows every wave.</p></div></div><button id="fs" class="go">▶ Start game</button><p class="tip" id="turn" hidden>Now turn your phone sideways.</p><button data-lang></button></div></div>
+
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

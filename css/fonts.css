@@ -1,0 +1,4 @@
+/* Bundled Persian fonts, extracted from the original single-file build */
+@font-face{font-family:Vz;font-weight:100 400;src:url('../assets/fonts/vazirmatn-100-400.woff2') format('woff2')}
+@font-face{font-family:Vz;font-weight:500 900;src:url('../assets/fonts/vazirmatn-500-900.woff2') format('woff2')}
+@font-face{font-family:Lz;font-weight:400;src:url('../assets/fonts/lalezar-400.woff2') format('woff2')}
