@@ -7,18 +7,18 @@ function sim(dt){
  for(const e of ev){
   if(e.type=='crash'){shout=e.what=='db'?'Database down!':'Server crashed!';banner=clock+1.8}
   else if(e.type=='lose')return end(false);
-  else if(e.type=='win')return end(true);
+  else if(e.type=='win'){if(S.mode==0)endlessUnlocked();else return end(true)}
   else if(e.type=='wave-start'){brief();panel();banner=clock+1.5;shout='';news()}
  }
 }
 // layout
 // layout: one column per role, in the order a request travels
-const ZONES=[['Sources',/^(users|x)/],['Edge',/^(cdn|waf|rl)$/],['Routing',/^(lb|ws)$/],['Server cluster',/^a\d/],['Services',/^(cache|si|q|wk)$/],['Data layer',/^(db|sb|r\d|s\d)$/]],MODS={ex:'Server cluster',gz:'Server cluster',cb:'Data layer',cp:'Data layer',hc:'Routing'};
+const ZONES=[['Sources',/^(users|x)/],['Edge',/^(cdn|waf|rl)$/],['Routing',/^(lb|ws)$/],['Server cluster',/^a\d/],['Services',/^(cache|si|q|wk)$/],['Data layer',/^(db|sb|idx|r\d|s\d)$/]],MODS={ex:'Server cluster',gz:'Server cluster',cb:'Data layer',cp:'Data layer',hc:'Routing'};
 let B={},hov=null,pick=null;
 
 function nodes(){const L=S.L,ks=['users'],o={};['xapi','xmob','xbot'].forEach((k,i)=>S.wave>=9+i&&ks.push(k));
  for(const k of['cdn','waf','rl','lb','ws'])if(L[k])ks.push(k);for(let i=0;i<appN();i++)ks.push('a'+i);
- for(const k of['cache','si','q'])if(L[k])ks.push(k);if(L.q)ks.push('wk');ks.push('db');if(L.sb)ks.push('sb');for(let i=0;i<L.rep;i++)ks.push('r'+i);for(let i=1;i<nsh();i++)ks.push('s'+i);
+ for(const k of['cache','si','q'])if(L[k])ks.push(k);if(L.q)ks.push('wk');ks.push('db');if(L.sb)ks.push('sb');if(L.idx)ks.push('idx');for(let i=0;i<L.rep;i++)ks.push('r'+i);for(let i=1;i<nsh();i++)ks.push('s'+i);
  const Z=ZONES.map(([n,re])=>[n,ks.filter(k=>re.test(k)),n=='Server cluster'?5:4]).filter(z=>z[1].length),rows=Math.max(3,...Z.map(z=>z[0]=='Services'?0:Math.min(z[2],z[1].length))),y0=Math.min(250-(rows-1)*56,L.si?10:L.cache?122:250),y1=Math.max(250+(rows-1)*56,L.q?490:250),top=y0-50,lh=y1+72-top;
  let x=0,mods=false;Z.forEach(([n,l,per])=>{const w=Math.ceil(l.length/per)*108+16;l.forEach((k,i)=>{const cl=i/per|0,m=Math.min(per,l.length-cl*per);o[k]=[x+62+cl*108,n=='Services'?{cache:122,si:10,q:378,wk:490}[k]:250+(i%per-(m-1)/2)*112]});
   Object.keys(MODS).filter(k=>MODS[k]==n&&L[k]).forEach((k,i)=>{o[k]=[x+w/2+(i?40:-40),top+lh+30];mods=true});x+=w+44});
@@ -37,3 +37,8 @@ function spawn(){const m=S.m,L=S.L,mx=[...m.mix,...m.xs];if(!mx.length||!m.loads
  if(t==0&&L.cache){p.push('cache');if(rnd()<m.hit)return done()}
  p.push('db');const d=['db'];if(t!=1)for(let k=0;k<L.rep;k++)d.push('r'+k);for(let k=1;k<nsh();k++)d.push('s'+k);
  const q=d[rnd()*d.length|0];if(q!='db')p.push(q);done((S.dbDown?!(t==0&&S.L.rep):rnd()>m.dok)?500:0)}
+
+// beating all 14 campaign waves keeps the same system and rolls straight into Endless
+function endlessUnlocked(){S.mode=2;S.wave++;S.t=0;S.money+=45;S.warm=Math.max(S.warm,.6);brief();panel();hud();
+ overRedraw=endlessUnlocked;paused=true;setPause();$('over').style.display='grid';
+ $('over').innerHTML=`<div class="news cleared"><div class="nh"><span class="burst"><i>🏆</i></span><h2 class="nt">${t('ui.cleared')}</h2></div><p class="clr">${t('ui.clearedDesc')}</p><button class="go" data-ok="1">${t('ui.letsGo')}</button></div>`}

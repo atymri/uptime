@@ -19,7 +19,7 @@ function server(u){const hot=u>1,glow=hot?'#ff7b72':u>.8?'#f2cc60':'#5fed83';
  poly(hot?'#ff7b72':'#b6c2cf',[-27,-30],[17,-30],[17,32],[-27,32]);
  for(let i=0;i<4;i++)poly(ink,[20,-20+i*9],[26,-25+i*9],[26,-23+i*9],[20,-18+i*9]);
  box(-5,-12,36,28,'#0d1117',5);c.fillStyle=glow;
- if(hot){text('× ×',-5,-9,17,glow,ink)}else{const h=clock%3<.12?2:7;c.fillRect(-15,-19,6,h);c.fillRect(-1,-19,6,h)}
+ if(hot){text('× ×',-5,-9,17,glow,ink)}else{const h=c==g&&clock%3<.12?2:7;c.fillRect(-15,-19,6,h);c.fillRect(-1,-19,6,h)}
  c.beginPath();hot||u>.8?c.arc(-5,-1,5,Math.PI,0):c.arc(-5,-8,6,.4,Math.PI-.4);c.lineWidth=2.5;c.strokeStyle=glow;c.stroke();
  for(const y of[10,22]){box(-5,y,36,9,'#57606a',2);for(let i=0;i<3;i++){c.fillStyle=(clock*6+i+y|0)%3?glow:'#fff';c.fillRect(-19+i*6,y-2,3,4)}c.fillStyle=ink;c.fillRect(3,y-1,8,2)}
  }
@@ -54,7 +54,7 @@ function node(k,x,y){if(MODS[k]){g.save();g.translate(x,y);g.scale(.55,.55);art(
  g.translate(u>1?Math.sin(clock*40)*2:0,Math.sin(clock*2.5+x)*2);g.scale(z,z);art(k,u||0);g.restore();
  if(u>1)for(let i=0;i<3;i++){const t=(clock+i/3)%1;g.globalAlpha=1-t;dot(x+i*14-14,y-42-t*24,4+t*5,'#c9d1d9');g.globalAlpha=1}
  if(age<.8&&clock>1)text(t('status.pop'),x+34,y-36-age*14,20,T.warn);
- const name=/^a\d/.test(k)?t('status.server',(+k.slice(1)+1))+' · '+t('size.'+Math.min(S.L.v,5)):/^r\d/.test(k)?t('status.replica')+' '+(+k.slice(1)+1):/^s\d/.test(k)?t('status.shard')+' '+(+k.slice(1)+1)+'/'+nsh():{users:t('status.users'),db:t('status.database'),cache:t('status.cache',S.L.cache),lb:t('status.balancer'),cdn:t('status.cdn'),q:t('status.queue',S.queue|0),wk:t('status.workers',S.L.wk+1),rl:t('status.limiter'),cb:t('status.breaker'),ex:t('status.autoscaler'),cp:t('status.connpool'),gz:t('status.compression'),si:t('status.searchIndex'),ws:t('status.wsGateway'),waf:t('status.firewall'),xapi:t('status.partnerApi'),xmob:t('status.mobileApp'),xbot:t('status.botnet'),sb:t('status.standby')}[k]||k;
+ const name=/^a\d/.test(k)?t('status.server',(+k.slice(1)+1))+' · '+t('size.'+Math.min(S.L.v,5)):/^r\d/.test(k)?t('status.replica')+' '+(+k.slice(1)+1):/^s\d/.test(k)?t('status.shard')+' '+(+k.slice(1)+1)+'/'+nsh():{users:t('status.users'),db:t('status.database'),cache:t('status.cache',S.L.cache),lb:t('status.balancer'),cdn:t('status.cdn'),q:t('status.queue',S.queue|0),wk:t('status.workers',S.L.wk+1),rl:t('status.limiter'),cb:t('status.breaker'),ex:t('status.autoscaler'),cp:t('status.connpool'),gz:t('status.compression'),si:t('status.searchIndex'),ws:t('status.wsGateway'),waf:t('status.firewall'),xapi:t('status.partnerApi'),xmob:t('status.mobileApp'),xbot:t('status.botnet'),sb:t('status.standby'),idx:t('status.index')}[k]||k;
  text(dead?t('status.crashed'):u>1?t('status.overloaded'):name,x,y+54,12,u>1?T.bad:T.fg);
  if(u!=null){box(x,y+64,60,8,'#353d37',4);g.fillStyle=u>1?'#ff7b72':u>.8?'#f2cc60':'#5fed83';g.fillRect(x-28,y+62,56*Math.min(1,u),4)}}
 
@@ -64,7 +64,7 @@ function edges(N){const e=[],link=(a,b,k=0)=>e.push([a,b,k]),A=Object.keys(N).fi
  src.forEach(x=>link(x,'CL'));A.forEach(a=>{link('CL',a);link(a,'CR')});link('CR','db');
  if(N.cache){link('CR','cache',1);link('cache','db',1)}if(N.q){link('CR','q',2);link('q','wk',2);link('wk','db',2)}if(N.si){link('CR','si',1);link('db','si',3)}
  const first=N.rl?'rl':N.lb?'lb':'CL';if(N.waf)link('waf',first);for(const s of['xapi','xbot'])if(N[s])link(s,N.waf?'waf':first);if(N.xmob)link('xmob',N.ws?'ws':first);if(N.ws)link('ws','CL');
- for(const k in N)if(/^[rs]\d/.test(k))link('db',k,3);if(N.sb)link('db','sb',3);return e}
+ for(const k in N)if(/^[rs]\d/.test(k))link('db',k,3);if(N.sb)link('db','sb',3);if(N.idx)link('db','idx',3);return e}
 // right-angle wires: turn in the gaps between columns, go around parts that are in the way
 function route(a,b,obs,ja,jb){const dx=b[0]-a[0],d=Math.sign(dx),half=Math.min(84,Math.abs(dx)/2);
  if(Math.abs(dx)<60){const x=Math.max(a[0],b[0])+58;return[a,[x,a[1]],[x,b[1]],b]}

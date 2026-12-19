@@ -25,7 +25,7 @@ function arrange(){S.pos={};cam={z:1,x:0,y:0}}
 const pc=x=>Math.round(x*100)+'%',sev=(v,w,b)=>v>b?2:v>w?1:0;
 function hud(){const m=S.m;if(!m.c)return;
  $('hud').innerHTML=`<span class="chip">${t('ui.wave')} <b>${S.wave+1}${S.mode<2?'/14':''}</b> · <b>${30-S.t|0}s</b></span><span class="chip">🪙 <b>${fmt(S.money)}</b></span><span class="chip">${t('ui.served')} <b>${fmt(S.served)}</b></span><span class="chip" title="${t('ui.budgetTip')}">🛡 <span class="hp"><i style="width:${S.hp}%"></i></span> <b>${Math.ceil(S.hp)}</b></span>`;
- $('stats').innerHTML=[[t('live.requests'),fmt(m.rps),0,null],[t('live.response'),(m.p50|0)+' ms',sev(m.p95,200,300),m.p95/450],[t('live.p95'),(m.p95|0)+' ms',sev(m.p95,200,300),m.p95/450],[t('live.p99'),(m.p99|0)+' ms',sev(m.p99,300,450),m.p99/600],[t('live.errors'),pc(m.err),sev(m.err,.01,.03),m.err/.1],[t('live.uptime'),(m.uptime*100).toFixed(2)+'%',sev(1-m.uptime,.001,.01),(1-m.uptime)/.03],[t('live.cpu'),pc(m.cpu),sev(m.cpu,.7,.9),m.cpu],[t('live.database'),pc(m.udb),sev(m.udb,.7,.9),m.udb],[t('live.connections'),(m.conns|0)+'/'+m.maxConn,sev(m.conn,.8,1),m.conn],[t('live.balancer'),S.L.lb?pc(m.lb):t('live.none'),sev(m.lb,.8,1),S.L.lb?m.lb:null],[t('live.cacheHit'),S.L.cache?pc(m.hit)+' / '+pc(1-m.hit):t('live.none'),0,S.L.cache?m.hit:null],[t('live.queue'),fmt(S.queue),sev(S.queue,120,200),S.queue/300],[t('live.stale'),pc(m.stale),sev(m.stale,.05,.1),m.stale/.3],[t('live.cost'),m.up.toFixed(1)+'/s',0,null]].map(([a,b,x,f])=>`<div class="${x?'s'+x:''}${f==null?' nf':''}" style="--f:${Math.min(1,f||0)*100}%">${a}<b>${b}</b></div>`).join('');
+ $('stats').innerHTML=[[t('live.requests'),fmt(m.rps),0,null],[t('live.response'),(m.p50|0)+' ms',sev(m.p95,200,300),m.p95/450],[t('live.p95'),(m.p95|0)+' ms',sev(m.p95,200,300),m.p95/450],[t('live.p99'),(m.p99|0)+' ms',sev(m.p99,300,450),m.p99/600],[t('live.errors'),pc(m.err),sev(m.err,.01,.03),m.err/.1],[t('live.uptime'),(m.uptime*100).toFixed(2)+'%',sev(1-m.uptime,.001,.01),(1-m.uptime)/.03],[t('live.cpu'),pc(m.cpu),sev(m.cpu,.7,.9),m.cpu],[t('live.database'),pc(m.udb),sev(m.udb,.7,.9),m.udb],[t('live.connections'),(m.conns|0)+'/'+m.maxConn,sev(m.conn,.8,1),m.conn],[t('live.balancer'),S.L.lb?pc(m.lb):t('live.none'),sev(m.lb,.8,1),S.L.lb?m.lb:null],[t('live.cacheHit'),S.L.cache?pc(m.hit)+' / '+pc(1-m.hit):t('live.none'),0,S.L.cache?m.hit:null],[t('live.queue'),fmt(S.queue),sev(S.queue,120,200),S.queue/300],[t('live.stale'),pc(m.stale),sev(m.stale,.05,.1),m.stale/.3],[t('live.cost'),m.up.toFixed(1)+'/s',0,null]].filter((_,i)=>[1,1,1,1,1,1,1,m.udb>.6||S.L.cache||S.L.rep||S.L.shard,m.conn>.7,S.L.lb,S.L.cache,S.L.q,S.L.rep,0][i]).map(([a,b,x,f])=>`<div class="${x?'s'+x:''}${f==null?' nf':''}" style="--f:${Math.min(1,f||0)*100}%">${a}<b>${b}</b></div>`).join('');
  const l=$('live');if(l)l.innerHTML={users:m.mix.map((x,i)=>`<span style="color:${COL[i]}">■</span> ${t(TYPE[i])} ${pc(x)}`).join('<br>'),
   app:t('live.appLine',t('size.'+Math.min(S.L.v,5)),cap(),t(appN()==1?'live.oneServer':'live.servers',appN()),(m.usl||1).toFixed(1),pc(m.cpu)),
   db:t('live.dbLine',pc(m.ur),pc(m.wdb),(m.conns|0),m.maxConn),
@@ -34,7 +34,7 @@ function hud(){const m=S.m;if(!m.c)return;
   ex:t('live.exLine',Math.round((m.ex||0)*100),Math.min(100,S.L.ex*20)),cp:t('live.cpLine',20,(20/(1+.8*S.L.cp)).toFixed(1)),
   gz:t('live.imagesLess'),si:t('live.used',pc(m.us)),ws:t('live.used',pc(m.uw)),waf:t('live.blocking',pc(BLOCK[S.L.waf])),
   rep:t('live.repLine',(m.lag||0).toFixed(1),pc(m.stale)),shard:t('live.shardLine',m.shards||1,(m.shardEff||1).toFixed(1)),
-  sb:S.dbDown?t('status.takingOver'):t('status.inSync'),hc:t('status.checking'),
+  idx:t('live.idxLine'),sb:S.dbDown?t('status.takingOver'):t('status.inSync'),hc:t('status.checking'),
   xapi:t('live.xapiLine',pc(m.xs[0])),xmob:t('live.xmobLine',pc(m.xs[1])),xbot:t('live.xbotLine',pc(m.xs[2]),pc(BLOCK[S.L.waf]||0))}[sel]||'';
  for(const b of $('dock').querySelectorAll('[data-buy]'))b.disabled=!can(b.dataset.buy)}
 function buy(k,p){if(!can(k))return;S.money-=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;$('log').innerHTML=t('log.deployed',partName(k),partDesc(k));panel();if(S.auto)arrange()}
@@ -59,43 +59,44 @@ onpointerup=e=>{ptr.delete(e.pointerId);const d=drag;if(!d)return;const hitEl=do
  if(d.pan){if(!d.moved){sel=am=null;panel()}}else if(d.node){if(hitEl==bin&&d.moved)remove(upg(d.node),d.node);else if(!d.moved){sel=group(d.node);selK=kind(d.node);pick=am=d.node;panel()}}else if(!d.moved)buy(d.k);else if(hitEl==cv)buy(d.k,pt(e))};
 onpointercancel=e=>{ptr.delete(e.pointerId);drop()};
 function ready(){am=null;cam={z:1,x:0,y:0};paused=true;sel=null;S.P=[];$('start').style.display='block';$('start').textContent=t('ui.start');setPause();panel()}
-$('start').onclick=()=>{paused=false;banner=clock+1.5;$('start').style.display='none';setPause()};
+$('start').onclick=()=>{$('start').style.display='none';const go=()=>{paused=false;banner=clock+1.5;setPause()};if(typeof startTour=='function'&&!tourSeen())startTour(go);else go()};
 $('pause').onclick=e=>{if($('start').style.display!='none')return;paused=!paused;setPause()};
 $('speed').onclick=e=>{speed=speed%4?speed*2:1;e.target.textContent=t('ui.speed',speed)};
 let overRedraw=null;
-function show(h,cls='',redraw=null){overRedraw=redraw;paused=true;$('start').style.display='none';$('over').style.display='grid';const b=(m,k)=>`<button${S.mode==m?' class="go"':''} data-m="${m}">${t(k)}</button>`;$('over').innerHTML=`<div class="${cls}">${h}<div class="mbtns">${b(0,'ui.modeCampaign')}${b(1,'ui.modeChallenge')}${b(2,'ui.modeEndless')}</div></div>`;for(const el of $('over').querySelectorAll('button[data-m]'))el.style.setProperty('--tilt',(Math.random()*3.4-1.7).toFixed(2)+'deg')}
+let overDismiss=null;function show(h,cls='',redraw=null){overDismiss=null;overRedraw=redraw;paused=true;$('start').style.display='none';$('over').style.display='grid';const b=(m,k)=>`<button${S.mode==m?' class="go"':''} data-m="${m}">${t(k)}</button>`;$('over').innerHTML=`<div class="${cls}">${h}<div class="mbtns">${b(0,'ui.modeCampaign')}${b(1,'ui.modeChallenge')}${b(2,'ui.modeEndless')}</div></div>`;for(const el of $('over').querySelectorAll('button[data-m]'))el.style.setProperty('--tilt',(Math.random()*3.4-1.7).toFixed(2)+'deg')}
 const mascot=(el,u)=>{c=el.getContext('2d');c.clearRect(0,0,160,160);c.save();c.translate(80,90);c.scale(1.7,1.7);art('a0',u);c.restore();c=g};
-function end(win){const m=S.m,E=win?[200,'end.keptIt','end.keptItBubble','']:
-S.dbDown?[500,'end.http500','end.dbCrashed','end.dbCrashedHint']:
- S.down?[502,'end.http502','end.serverDied','end.serverDiedHint']:
- S.queue>=299?[507,'end.http507','end.queueBurst','end.queueBurstHint']:
-m.conn>1.2?[500,'end.http500','end.tooManyConnections','end.tooManyConnectionsHint']:
-m.lb>1.2?[429,'end.http429','end.lbOverloaded','end.lbOverloadedHint']:
-m.udb>1?[500,'end.http500','end.dbDrowning','end.dbDrowningHint']:
+function end(win){const m=S.m,why=S.cause||'app',E=win?[200,'end.keptIt','end.keptItBubble','']:
+// blame the thing that really ate the error budget (S.cause, tracked by the engine), not just the last frame
+why=='db'?(S.dbDown?[500,'end.http500','end.dbCrashed','end.dbCrashedHint']:[500,'end.http500','end.dbDrowning','end.dbDrowningHint']):
+why=='conn'?[500,'end.http500','end.tooManyConnections','end.tooManyConnectionsHint']:
+why=='queue'?[507,'end.http507','end.queueBurst','end.queueBurstHint']:
+why=='thr'?(m.lb>1?[429,'end.http429','end.lbOverloaded','end.lbOverloadedHint']:[429,'end.http429','end.tooManyAtOnce','end.tooManyAtOnceHint']):
+why=='slow'?[408,'end.http408','end.slowTail','end.slowTailHint']:
+S.down?[502,'end.http502','end.serverDied','end.serverDiedHint']:
 m.cpu>=.95?(S.L.lb?[502,'end.http502','end.serversGaveUp','end.serversGaveUpHint']:[504,'end.http504','end.waited','end.waitedHint']):
-m.thr>.3?[429,'end.http429','end.tooManyAtOnce','end.tooManyAtOnceHint']:
-m.p95>300?[408,'end.http408','end.slowTail','end.slowTailHint']:
 [503,'end.http503','end.fellOver','end.fellOverHint'];
  show(`<span class="bubble">${t(E[2])}</span><canvas class="mascot" width="160" height="160"></canvas><div class="e503">${E[0]}</div><h2>${t(E[1])}</h2><div><span class="stk">${t('end.requestsServed',fmt(S.served))}</span><span class="stk">${t('end.waveN',S.wave+1)}</span></div>${E[3]?`<p class="hint">${t(E[3])}</p>`:''}`,'end'+(win?' win':''),()=>end(win));mascot($('over').querySelector('.mascot'),win?0:2)}
 const pic=(el,k)=>{c=el.getContext('2d');c.clearRect(0,0,160,160);c.save();c.translate(80,92);c.scale(2,2);art(k);c.restore();c=g};
-// every new wave brings new parts: pause and show what they are.
-// On phones (short touch screens) several parts are shown one at a time with a Next button; desktop shows them all at once.
-const mobNews=matchMedia('(pointer:coarse) and (max-height:520px)');
-let newsKs=[],newsI=0;
-const newsPart=k=>{const info=(INFO[kind(k)]||[])[1];return`<div class="np"><canvas width="160" height="160" data-k="${k}"></canvas><div><strong>${partName(k)}</strong><p>${info?infoText(kind(k)):partDesc(k)}</p>${info?`<p class="tip">${partDesc(k)}</p>`:''}</div></div>`};
-const newsBtn=more=>more?`<button class="go" data-next="1">${t('ui.next')}</button>`:`<button class="go" data-ok="1">${t('ui.letsGo')}</button>`;
-const newsFoot=()=>`<span class="dots" role="img" aria-label="${newsI+1} / ${newsKs.length}">${newsKs.map((_,i)=>`<i${i==newsI?' class="on"':''}></i>`).join('')}</span>${newsBtn(newsI<newsKs.length-1)}`;
-function newsPics(){for(const e of $('over').querySelectorAll('[data-k]'))pic(e,e.dataset.k)}
-function news(){const ks=Object.keys(U).filter(k=>U[k][1]===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length||!S.wave)return;newsKs=ks;newsI=0;overRedraw=newsDraw;paused=true;setPause();$('over').style.display='grid';newsDraw()}
-function newsDraw(){const ks=newsKs,step=mobNews.matches&&ks.length>1;newsI=Math.min(newsI,ks.length-1);
- $('over').innerHTML=`<div class="news${step?' step':''}"><div class="nh"><span class="burst"><i>${t('ui.new')}</i></span><h2 class="nt">${ks.length>1?t('ui.partsUnlocked'):t('ui.partUnlocked')}</h2></div><div class="nps">${(step?[ks[newsI]]:ks).map(newsPart).join('')}</div>${step?`<div class="nf">${newsFoot()}</div>`:newsBtn(false)}</div>`;
- newsPics()}
-// "Next" on phones: swap only the part and the footer, so the popup itself doesn't re-animate
-function newsNext(){const nps=$('over').querySelector('.nps'),nf=$('over').querySelector('.nf');if(!nps||!nf)return;newsI=Math.min(newsI+1,newsKs.length-1);nps.innerHTML=newsPart(newsKs[newsI]);nps.scrollTop=0;nf.innerHTML=newsFoot();newsPics()}
-// rotating / resizing while the popup is open: redraw in the right mode (keeps the current part)
-const newsMq=()=>{if(overRedraw===newsDraw)newsDraw()};
-if(mobNews.addEventListener)mobNews.addEventListener('change',newsMq);else if(mobNews.addListener)mobNews.addListener(newsMq);
-$('over').onclick=e=>{if(e.target.dataset.m){overRedraw=null;reset(+e.target.dataset.m);sim(.001);ready()}else if(e.target.dataset.ok){overRedraw=null;$('over').style.display='none';paused=false;setPause()}else if(e.target.dataset.next)newsNext()};
+// every new wave brings new parts: pause and show what they are
+let newsPage=0,newsDir=0;
+function news(){const ks=Object.keys(U).filter(k=>U[k][1]===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length||!S.wave)return;newsPage=0;newsDir=0;newsDraw()}
+// one new part per page, with arrows + dots; arrows mirror in Persian (RTL)
+function newsDraw(){const ks=Object.keys(U).filter(k=>U[k][1]===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length)return;
+ overRedraw=newsDraw;paused=true;setPause();$('over').style.display='grid';
+ const rtl=tLang()=='fa',n=ks.length,pg=Math.max(0,Math.min(n-1,newsPage)),k=ks[pg],info=(INFO[kind(k)]||[])[1],last=pg==n-1;newsPage=pg;
+ const back='◀',fwd='▶';
+ const foot=n<2?`<button class="go" data-ok="1">${t('ui.letsGo')}</button>`:
+  `<button class="arr" data-np="-1" aria-label="${t('ui.prev')}"${pg?'':' disabled'}>${back}</button><span class="dots">${ks.map((_,i)=>`<i${i==pg?' class="on"':''}></i>`).join('')}</span>${last?`<button class="go" data-ok="1">${t('ui.letsGo')}</button>`:`<button class="arr go" data-np="1" aria-label="${t('ui.next')}">${fwd}</button>`}`;
+ $('over').innerHTML=`<div class="news"><div class="nh"><span class="burst"><i>${t('ui.new')}</i></span><h2 class="nt">${n>1?t('ui.partsUnlocked'):t('ui.partUnlocked')}</h2></div><div class="nps"${newsDir?` data-dir="${newsDir}"`:''}><div class="np"><canvas width="160" height="160" data-k="${k}"></canvas><div><strong>${partName(k)}</strong><p>${info?infoText(kind(k)):partDesc(k)}</p>${info?`<p class="tip">${partDesc(k)}</p>`:''}</div></div></div><div class="nf">${foot}</div></div>`;
+ for(const e of $('over').querySelectorAll('[data-k]'))pic(e,e.dataset.k)}
+const newsGo=d=>{newsPage+=d;newsDir=d;newsDraw()};
+$('over').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(b&&!b.disabled)newsGo(+b.dataset.np)});
+document.addEventListener('keydown',e=>{if(!$('over').querySelector('.news [data-np]')||tourI>=0)return;
+ if(e.key=='ArrowRight'||e.key=='ArrowLeft'){const fwd=e.key=='ArrowRight';if(fwd&&newsPage<$('over').querySelectorAll('.dots i').length-1)newsGo(1);else if(!fwd&&newsPage>0)newsGo(-1)}});
+{let sx=null;$('over').addEventListener('pointerdown',e=>{sx=e.target.closest('.nps')?e.clientX:null});
+ $('over').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)<50)return;const fwd=dx<0,N=$('over').querySelectorAll('.dots i').length;
+  if(fwd&&newsPage<N-1)newsGo(1);else if(!fwd&&newsPage>0)newsGo(-1)})}
+$('over').onclick=e=>{if(e.target===$('over')&&overDismiss)return overDismiss();if(e.target.dataset.m){askPrev=null;overDismiss=null;overRedraw=null;reset(+e.target.dataset.m);sim(.001);ready()}else if(e.target.dataset.ok){overRedraw=null;$('over').style.display='none';paused=false;setPause()}};
 
 // same condition as the CSS rule that shows the rotate screen
 const rot=matchMedia('(orientation:portrait) and (pointer:coarse) and (max-width:700px)');
@@ -105,10 +106,10 @@ paint(theme);$('theme').onclick=()=>{const th=theme=='dark'?'light':'dark';paint
 $('fs').onclick=async()=>{if($('over').style.display!='none'&&$('over').querySelector('.hello')){$('over').style.display='none';paused=false;banner=clock+1.5;setPause()}
  try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch{$('turn').hidden=false}};
 
-function welcome(){show(`<div class="hh"><canvas class="mascot" width="160" height="160"></canvas><div><div class="logo">Uptime</div><p>${t('ui.welcome.p1')} ${t('ui.welcome.p1b')}</p></div></div>
-<div class="strip">${[['users',t('ui.welcome.p2')+' '+t('ui.welcome.p2b')],['cache',t('ui.welcome.p3')+' '+t('ui.welcome.p3b')],['db',t('ui.welcome.p4')+' '+t('ui.welcome.p4b')]].map(([k,t],i)=>`<div class="pn"><i>${i+1}</i><canvas width="160" height="160" data-k="${k}"></canvas><p>${t}</p></div>`).join('')}</div>
-<div class="oops"><strong>${t('ui.welcome.p5')}</strong><div>${[['429','ui.err429'],['500','ui.err500'],['502','ui.err502'],['504','ui.err504'],['408','ui.err408'],['507','ui.err507'],['503','ui.err503']].map(([n,k])=>`<span class="er"><b>${n}</b>${t(k)}</span>`).join('')}</div><p>${t('ui.welcome.p5b')}</p></div>
-<p class="tip">${t('ui.welcome.p6')} ${t('ui.welcome.p6b')}</p>`,'hello',welcome);
+function welcome(){show(`<div class="hh"><canvas class="mascot" width="160" height="160"></canvas><div class="hb"><div class="logo">Uptime</div><span class="bubble">${t('ui.welcome.title')}</span></div></div>
+<div class="strip">${[['users','ui.w.1'],['cache','ui.w.2'],['db','ui.w.3']].map(([k,s],i)=>`<div class="pn"><i>${i+1}</i><canvas width="160" height="160" data-k="${k}"></canvas><p>${t(s)}</p></div>`).join('')}</div>
+<div class="oops"><span>🛡</span><strong>${t('ui.w.budget')}</strong></div>
+<p class="tip pick">${t('ui.w.pick')} 👇</p>`,'hello',welcome);
  mascot($('over').querySelector('.mascot'),0);for(const e of $('over').querySelectorAll('[data-k]'))pic(e,e.dataset.k)}
 
 /* ---- header overflow menu: one grouped menu for game + settings actions ---- */
@@ -160,7 +161,12 @@ function setPause(){const b=$('pause');b.innerHTML=paused?MICON.play:MICON.pause
  const tip=t(paused?'ui.resume':'ui.pause');b.title=tip;b.setAttribute('aria-label',tip)}
 $('rst').innerHTML=MICON.replay;
 const rstTip=()=>{const tip=t('ui.restart');$('rst').title=tip;$('rst').setAttribute('aria-label',tip)};
-rstTip();const startOverAsk=()=>show('<h2>'+t('ui.startOver')+'</h2><p>'+t('ui.startOverDesc')+'</p>','',startOverAsk);$('rst').onclick=startOverAsk;
+rstTip();let askPrev=null;
+const closeAsk=()=>{if(!askPrev)return;const p=askPrev;askPrev=null;overDismiss=null;overRedraw=null;$('over').style.display='none';$('over').innerHTML='';
+ if(p.redraw){p.redraw()}else{paused=p.paused;$('start').style.display=p.start;setPause()}};
+const startOverAsk=()=>{if(!askPrev)askPrev={paused,start:$('start').style.display,redraw:$('over').style.display!='none'&&overRedraw!==startOverAsk?overRedraw:null};
+ show('<h2>'+t('ui.startOver')+'</h2><p>'+t('ui.startOverDesc')+'</p>','',startOverAsk);overDismiss=closeAsk};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&overDismiss)overDismiss()});$('rst').onclick=startOverAsk;
 document.addEventListener('click',e=>{if(e.target.closest('[data-lang]'))setTimeout(()=>{setPause();rstTip()})});
 setPause();
 function clearOverlay(){overRedraw=null}
@@ -169,6 +175,8 @@ function staticText(){const set=(s,v)=>{const e=document.querySelector(s);if(e)e
  set('#speed',t('ui.speed',speed));set('#trash',t('ui.trash'));set('#set .menu-title',t('ui.settings'));
  set('#rotate .burst i',t('ui.new'));set('#rotate .bubble',t('ui.welcome.title'));
  document.querySelectorAll('#rotate .strip .pn p').forEach((e,i)=>e.textContent=t(['ui.welcome.p2','ui.welcome.p3','ui.welcome.p4'][i]));
- set('#fs',t('ui.startGame'));set('#turn',t('ui.welcome.rotate'));
+ set('#fs',t('ui.startGame'));set('#tourbtn',t('ui.tourReplay'));set('#start',t('ui.start'));set('#turn',t('ui.welcome.rotate'));
+ set('#zoom [data-z="0"]',t('ui.center'));set('#zoom [data-z="arrange"]',t('ui.arrange'));
+ {const za=$('zoom').querySelector('[data-z="arrange"]');if(za)za.title=t('ui.arrange');const zi=$('zoom').querySelector('[data-z="1.25"]'),zo=$('zoom').querySelector('[data-z="0.8"]');if(zi)zi.setAttribute('aria-label',t('ui.zoomIn'));if(zo)zo.setAttribute('aria-label',t('ui.zoomOut'))}
  const g=$('gear');if(g){g.title=t('ui.menu');g.setAttribute('aria-label',t('ui.menu'))}}
 onLangChanged=()=>{paint(theme);brief();panel();hud();setPause();rstTip();staticText();if(overRedraw)overRedraw()};

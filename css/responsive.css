@@ -28,3 +28,13 @@ html.fa,.fa body,.fa button{font-family:'Mona Sans',Vz,system-ui,sans-serif}.fa 
 /* RTL menu items */
 .fa #set button{text-align:right}
 .fa .menu-title{text-align:right}
+/* new-parts popup: .news forces text-align:left, so the part titles, the yellow boxes and the descriptions under them stay left-aligned in Persian */
+.fa .news .np :is(strong,p){direction:rtl;text-align:right}
+
+/* side info panel: whole panel flips to RTL in Persian (title, text, buttons) */
+.fa #side{direction:rtl;text-align:right}
+.fa #side strong{display:block}
+.fa #side .tip,.fa #side .what,.fa #live{direction:rtl;text-align:right}
+.fa #side .usl{direction:ltr}
+.fa #side button{text-align:center}
+.fa #log{direction:rtl;text-align:right}

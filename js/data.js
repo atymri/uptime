@@ -42,7 +42,7 @@ ex:["part.ex.name",4,[90,150,240],.2,320,70,"part.ex.desc"],
 cp:["part.cp.name",6,[100,170,300,500],.15,775,300,"part.cp.desc"],
 gz:["part.gz.name",9,[150],.15,320,390,"part.gz.desc"],
 idx:["part.idx.name",6,[140],.12,0,0,"part.idx.desc"]};
-const GROUP={app:['v','h'],db:['db','rep','shard','idx','dw','bk'],q:['q','wk'],lb:['lb'],cache:['cache'],cdn:['cdn'],rl:['rl'],cb:['cb'],ex:['ex'],cp:['cp'],gz:['gz']};
+const GROUP={app:['v','h'],db:['db','rep','shard','idx'],idx:['idx'],q:['q','wk'],lb:['lb'],cache:['cache'],cdn:['cdn'],rl:['rl'],cb:['cb'],ex:['ex'],cp:['cp'],gz:['gz']};
 const COL=['#0969da','#bf3989','#d4a72c','#8250df','#bc4c00','#39c5cf','#2ea04f','#d1242f','#f778ba'],TYPE=['type.read','type.write','type.signin','type.image','type.job','type.search','type.live','type.bot','type.analytics'];
 let S,sel='app',selK='app',speed=1,paused=true,clock=0,last=0;
 
@@ -65,7 +65,7 @@ gz:['info.gz.name','info.gz.text'],
 idx:['info.idx.name','info.idx.text']};
 const kind=n=>n[0]=='a'?'app':/^r\d/.test(n)?'rep':/^s\d/.test(n)?'shard':n;
 const can=k=>unlocked(k)&&!(S.mode==1&&k=='v')&&(k!='wk'||S.L.q>0)&&(k!='hc'||S.L.lb>0)&&S.money>=price(k,S.L[k]);
-const CATS=[['cat.compute','#5fed83',['v','h','ex','lb']],['cat.data','#79c0ff',['db','cache','rep','cp','shard','si','sb','idx','dw','bk']],['cat.traffic','#f2cc60',['cdn','rl','cb','gz']],['cat.async','#ffa657',['q','wk']]];
+const CATS=[['cat.compute','#5fed83',['v','h','ex','lb']],['cat.data','#79c0ff',['db','cache','rep','cp','shard','si','sb','idx']],['cat.traffic','#f2cc60',['cdn','rl','cb','gz']],['cat.async','#ffa657',['q','wk']]];
 // waves 10-12: new sources, new request types, new parts.
 // EX = search, live, botnet, analytics as a fraction of base rps.
 const EV={12:[[8,'a'],[20,'a']],13:[[9,'db'],[21,'a']]},EX=[[.2,0,0,.1],[.15,.25,0,.15],[.15,.2,.6,.15]],BLOCK=[0,.75,.9,.97];
@@ -73,15 +73,12 @@ const EV={12:[[8,'a'],[20,'a']],13:[[9,'db'],[21,'a']]},EX=[[.2,0,0,.1],[.15,.25
 Object.assign(U,{sb:['part.sb.name',13,[200,320],.4,0,0,'part.sb.desc'],hc:['part.hc.name',13,[100,180],.1,0,0,'part.hc.desc'],
 si:['part.si.name',10,[150,260,420],.3,0,0,'part.si.desc'],
 ws:['part.ws.name',11,[140,240,380],.25,0,0,'part.ws.desc'],
-waf:['part.waf.name',12,[120,220,360],.2,0,0,'part.waf.desc'],
-dw:['part.dw.name',10,[180,320,520],.3,0,0,'part.dw.desc'],
-bk:['part.bk.name',12,[140,240],.12,0,0,'part.bk.desc']});
+waf:['part.waf.name',12,[120,220,360],.2,0,0,'part.waf.desc']});
 Object.assign(INFO,{sb:['info.sb.name','info.sb.text'],hc:['info.hc.name','info.hc.text'],
 si:['info.si.name','info.si.text'],
 ws:['info.ws.name','info.ws.text'],waf:['info.waf.name','info.waf.text'],
-dw:['info.dw.name','info.dw.text'],bk:['info.bk.name','info.bk.text'],
 xapi:['info.xapi.name','info.xapi.text'],xmob:['info.xmob.name','info.xmob.text'],xbot:['info.xbot.name','info.xbot.text'],xana:['info.xana.name','info.xana.text']});
-Object.assign(GROUP,{sb:['sb'],hc:['hc'],si:['si'],ws:['ws'],waf:['waf'],dw:['dw'],bk:['bk']});CATS[0][2].push('ws','hc');CATS[2][2].push('waf');
+Object.assign(GROUP,{sb:['sb'],hc:['hc'],si:['si'],ws:['ws'],waf:['waf']});CATS[0][2].push('ws','hc');CATS[2][2].push('waf');
 const ART={
 sb(){cyl('#9be9a8',0);dot(22,-20,11,'#fff');text('⇄',22,-15,15,ink,'#fff')},
 hc(){box(0,0,56,54,'#ff7b72',14);c.beginPath();[[-20,2],[-9,2],[-4,-13],[4,15],[9,2],[20,2]].forEach(p=>c.lineTo(...p));c.lineWidth=4;c.lineJoin=c.lineCap='round';c.strokeStyle='#fff';c.stroke()},

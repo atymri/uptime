@@ -18,7 +18,9 @@ function computeStep(S, dt, waveFn){
   const w = waveFn(S.wave), L = S.L;
   let rps = w.rps;
   if (S.wave == 1) rps *= .6 + .5 * S.t / 30;
-  if (S.wave == 2 && S.t % 10 > 7) rps *= 2.6;
+  if (S.wave == 2 && S.t % 10 > 7) rps *= 2;     // short bursts
+  // traffic ramps up over the first 5 s of every wave instead of jumping to full load
+  if (S.wave > 0) rps *= Math.min(1, .55 + .45 * S.t / 5);
 
   const [R, Wr, A, I, J] = w.mix.map(x => x * rps);
   const edge = L.cdn ? I * .9 : 0, img = I - edge;
@@ -97,8 +99,10 @@ function computeStep(S, dt, waveFn){
   const skew = L.shard ? 1 - .35 * (1 - 1 / shards) * (L.cache ? .35 : 1) : 1;
   const shardEff = shards * skew;
 
-  const dbR = w.q * f * (R * (1 - hit) + .5 * A + 3 * miss + bp);
-  const dbW = w.q * (2 * f * Wr + (L.q ? jobs : 2 * f * J));
+  // index: heavy queries stop being full scans and reads get cheaper, but every write also updates it
+  const qr = L.idx ? 1 + (w.q - 1) * .45 : w.q, ixR = L.idx ? .8 : 1, ixW = L.idx ? 1.15 : 1;
+  const dbR = qr * ixR * f * (R * (1 - hit) + .5 * A + 3 * miss + bp);
+  const dbW = w.q * ixW * (2 * f * Wr + (L.q ? jobs : 2 * f * J));
   const dbReadCap = dbcap() * shardEff * (1 + .8 * L.rep) * (1 + .15 * L.cp) * connFactor;
   const dbWriteCap = dbcap() * shardEff * .6 * (1 + .15 * L.cp) * connFactor;
   const ur = dbR / Math.max(1, dbReadCap), uwr = dbW / Math.max(1, dbWriteCap);
@@ -107,7 +111,7 @@ function computeStep(S, dt, waveFn){
   const touch = f * (R * (1 - hit) + Wr + A + (L.q ? 0 : J) + miss);
   const bk = S.dbDown ? f * (Wr + A + (L.q ? 0 : J) + (L.rep ? 0 : R * (1 - hit) + miss)) : touch * (1 - dok);
   const sh = L.cb ? bk * .7 : 0;
-  const failed = core * admit * (1 - aok) + bk - sh + over, thr = core * (1 - admit) + sh;
+  const failed = Math.max(0, core * admit * (1 - aok) + bk - sh + over), thr = core * (1 - admit) + sh;
   const ok = Math.max(0, all - failed - thr), bad = (failed + .3 * thr) / all;
 
   // replicas lag more when writes are heavy; that lag shows up as stale reads
@@ -116,35 +120,40 @@ function computeStep(S, dt, waveFn){
 
   const up = Object.keys(U).reduce((s, k) => s + L[k] * U[k][3], 0);
   const ua = hot * load * admit / Math.max(1, c);
-  const lat = (20 / (1 - .9 * Math.min(ua, .95)) + touch / Math.max(1, core) * 15 * w.q / (1 - .9 * Math.min(udb, .95)) + (L.q ? 0 : J / rps * 400) + Math.min(L.shard, 3) * 8
+  const lat = (20 / (1 - .9 * Math.min(ua, .95)) + touch / Math.max(1, core) * 15 * qr / (1 - .9 * Math.min(udb, .95)) + (L.q ? 0 : J / rps * 400) + Math.min(L.shard, 3) * 8
     + Math.max(0, conns / maxConn - 1) * 30 + (L.lb ? Math.max(0, lbLoad / lbCap - 1) * 40 : 0) + lag * 8) * (1 - I / rps)
     + I / rps * (L.cdn ? 4 + Math.abs((S.pos?.cdn?.[0] ?? 200) - (S.pos?.users?.[0] ?? 55)) / 25 : 90);
 
-  // sample a lognormal tail instead of one average number
-  const sig = .6, mu = Math.log(Math.max(1, lat)) - sig * sig / 2;
-  const gauss = () => Math.sqrt(-2 * Math.log(Math.max(1e-9, rnd()))) * Math.cos(2 * Math.PI * rnd());
-  const latS = S.latS || (S.latS = []);
-  for (let i = 0; i < 3; i++) latS.push(Math.exp(mu + sig * gauss()));
-  if (latS.length > 240) latS.splice(0, latS.length - 240);
-  const sorted = [...latS].sort((a, b) => a - b), q = p => sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor(p * sorted.length)))] || lat;
-  const p50 = q(.5), p95 = q(.95), p99 = q(.99);
+  // latency is lognormal with mean `lat`; p50/p95/p99 are its exact quantiles. (They used to be random
+  // samples, so p95 could jump over 300 ms by chance while every panel looked green.)
+  const sig = .6, med = Math.max(1, lat) * Math.exp(-sig * sig / 2);
+  const p50 = med, p95 = med * Math.exp(1.645 * sig), p99 = med * Math.exp(2.326 * sig);
 
   // stale reads (lagging replicas / cache) annoy users, so they pay less
-  S.money = Math.max(0, S.money + (ok * .1 * (1 - .5 * stale) - up) * dt);
+  S.money = Math.max(0, S.money + (ok * .13 * (1 - .5 * stale) - up) * dt);
   S.served += ok * dt;
   S.failed = (S.failed || 0) + Math.max(0, all - ok) * dt;
 
   // SLO 99%: bad errors (and a slow p95 tail) spend the error budget, i.e. the old HP bar
-  const allowed = .01, slow = p95 > 300 ? (p95 - 300) / 300 : 0;
-  const pressure = Math.max(0, bad - allowed) + slow * .2;
-  S.hp = Math.max(0, Math.min(100, S.hp + dt * (pressure <= 0 ? 1.4 : -pressure * 32)));
+  const allowed = .01, slow = p95 > 350 ? Math.min(1, (p95 - 350) / 350) : 0;
+  const pressure = Math.max(0, bad - allowed) + slow * .03;
+  // budget refills while errors are low, drains smoothly (at most 3.5 HP/s) when they are not
+  S.hp = Math.max(0, Math.min(100, S.hp + dt * Math.max(-3.5, Math.min(2, 2 - pressure * 30))));
+
+  // remember what has been eating the budget lately, so the game-over screen blames the real cause
+  const bl = S.blame || (S.blame = { db: 0, app: 0, thr: 0, queue: 0, slow: 0, conn: 0 }), dec = Math.exp(-dt / 5);
+  const part = { app: core * admit * (1 - aok) / all, thr: .3 * thr / all, queue: over / all, slow: slow * .03,
+    [conns / maxConn > 1.15 ? 'conn' : 'db']: (bk - sh) / all };
+  let top = 'app', topV = -1;
+  for (const k in bl) { const v = Number.isFinite(part[k]) ? Math.max(0, part[k]) : 0; bl[k] = bl[k] * dec + v * dt; if (bl[k] > topV) { topV = bl[k]; top = k; } }
+  S.cause = top;
 
   const served = S.served, failedAll = S.failed || 0;
   const uptime = served + failedAll > 0 ? served / (served + failedAll) : 1;
   S.m = {
     rps: all + Bt, lat, p50, p95, p99, uptime, err: failed / all, thr: thr / all,
     us: sc ? Se / sc : 0, uw: wc ? Lv / wc : 0, xs: [Se / rps, Lv / rps, Bt / rps],
-    cpu: Math.min(1, ua), mem: Math.min(1, .2 + rps * lat / (n * 40000) + S.queue / 600),
+    cpu: Math.min(1, ua), mem: Math.min(1, .2 + rps * lat / (n * 40000) + S.queue / 600 + (L.idx ? .05 : 0)),
     udb, ur, wdb: uwr, hit, up, loads, c, aok: alive ? done / alive : 0, cut: cut ? dx : null, dok, admit,
     mix: w.mix, stale, conn: conns / maxConn, conns, maxConn, lb: lbCap ? lbLoad / lbCap : 0, lbCap, lbLoad,
     lag, ex: exF, usl, alpha, beta, shards, shardEff, skew, cacheSize: csize, workingSet: working, warm: S.warm,
@@ -155,7 +164,7 @@ function computeStep(S, dt, waveFn){
   if (S.hp <= 0) { ev.push({ type: 'lose' }); return ev; }
   if (S.t >= 30) {
     if (S.wave == 13 && S.mode < 2) { ev.push({ type: 'win' }); return ev; }
-    S.wave++; S.t = 0; S.money += 30; S.warm = Math.max(S.warm, .6);
+    S.wave++; S.t = 0; S.money += 45; S.warm = Math.max(S.warm, .6);
     ev.push({ type: 'wave-start', n: S.wave });
   }
   return ev;

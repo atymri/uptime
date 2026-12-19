@@ -70,7 +70,7 @@ const FRESH = `S = {mode:0,wave:0,t:0,money:90,hp:100,served:0,failed:0,queue:0,
   L:Object.fromEntries(Object.keys(U).map(k=>[k,0])),P:[],pop:{},m:{},spawn:0,ex:0,warm:0};`;
 const METRICS = ['lat','p50','p95','p99','rps','err','thr','cpu','udb','hit','conn','lb','usl'];
 
-function waveRun({ plan, label, maxWaves }) {
+function waveRun({ plan, bot, label, maxWaves }) {
   let steps = 0, bad = 0, lost = false, won = false, waves = 0;
   for (let w = 0; w < maxWaves && !lost && !won; w++) {
     if (run('S.wave') !== w) break;
@@ -85,15 +85,20 @@ function waveRun({ plan, label, maxWaves }) {
       if (skipped.length) console.log(`     wave ${w + 1} skipped: ${skipped.join(', ')}`);
     }
     for (let i = 0; i < 30 * 30 && !lost && !won; i++) {
+      if (bot && i % Math.round(bot.period * 30) === 0) run(`BOT(${bot.max})`);
       // keep the particle list tiny; sim.spawn is not called here, but queue cleanup is still exercised
       const ev = run('computeStep(S, 1/30, wave)');
       steps++;
       for (const e of ev) {
         if (e.type === 'lose') lost = true;
         if (e.type === 'win') won = true;
-        if (e.type === 'wave-start') waves++;
+        if (e.type === 'wave-start') {
+          waves++;
+          if (process.env.TRACE) console.log('       -> wave', run('S.wave') + 1, 'money', run('S.money') | 0, 'hp', run('S.hp') | 0, run('JSON.stringify(Object.fromEntries(Object.entries(S.L).filter(e=>e[1])))'));
+        }
       }
       const m = JSON.parse(run(`JSON.stringify(S.m)`));
+      if (process.env.TRACE && i % 60 === 0 && run('S.wave') >= Number(process.env.TRACE) - 1) { const q = run('S'); console.log('         t=' + q.t.toFixed(0), 'hp', q.hp.toFixed(0), 'rps', m.rps.toFixed(0), 'cpu', m.cpu.toFixed(2), 'udb', m.udb.toFixed(2), 'ur', m.ur.toFixed(2), 'wdb', m.wdb.toFixed(2), 'err', m.err.toFixed(3), 'thr', m.thr.toFixed(2), 'p95', m.p95.toFixed(0), 'conn', m.conn.toFixed(2), 'lb', m.lb.toFixed(2), 'cause', q.cause, 'money', q.money | 0); }
       if (METRICS.some(k => typeof m[k] !== 'number' || !Number.isFinite(m[k]))) {
         bad++; if (bad < 4) console.log(`     non-finite metric at step ${steps}:`, JSON.stringify(m));
       }
@@ -104,34 +109,51 @@ function waveRun({ plan, label, maxWaves }) {
   return { steps, bad, lost, won, waves };
 }
 
+
+// A "player" that watches the panels: every few seconds it buys what the metrics call for,
+// and otherwise buys the next useful part. `max` = purchases per decision.
+run(`globalThis.BOT = function (max) {
+  const L = S.L, m = S.m || {};
+  const buy = k => {
+    if (!unlocked(k) || (k == 'wk' && !L.q) || (k == 'hc' && !L.lb)) return false;
+    const p = price(k, L[k]); if (p == null || S.money < p) return false;
+    S.money -= p; L[k]++; if (k == 'cache') S.warm = 2.5; return true;
+  };
+  const urgent = [];
+  if ((m.cpu || 0) > .75) urgent.push(L.v < 5 ? 'v' : 'h');
+  if (L.lb && (m.lb || 0) > .8) urgent.push('lb');
+  if ((m.udb || 0) > .7) {
+    if ((m.wdb || 0) >= (m.ur || 0)) urgent.push('db'); else urgent.push('cache', 'idx', 'rep', 'db');
+    urgent.push('db');
+  }
+  if ((m.conn || 0) > .85) urgent.push('cp');
+  if (L.q && S.queue > 60) urgent.push('wk');
+  if ((m.us || 0) > .8) urgent.push('si');
+  if ((m.uw || 0) > .8) urgent.push('ws');
+  if ((m.thr || 0) > .03 && !L.rl) urgent.push('rl');
+  const growth = ['lb', 'cache', 'rl', 'db', 'rep', 'cdn', 'q', 'wk', 'idx', 'cp', 'ex', 'shard', 'si', 'ws', 'waf', 'gz', 'cb', 'sb', 'hc'];
+  let n = 0;
+  let saving = false;
+  for (const k of urgent) { if (n >= max) break; if (buy(k)) n++; else if (unlocked(k) && price(k, L[k]) != null) { saving = true; break; } }
+  // nothing pressing: buy parts the new wave unlocked (one level of each), keep a small cash buffer
+  for (const k of growth) { if (saving || n >= max) break; if (!L[k] && S.money > (price(k, 0) || 1e9) + 40 && buy(k)) n++; }
+};`);
+
 // 2. no parts bought: must lose, and must not emit non-finite values
 run(`rngSeed(${seed});` + FRESH);
 const idle = waveRun({ plan: null, label: 'no purchases', maxWaves: 14 });
 check(idle.lost && !idle.won, 'unprovisioned cluster loses inside the campaign');
 check(idle.bad === 0, 'unprovisioned run has no NaN/Infinity metrics');
 
-// 3. sane build order: one part list per wave (0 = before wave 1)
-const PLAN = [
-  [],                      // before wave 1
-  ['v'],                   // wave 2: bigger server
-  ['v','h','lb'],          // wave 3: spikes need a second server + balancer
-  ['db'],                  // wave 4: repeated reads
-  ['db','db'],             // wave 5: write storm -> bigger primary
-  ['h'],                   // wave 6: heavy queries -> more capacity
-  ['q','wk','wk','wk'],    // wave 7: jobs need queue + workers
-  ['lb','shard'],          // wave 8: concurrency -> shard
-  ['cdn'],                 // wave 9: images off the servers
-  ['rep','si'],            // wave 10: search + read replica
-  ['ws','v'],              // wave 11: live gateway + bigger box
-  ['waf','h'],             // wave 12: botnet firewall + server
-  ['gz','cp','hc','hc'],   // wave 13: crashes -> standby/lag tools + health checks
-  ['sb','rep'],            // wave 14: final wave -> standby DB + replica
-];
+// 3. campaigns played by the bot: an attentive player (decides every 2 s) and a lazy one (every 10 s, 1 purchase)
 run(`rngSeed(${seed});` + FRESH);
-const good = waveRun({ plan: PLAN, label: `seed ${seed}`, maxWaves: 14 });
-check(good.won && !good.lost, `sane build survives the campaign on seed ${seed}`);
+const good = waveRun({ bot: { period: 2, max: 3 }, label: `attentive player, seed ${seed}`, maxWaves: 14 });
+check(good.won && !good.lost, `attentive player wins the campaign on seed ${seed}`);
 check(good.waves === 13, '13 wave-start events emitted before the final wave ends in a win');
 check(good.bad === 0, 'campaign run has no NaN/Infinity metrics');
+run(`rngSeed(${seed});` + FRESH);
+const lazy = waveRun({ bot: { period: 10, max: 1 }, label: `lazy player, seed ${seed}`, maxWaves: 14 });
+check(lazy.won && !lazy.lost, `lazy player (1 purchase / 10 s) also wins the campaign on seed ${seed}`);
 
 // 4. the final state is sane
 const hp = run('S.hp'), money = run('S.money');
