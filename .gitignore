@@ -1,6 +1,4 @@
 .agent
-test
-tools
 *.txt
 *.md
 keyless.json
