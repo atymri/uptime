@@ -78,11 +78,24 @@ m.p95>300?[408,'end.http408','end.slowTail','end.slowTailHint']:
 [503,'end.http503','end.fellOver','end.fellOverHint'];
  show(`<span class="bubble">${t(E[2])}</span><canvas class="mascot" width="160" height="160"></canvas><div class="e503">${E[0]}</div><h2>${t(E[1])}</h2><div><span class="stk">${t('end.requestsServed',fmt(S.served))}</span><span class="stk">${t('end.waveN',S.wave+1)}</span></div>${E[3]?`<p class="hint">${t(E[3])}</p>`:''}`,'end'+(win?' win':''),()=>end(win));mascot($('over').querySelector('.mascot'),win?0:2)}
 const pic=(el,k)=>{c=el.getContext('2d');c.clearRect(0,0,160,160);c.save();c.translate(80,92);c.scale(2,2);art(k);c.restore();c=g};
-// every new wave brings new parts: pause and show what they are
-function news(){const ks=Object.keys(U).filter(k=>U[k][1]===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length||!S.wave)return;overRedraw=news;paused=true;setPause();$('over').style.display='grid';
- $('over').innerHTML=`<div class="news"><div class="nh"><span class="burst"><i>${t('ui.new')}</i></span><h2 class="nt">${ks.length>1?t('ui.partsUnlocked'):t('ui.partUnlocked')}</h2></div><div class="nps">${ks.map(k=>{const info=(INFO[kind(k)]||[])[1];return`<div class="np"><canvas width="160" height="160" data-k="${k}"></canvas><div><strong>${partName(k)}</strong><p>${info?infoText(kind(k)):partDesc(k)}</p>${info?`<p class="tip">${partDesc(k)}</p>`:''}</div></div>`}).join('')}</div><button class="go" data-ok="1">${t('ui.letsGo')}</button></div>`;
- for(const e of $('over').querySelectorAll('[data-k]'))pic(e,e.dataset.k)}
-$('over').onclick=e=>{if(e.target.dataset.m){overRedraw=null;reset(+e.target.dataset.m);sim(.001);ready()}else if(e.target.dataset.ok){overRedraw=null;$('over').style.display='none';paused=false;setPause()}};
+// every new wave brings new parts: pause and show what they are.
+// On phones (short touch screens) several parts are shown one at a time with a Next button; desktop shows them all at once.
+const mobNews=matchMedia('(pointer:coarse) and (max-height:520px)');
+let newsKs=[],newsI=0;
+const newsPart=k=>{const info=(INFO[kind(k)]||[])[1];return`<div class="np"><canvas width="160" height="160" data-k="${k}"></canvas><div><strong>${partName(k)}</strong><p>${info?infoText(kind(k)):partDesc(k)}</p>${info?`<p class="tip">${partDesc(k)}</p>`:''}</div></div>`};
+const newsBtn=more=>more?`<button class="go" data-next="1">${t('ui.next')}</button>`:`<button class="go" data-ok="1">${t('ui.letsGo')}</button>`;
+const newsFoot=()=>`<span class="dots" role="img" aria-label="${newsI+1} / ${newsKs.length}">${newsKs.map((_,i)=>`<i${i==newsI?' class="on"':''}></i>`).join('')}</span>${newsBtn(newsI<newsKs.length-1)}`;
+function newsPics(){for(const e of $('over').querySelectorAll('[data-k]'))pic(e,e.dataset.k)}
+function news(){const ks=Object.keys(U).filter(k=>U[k][1]===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length||!S.wave)return;newsKs=ks;newsI=0;overRedraw=newsDraw;paused=true;setPause();$('over').style.display='grid';newsDraw()}
+function newsDraw(){const ks=newsKs,step=mobNews.matches&&ks.length>1;newsI=Math.min(newsI,ks.length-1);
+ $('over').innerHTML=`<div class="news${step?' step':''}"><div class="nh"><span class="burst"><i>${t('ui.new')}</i></span><h2 class="nt">${ks.length>1?t('ui.partsUnlocked'):t('ui.partUnlocked')}</h2></div><div class="nps">${(step?[ks[newsI]]:ks).map(newsPart).join('')}</div>${step?`<div class="nf">${newsFoot()}</div>`:newsBtn(false)}</div>`;
+ newsPics()}
+// "Next" on phones: swap only the part and the footer, so the popup itself doesn't re-animate
+function newsNext(){const nps=$('over').querySelector('.nps'),nf=$('over').querySelector('.nf');if(!nps||!nf)return;newsI=Math.min(newsI+1,newsKs.length-1);nps.innerHTML=newsPart(newsKs[newsI]);nps.scrollTop=0;nf.innerHTML=newsFoot();newsPics()}
+// rotating / resizing while the popup is open: redraw in the right mode (keeps the current part)
+const newsMq=()=>{if(overRedraw===newsDraw)newsDraw()};
+if(mobNews.addEventListener)mobNews.addEventListener('change',newsMq);else if(mobNews.addListener)mobNews.addListener(newsMq);
+$('over').onclick=e=>{if(e.target.dataset.m){overRedraw=null;reset(+e.target.dataset.m);sim(.001);ready()}else if(e.target.dataset.ok){overRedraw=null;$('over').style.display='none';paused=false;setPause()}else if(e.target.dataset.next)newsNext()};
 
 // same condition as the CSS rule that shows the rotate screen
 const rot=matchMedia('(orientation:portrait) and (pointer:coarse) and (max-width:700px)');

@@ -109,3 +109,24 @@
 #over .mbtns button,#over>.news button,#fs{border-color:var(--edge);font-weight:600}
 #over .mbtns button.go,#over>.news button,#fs{border-color:color-mix(in srgb,var(--go) 45%,#000)}
 #fs:active{translate:0 2px;box-shadow:0 1px 0 var(--drop)}
+
+/* new-parts popup on phones: always fits the screen (the part list scrolls) and shows one part at a time with a Next button */
+@media(max-height:520px){
+#over>.news{display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+.news .nh,#over>.news button{flex:none}
+.news .nps{flex:1 1 auto;min-height:0;display:block;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;padding:2px 4px 6px;margin:0 -4px 4px}
+.news .nps .np+.np{margin-top:12px}
+}
+.news.step .np{gap:14px}
+.news.step .np canvas{width:76px;height:76px}
+.news.step .np strong{font-size:18px;line-height:24px}
+.news .nf{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+#over>.news .nf button{margin:0;min-height:40px;padding:6px 24px}
+.news .dots{display:flex;gap:7px}
+.fa .news .dots{direction:rtl}
+.news .dots i{width:11px;height:11px;border:2px solid var(--edge);border-radius:50%;background:var(--card);transition:scale .15s}
+.news .dots i.on{background:var(--ok);border-color:var(--ink);scale:1.25}
+.news button[data-next]::after{content:"\203A";margin-inline-start:8px;font-size:1.25em;line-height:0}
+.fa .news button[data-next]{direction:rtl}
+.fa .news button[data-next]::after{content:"\2039"}
+@media(prefers-reduced-motion:reduce){.news .dots i{transition:none}}

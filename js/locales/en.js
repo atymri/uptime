@@ -54,6 +54,7 @@ window.LOCALES.en = {
   "ui.partsUnlocked": "New parts unlocked",
   "ui.partUnlocked": "New part unlocked",
   "ui.letsGo": "Let's go",
+  "ui.next": "Next",
   "ui.removeShort": "Remove",
   "ui.err429": "Capacity full — extra visitors are turned away. Add servers or cache.",
   "ui.err500": "Database crashed under load. Add DB capacity or cache reads.",
