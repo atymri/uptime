@@ -48,14 +48,14 @@ function art(k,u=0){const badge=s=>{dot(22,-20,11,'#fff');text(s,22,-15,15,'#fff
  else{box(-24,4,12,52,'#8b949e',4);for(let i=0;i<4;i++)box(-10+i*12,-10,12,14,i%2?'#fff':'#ff7b72',2);dot(-24,-24,6,'#ff7b72')}}
 function icon(el,k){c=el.getContext('2d');c.clearRect(0,0,80,80);c.save();c.translate(40,46);art(k);c.restore();c=g}
 const group=k=>k[0]=='a'?'app':/^(db|s\d|r\d)/.test(k)?'db':k=='wk'?'q':k;
-function node(k,x,y){if(MODS[k]){g.save();g.translate(x,y);g.scale(.55,.55);art(k);g.restore();text({cb:'Breaker',cp:'Conn. pool',ex:'Auto-scaler',gz:'Compression',hc:'Health check'}[k],x,y+29,11,sel==k?T.ok:T.fg);return}const m=S.m,age=clock-(S.pop[k]??=clock),z=age<.5?.3+age*1.4+Math.sin(age*9)*.15:1;
- const dead=k=='db'?S.dbDown:k=='a'+S.down?.i,u=dead?2:k[0]=='a'?(m.loads?.[+k.slice(1)]||0)/(m.c||50):group(k)=='db'?m.udb||0:k=='si'?m.us||0:k=='ws'?m.uw||0:null;
+function node(k,x,y){if(MODS[k]){g.save();g.translate(x,y);g.scale(.55,.55);art(k);g.restore();text(t({cb:'status.breaker',cp:'status.connpool',ex:'status.autoscaler',gz:'status.compression',hc:'status.health'}[k]),x,y+29,11,sel==k?T.ok:T.fg);return}const m=S.m,age=clock-(S.pop[k]??=clock),z=age<.5?.3+age*1.4+Math.sin(age*9)*.15:1;
+ const dead=k=='db'?S.dbDown:k=='a'+S.down?.i,u=dead?2:/^a\d/.test(k)?(m.loads?.[+k.slice(1)]||0)/(m.c||50):k=='db'?m.udb||0:/^r\d/.test(k)?Math.min(1.5,(m.lag||0)/2):/^s\d/.test(k)?Math.min(1.5,(m.udb||0)/Math.max(.5,m.skew??1)):k=='si'?m.us||0:k=='ws'?m.uw||0:k=='lb'?m.lb||0:k=='cache'?Math.min(1,(m.warm||0)/2.5):k=='ex'?Math.min(1.5,(m.ex||0)/Math.max(1e-6,Math.min(1,S.L.ex*.2))):null;
  g.save();g.translate(x,y);g.beginPath();g.ellipse(0,32,46,13,0,0,7);g.fillStyle=u>1?T.padHot:T.pad;g.fill();g.lineWidth=sel==group(k)?3:2;g.strokeStyle=sel==group(k)?T.ok:T.pipe;g.stroke();
  g.translate(u>1?Math.sin(clock*40)*2:0,Math.sin(clock*2.5+x)*2);g.scale(z,z);art(k,u||0);g.restore();
  if(u>1)for(let i=0;i<3;i++){const t=(clock+i/3)%1;g.globalAlpha=1-t;dot(x+i*14-14,y-42-t*24,4+t*5,'#c9d1d9');g.globalAlpha=1}
- if(age<.8&&clock>1)text('POP!',x+34,y-36-age*14,20,T.warn);
- const name={users:'Users',db:'Database',cache:`Cache ×${S.L.cache}`,lb:'Balancer',cdn:'CDN',q:`Queue ${S.queue|0}`,wk:`Workers ×${S.L.wk+1}`,rl:'Limiter',cb:'Breaker',ex:'Auto-scaler',cp:'Conn. pool',gz:'Compression',si:'Search index',ws:'WS gateway',waf:'Firewall',xapi:'Partner API',xmob:'Mobile app',xbot:'Botnet',sb:'Standby'}[k]||(k[0]=='a'?'Server '+(+k.slice(1)+1):k[0]=='r'?'Replica':'Shard');
- text(dead?'Crashed!':u>1?'Overloaded!':name,x,y+54,12,u>1?T.bad:T.fg);
+ if(age<.8&&clock>1)text(t('status.pop'),x+34,y-36-age*14,20,T.warn);
+ const name=/^a\d/.test(k)?t('status.server',(+k.slice(1)+1))+' · '+t('size.'+Math.min(S.L.v,5)):/^r\d/.test(k)?t('status.replica')+' '+(+k.slice(1)+1):/^s\d/.test(k)?t('status.shard')+' '+(+k.slice(1)+1)+'/'+nsh():{users:t('status.users'),db:t('status.database'),cache:t('status.cache',S.L.cache),lb:t('status.balancer'),cdn:t('status.cdn'),q:t('status.queue',S.queue|0),wk:t('status.workers',S.L.wk+1),rl:t('status.limiter'),cb:t('status.breaker'),ex:t('status.autoscaler'),cp:t('status.connpool'),gz:t('status.compression'),si:t('status.searchIndex'),ws:t('status.wsGateway'),waf:t('status.firewall'),xapi:t('status.partnerApi'),xmob:t('status.mobileApp'),xbot:t('status.botnet'),sb:t('status.standby')}[k]||k;
+ text(dead?t('status.crashed'):u>1?t('status.overloaded'):name,x,y+54,12,u>1?T.bad:T.fg);
  if(u!=null){box(x,y+64,60,8,'#353d37',4);g.fillStyle=u>1?'#ff7b72':u>.8?'#f2cc60':'#5fed83';g.fillRect(x-28,y+62,56*Math.min(1,u),4)}}
 
 // servers share one inbound (CL) and one outbound (CR) trunk, so lines don't multiply
@@ -92,7 +92,7 @@ function draw(dt){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio
   for(let i=1;i<n-1;i++)g.arcTo(...p[i],...p[i+1],Math.min(12,dist(p[i-1],p[i])/2,dist(p[i],p[i+1])/2));g.lineTo(...p[n-1]);g.stroke();
   if(tip){const[x,y,d]=tip;g.beginPath();g.moveTo(x,y);g.lineTo(x-d*8,y-5);g.lineTo(x-d*8,y+5);g.fill()}}
  g.setLineDash([]);g.globalAlpha=1;if(A.length>1)for(const q of[Q.CL,Q.CR]){g.beginPath();g.arc(...q,4,0,7);g.fillStyle=T.wire[0];g.fill()}
- S.P=S.P.filter(p=>{if(!paused)p.s+=dt*speed*3;const i=p.s|0,end=p.bg?p.turn:2*p.turn;
+ S.P=S.P.filter(p=>{if(!paused)p.s+=dt*speed*(p.sp||3);const i=p.s|0,end=p.bg?p.turn:2*p.turn;
   if(p.s<end){const back=i>=p.turn,j=back?end-1-i:i,a=Q[p.path[j]],b=Q[p.path[j+1]];if(!a||!b)return false;if(p.path[j]=='cache')S.flash=clock+.15;[p.x,p.y]=along(wire(p.path[j],p.path[j+1]),back?1-(p.s-i):p.s-i);g.globalAlpha=hot([p.path[j],p.path[j+1]])?1:.12;
    if(back)reply(p.x,p.y+8,p.code);else{box(p.x,p.y,14,12,COL[p.t],4,1.5);c.fillStyle='#0d1117';c.fillRect(p.x-5,p.y-3.5,10,7);c.fillStyle=p.t==7?'#ff5c52':'#5fed83';c.fillRect(p.x-3,p.y-2,2,3);c.fillRect(p.x+1,p.y-2,2,3)}g.globalAlpha=1;return true}
   p.die+=dt;if(!p.bg)text(p.code>202?'✖':'✓',p.x,p.y-14-p.die*30,14,p.code>202?T.bad:T.ok);return p.die<.4});

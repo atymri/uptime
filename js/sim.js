@@ -1,8 +1,7 @@
 /* simulation: reset, waves, traffic model, map nodes, request spawning */
-function reset(mode){am=null;S={mode,wave:0,t:0,money:90,hp:100,served:0,queue:0,L:Object.fromEntries(Object.keys(U).map(k=>[k,0])),P:[],pop:{},m:{},spawn:0};sel='app';selK='app';paused=false;shout='';$('over').style.display='none';$('pause').textContent='Pause';brief();panel()}
-function wave(){const n=S.wave,w=W[n%W.length],k=1.12**Math.max(0,n-13);return{name:w[0],rps:w[1]*k,mix:w[2].map(x=>x/10),q:w[3],tip:w[4]}}
+function reset(mode){am=null;S={mode,wave:0,t:0,money:90,hp:100,served:0,failed:0,queue:0,L:Object.fromEntries(Object.keys(U).map(k=>[k,mode==1&&k=='v'?1:0])),P:[],pop:{},m:{},spawn:0,ex:0,warm:0,latS:[]};sel='app';selK='app';paused=false;shout='';$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';brief();panel()}
+function wave(){const n=S.wave,w=W[n%W.length],k=1.12**Math.max(0,n-13);return{name:t(w[0]),rps:w[1]*k,mix:w[2].map(x=>x/10),q:w[3],tip:t(w[4])}}
 const unlocked=k=>S.wave+1>=U[k][1];
-function brief(){const w=wave(),n=Object.keys(U).filter(k=>U[k][1]===S.wave+1).map(k=>U[k][0]);$('log').innerHTML=`<strong>Wave ${S.wave+1}: ${w.name}.</strong> ${w.tip}${n.length?`<br><b>Unlocked:</b> ${n.join(', ')}`:''}`}
 function sim(dt){
  const ev=computeStep(S,dt,wave);
  for(const e of ev){
@@ -25,16 +24,16 @@ function nodes(){const L=S.L,ks=['users'],o={};['xapi','xmob','xbot'].forEach((k
   Object.keys(MODS).filter(k=>MODS[k]==n&&L[k]).forEach((k,i)=>{o[k]=[x+w/2+(i?40:-40),top+lh+30];mods=true});x+=w+44});
  const H=lh+(mods?70:0);B={w:x-44,h:H,top,lh,cy:top+H/2};for(const k in o)o[k]=S.pos?.[k]||o[k];return o}
 const via=p=>p.flatMap((n,i)=>/^a\d/.test(n)?['CL',n,...(i<p.length-1?['CR']:[])]:[n]);
-function spawn(){const m=S.m,L=S.L,mx=[...m.mix,...m.xs];let r=Math.random()*mx.reduce((a,b)=>a+b,0),t=0;while(t<7&&(r-=mx[t])>0)t++;
- const p=[t<5?'users':['xapi','xmob','xbot'][t-5]],done=(code=0)=>{const q=via(p);S.P.push({path:q,turn:q.length-1,s:0,t,code,die:0})},live=t==6&&L.ws;
- if(t==3&&L.cdn){p.push('cdn');if(Math.random()<.9)return done()}
- if((t==5||t==7)&&L.waf){p.push('waf');if(t==7&&Math.random()<BLOCK[L.waf])return done(403)}
- if(live)p.push('ws');else if(L.rl){p.push('rl');if(Math.random()>m.admit)return done(429)}
- let i=0,x=Math.random()*m.loads.reduce((a,b)=>a+b,0);while(i<m.loads.length-1&&(x-=m.loads[i])>0)i++;
- if(L.lb&&!live)p.push('lb');p.push('a'+i);if(i==S.down?.i||Math.random()>m.aok)return done(503);
+function spawn(){const m=S.m,L=S.L,mx=[...m.mix,...m.xs];if(!mx.length||!m.loads)return;let r=rnd()*mx.reduce((a,b)=>a+b,0),t=0;while(t<7&&(r-=mx[t])>0)t++;
+ const p=[t<5?'users':['xapi','xmob','xbot'][t-5]],sp=3*Math.min(1.8,Math.max(.45,100/Math.max(20,m.p50||100))),done=(code=0)=>{const q=via(p);S.P.push({path:q,turn:q.length-1,s:0,t,code,die:0,sp})},live=t==6&&L.ws;
+ if(t==3&&L.cdn){p.push('cdn');if(rnd()<.9)return done()}
+ if((t==5||t==7)&&L.waf){p.push('waf');if(t==7&&rnd()<BLOCK[L.waf])return done(403)}
+ if(live)p.push('ws');else if(L.rl){p.push('rl');if(rnd()>m.admit)return done(429)}
+ let i=0,x=rnd()*m.loads.reduce((a,b)=>a+b,0);while(i<m.loads.length-1&&(x-=m.loads[i])>0)i++;
+ if(L.lb&&!live)p.push('lb');p.push('a'+i);if(i==S.down?.i||rnd()>m.aok)return done(503);
  if(t==3||t==6)return done();
- if(t==5&&L.si&&Math.random()*m.us<1){p.push('si');return done()}
- if(t==4&&L.q){p.push('q');done(202);return S.P.push({path:['q','wk','db'],turn:2,s:0,t,bg:1,code:0,die:0})}
- if(t==0&&L.cache){p.push('cache');if(Math.random()<m.hit)return done()}
+ if(t==5&&L.si&&rnd()*m.us<1){p.push('si');return done()}
+ if(t==4&&L.q){p.push('q');done(202);return S.P.push({path:['q','wk','db'],turn:2,s:0,t,bg:1,code:0,die:0,sp})}
+ if(t==0&&L.cache){p.push('cache');if(rnd()<m.hit)return done()}
  p.push('db');const d=['db'];if(t!=1)for(let k=0;k<L.rep;k++)d.push('r'+k);for(let k=1;k<nsh();k++)d.push('s'+k);
- const q=d[Math.random()*d.length|0];if(q!='db')p.push(q);done((S.dbDown?!(t==0&&S.L.rep):Math.random()>m.dok)?500:0)}
+ const q=d[rnd()*d.length|0];if(q!='db')p.push(q);done((S.dbDown?!(t==0&&S.L.rep):rnd()>m.dok)?500:0)}
