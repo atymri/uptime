@@ -23,8 +23,9 @@ $('side').onclick=e=>{const b=e.target.closest('[data-rm]');if(b)remove(b.datase
 // tidy layout: drop manual positions and go back to the columns
 function arrange(){S.pos={};cam={z:1,x:0,y:0}}
 const pc=x=>Math.round(x*100)+'%',sev=(v,w,b)=>v>b?2:v>w?1:0;
+const nd=x=>lang=='fa'?_d(''+x):''+x;
 function hud(){const m=S.m;if(!m.c)return;
- $('hud').innerHTML=`<span class="chip">${t('ui.wave')} <b>${S.wave+1}${S.mode<2?'/14':''}</b> · <b>${30-S.t|0}s</b></span><span class="chip">🪙 <b>${fmt(S.money)}</b></span><span class="chip">${t('ui.served')} <b>${fmt(S.served)}</b></span><span class="chip" title="${t('ui.budgetTip')}">🛡 <span class="hp"><i style="width:${S.hp}%"></i></span> <b>${Math.ceil(S.hp)}</b></span>`;
+ $('hud').innerHTML=`<span class="chip wv"><span class="wl">${t('ui.wave')} <span class="wnum"><em>${nd(S.wave+1)}</em>${S.mode<2?`<small>/${nd(14)}</small>`:''}</span></span><span class="wt"><b>${nd(30-S.t|0)}s</b></span></span><span class="chip">🪙 <b>${fmt(S.money)}</b></span><span class="chip">${t('ui.served')} <b>${fmt(S.served)}</b></span><span class="chip" title="${t('ui.budgetTip')}">🛡 <span class="hp"><i style="width:${S.hp}%"></i></span> <b>${Math.ceil(S.hp)}</b></span>`;
  $('stats').innerHTML=[[t('live.requests'),fmt(m.rps),0,null],[t('live.response'),(m.p50|0)+' ms',sev(m.p95,200,300),m.p95/450],[t('live.p95'),(m.p95|0)+' ms',sev(m.p95,200,300),m.p95/450],[t('live.p99'),(m.p99|0)+' ms',sev(m.p99,300,450),m.p99/600],[t('live.errors'),pc(m.err),sev(m.err,.01,.03),m.err/.1],[t('live.uptime'),(m.uptime*100).toFixed(2)+'%',sev(1-m.uptime,.001,.01),(1-m.uptime)/.03],[t('live.cpu'),pc(m.cpu),sev(m.cpu,.7,.9),m.cpu],[t('live.database'),pc(m.udb),sev(m.udb,.7,.9),m.udb],[t('live.connections'),(m.conns|0)+'/'+m.maxConn,sev(m.conn,.8,1),m.conn],[t('live.balancer'),S.L.lb?pc(m.lb):t('live.none'),sev(m.lb,.8,1),S.L.lb?m.lb:null],[t('live.cacheHit'),S.L.cache?pc(m.hit)+' / '+pc(1-m.hit):t('live.none'),0,S.L.cache?m.hit:null],[t('live.queue'),fmt(S.queue),sev(S.queue,120,200),S.queue/300],[t('live.stale'),pc(m.stale),sev(m.stale,.05,.1),m.stale/.3],[t('live.cost'),m.up.toFixed(1)+'/s',0,null]].filter((_,i)=>[1,1,1,1,1,1,1,m.udb>.6||S.L.cache||S.L.rep||S.L.shard,m.conn>.7,S.L.lb,S.L.cache,S.L.q,S.L.rep,0][i]).map(([a,b,x,f])=>`<div class="${x?'s'+x:''}${f==null?' nf':''}" style="--f:${Math.min(1,f||0)*100}%">${a}<b>${b}</b></div>`).join('');
  const l=$('live');if(l)l.innerHTML={users:m.mix.map((x,i)=>`<span style="color:${COL[i]}">■</span> ${t(TYPE[i])} ${pc(x)}`).join('<br>'),
   app:t('live.appLine',t('size.'+Math.min(S.L.v,5)),cap(),t(appN()==1?'live.oneServer':'live.servers',appN()),(m.usl||1).toFixed(1),pc(m.cpu)),
@@ -59,7 +60,7 @@ onpointerup=e=>{ptr.delete(e.pointerId);const d=drag;if(!d)return;const hitEl=do
  if(d.pan){if(!d.moved){sel=am=null;panel()}}else if(d.node){if(hitEl==bin&&d.moved)remove(upg(d.node),d.node);else if(!d.moved){sel=group(d.node);selK=kind(d.node);pick=am=d.node;panel()}}else if(!d.moved)buy(d.k);else if(hitEl==cv)buy(d.k,pt(e))};
 onpointercancel=e=>{ptr.delete(e.pointerId);drop()};
 function ready(){am=null;cam={z:1,x:0,y:0};paused=true;sel=null;S.P=[];$('start').style.display='block';$('start').textContent=t('ui.start');setPause();panel()}
-$('start').onclick=()=>{$('start').style.display='none';const go=()=>{paused=false;banner=clock+1.5;setPause()};if(typeof startTour=='function'&&!tourSeen())startTour(go);else go()};
+$('start').onclick=()=>{$('start').style.display='none';const go=()=>{paused=false;banner=clock+1.5;setPause();waveBanner()};if(typeof startTour=='function'&&!tourSeen())startTour(go);else go()};
 $('pause').onclick=e=>{if($('start').style.display!='none')return;paused=!paused;setPause()};
 $('speed').onclick=e=>{speed=speed%4?speed*2:1;e.target.textContent=t('ui.speed',speed)};
 let overRedraw=null;
@@ -103,7 +104,7 @@ const rot=matchMedia('(orientation:portrait) and (pointer:coarse) and (max-width
 
 const paint=th=>{theme=th;T=THEMES[th];document.documentElement.dataset.theme=th;$('theme').innerHTML=`${th=='dark'?'☀️':'🌙'}<span class="lbl"> ${t(th=='dark'?'ui.light':'ui.dark')}</span>`};
 paint(theme);$('theme').onclick=()=>{const th=theme=='dark'?'light':'dark';paint(th);try{localStorage.setItem('uptime-theme',th)}catch{}};
-$('fs').onclick=async()=>{if($('over').style.display!='none'&&$('over').querySelector('.hello')){$('over').style.display='none';paused=false;banner=clock+1.5;setPause()}
+$('fs').onclick=async()=>{if($('over').style.display!='none'&&$('over').querySelector('.hello')){$('over').style.display='none';paused=false;banner=clock+1.5;setPause();waveBanner()}
  try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch{$('turn').hidden=false}};
 
 function welcome(){show(`<div class="hh"><canvas class="mascot" width="160" height="160"></canvas><div class="hb"><div class="logo">Uptime</div><span class="bubble">${t('ui.welcome.title')}</span></div></div>

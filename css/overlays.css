@@ -189,3 +189,11 @@
 .news .nf>.dots{justify-self:center}
 .news .nf>:only-child{grid-column:3}
 #over>.news .nf button.go[data-ok]{margin-left:0}
+
+/* ===== cleared popup (all 14 waves): RTL in Persian, button on the right, "#1" badge ===== */
+.cleared .burst i{font-size:30px;letter-spacing:-1px}
+.fa .cleared{direction:rtl;text-align:right}
+.fa .cleared :is(.nh,.clr,h2){direction:rtl;text-align:right}
+.fa .cleared .burst i{direction:ltr;font-family:'Mona Sans',Vz,system-ui,sans-serif;font-weight:700}
+.fa #over>.cleared button{margin:6px 0 0 auto}
+@media(max-height:520px){.cleared .burst i{font-size:19px}}

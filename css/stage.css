@@ -16,3 +16,18 @@
 @media (hover:hover) and (pointer:fine){#trash{display:none!important}}
 #log{display:none}
 #act{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;white-space:nowrap;translate:-50%;background:var(--panel);border:2px solid var(--ok);border-radius:10px;box-shadow:0 4px 0 var(--drop)}#act[hidden]{display:none}.fa #act{direction:rtl}#act button{min-height:32px;padding:4px 12px;font-size:13px;line-height:18px;border-radius:8px;box-shadow:0 2px 0 var(--drop)}#act button:active:not(:disabled){box-shadow:0 0 0 var(--drop)}#act button:last-child:not(:disabled){color:var(--bad)}#act button:disabled{cursor:default}
+/* ===== wave banner: big comic title ("Wave 3!") that slams in, wobbles, then pops away ===== */
+#wb{position:absolute;left:0;right:0;top:20%;z-index:4;display:flex;justify-content:center;pointer-events:none}
+.wbx{rotate:-4deg;transform-origin:50% 65%;animation:wbIn .5s cubic-bezier(.25,1.8,.4,1) both,wbOut .32s 1.25s cubic-bezier(.5,0,.9,.4) forwards}
+.wb-t{display:block;font:800 64px/1 'Mona Sans',Vz,system-ui,sans-serif;text-transform:uppercase;letter-spacing:2px;color:#f2cc60;-webkit-text-stroke:11px var(--ink);paint-order:stroke fill;text-shadow:5px 7px 0 var(--ink);animation:wbWob 1.1s .5s ease-in-out infinite}
+.wb-t em{font-style:normal;display:inline-block;color:inherit;font-size:1.25em;rotate:4deg}
+.fa .wb-t{font-family:Lz,sans-serif;font-weight:400;text-transform:none;letter-spacing:0;font-size:76px;direction:rtl}
+.fa .wb-t em{font-family:'Mona Sans',Vz,system-ui,sans-serif;font-weight:800;font-size:1.05em}
+.wbx.bad{rotate:2deg}.wbx.bad .wb-t{color:#ff7b72;font-size:48px;animation:wbShake .5s .3s linear 2}
+.fa .wbx.bad .wb-t{font-size:58px}
+@keyframes wbIn{from{scale:2.8;rotate:-16deg;opacity:0}55%{opacity:1}}
+@keyframes wbOut{to{scale:1.4;translate:0 -30px;opacity:0}}
+@keyframes wbWob{50%{scale:1.05;rotate:1.5deg}}
+@keyframes wbShake{25%{translate:-6px 0}75%{translate:6px 0}}
+@media (max-height:520px){#wb{top:14%}.wb-t{font-size:38px;-webkit-text-stroke-width:7px;text-shadow:3px 4px 0 var(--ink)}.fa .wb-t{font-size:46px}.wbx.bad .wb-t{font-size:30px}.fa .wbx.bad .wb-t{font-size:36px}}
+@media (prefers-reduced-motion:reduce){.wbx,.wb-t{animation:none}.wbx{animation:wbOutR 1.6s forwards}@keyframes wbOutR{0%,80%{opacity:1}100%{opacity:0}}}

@@ -18,3 +18,15 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px}
 /* play / pause / restart: square icon buttons, same sticker look as every other button */
 .mctl{width:36px;height:36px;padding:0;display:grid;place-items:center}
 .mctl svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;display:block}
+
+/* wave counter: comic sticker (yellow label + number, timer tab, hard edge + drop shadow) */
+.chip.wv{display:inline-flex;align-items:stretch;padding:0;border:3px solid var(--edge);border-radius:12px;overflow:hidden;background:var(--panel);box-shadow:0 3px 0 var(--drop);rotate:-1.5deg;line-height:22px}
+.wv .wl{display:inline-flex;align-items:baseline;gap:6px;padding:1px 10px;background:#f2cc60;color:#0b0f0c;font-weight:700;font-size:13px;letter-spacing:.4px;text-transform:uppercase;border-inline-end:3px solid var(--edge)}
+.wv .wl em{font-style:normal;font-size:20px;line-height:22px;font-weight:800;letter-spacing:0;-webkit-text-stroke:0}
+.wv .wl small{margin-left:1px;font-size:12px;font-weight:700;opacity:.75}
+.wv .wt{display:inline-flex;align-items:center;padding:1px 10px}
+.wv .wt b{font-size:14px}
+.fa .wv .wl{font-family:Lz,'Mona Sans',Vz,sans-serif;font-weight:400;text-transform:none;letter-spacing:0;font-size:15px}
+.fa .wv .wl em,.fa .wv .wl small{font-family:'Mona Sans',Vz,system-ui,sans-serif}
+.wv .wnum{display:inline-flex;align-items:baseline;direction:ltr;unicode-bidi:isolate}
+@media (max-height:520px){.chip.wv{padding:0;line-height:20px}.wv .wl{padding:0 7px;font-size:11px}.wv .wl em{font-size:16px;line-height:20px}.wv .wt{padding:0 7px}.wv .wt b{font-size:12px}.fa .wv .wl{font-size:12px}}

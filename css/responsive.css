@@ -38,3 +38,11 @@ html.fa,.fa body,.fa button{font-family:'Mona Sans',Vz,system-ui,sans-serif}.fa 
 .fa #side .usl{direction:ltr}
 .fa #side button{text-align:center}
 .fa #log{direction:rtl;text-align:right}
+
+/* parts sidebar / bar: right-to-left in Persian on every screen size (phones included) */
+.fa #dock{direction:rtl}
+.fa .cat>span{left:auto;right:12px}
+.fa .card{direction:rtl}
+.fa .pips{left:auto;right:6px}
+.fa .lv{left:auto;right:3px}
+@media (max-height:520px){.fa .cat>span{left:auto;right:8px}.fa .pips{right:4px}}

@@ -5,10 +5,10 @@ const unlocked=k=>S.wave+1>=U[k][1];
 function sim(dt){
  const ev=computeStep(S,dt,wave);
  for(const e of ev){
-  if(e.type=='crash'){shout=e.what=='db'?'Database down!':'Server crashed!';banner=clock+1.8}
+  if(e.type=='crash'){shout=e.what=='db'?'Database down!':'Server crashed!';banner=clock+1.8;crashBanner(shout)}
   else if(e.type=='lose')return end(false);
   else if(e.type=='win'){if(S.mode==0)endlessUnlocked();else return end(true)}
-  else if(e.type=='wave-start'){brief();panel();banner=clock+1.5;shout='';news()}
+  else if(e.type=='wave-start'){brief();panel();banner=clock+1.5;shout='';news();waveBanner()}
  }
 }
 // layout
@@ -41,4 +41,4 @@ function spawn(){const m=S.m,L=S.L,mx=[...m.mix,...m.xs];if(!mx.length||!m.loads
 // beating all 14 campaign waves keeps the same system and rolls straight into Endless
 function endlessUnlocked(){S.mode=2;S.wave++;S.t=0;S.money+=45;S.warm=Math.max(S.warm,.6);brief();panel();hud();
  overRedraw=endlessUnlocked;paused=true;setPause();$('over').style.display='grid';
- $('over').innerHTML=`<div class="news cleared"><div class="nh"><span class="burst"><i>🏆</i></span><h2 class="nt">${t('ui.cleared')}</h2></div><p class="clr">${t('ui.clearedDesc')}</p><button class="go" data-ok="1">${t('ui.letsGo')}</button></div>`}
+ $('over').innerHTML=`<div class="news cleared"><div class="nh"><span class="burst"><i>#1</i></span><h2 class="nt">${t('ui.cleared')}</h2></div><p class="clr">${t('ui.clearedDesc')}</p><button class="go" data-ok="1">${t('ui.letsGo')}</button></div>`}
