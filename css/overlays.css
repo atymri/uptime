@@ -197,3 +197,21 @@
 .fa .cleared .burst i{direction:ltr;font-family:'Mona Sans',Vz,system-ui,sans-serif;font-weight:700}
 .fa #over>.cleared button{margin:6px 0 0 auto}
 @media(max-height:520px){.cleared .burst i{font-size:19px}}
+
+/* boss waves */
+.news.boss .burst i{background:#ff7b72}
+.news.boss .nt{color:#ff7b72}
+.news.boss .np p:not(.tip){background:#ff7b72}
+
+/* boss incidents */
+.choice .opts{display:grid;gap:8px;margin:10px 0 4px}
+.choice .opts button{text-align:start;padding:10px 12px;font-size:14px;line-height:19px}
+.fa .choice{direction:rtl;text-align:right}.fa .choice .opts button{text-align:right}
+.choice.good .burst i{background:#5fed83}.choice.good .nt{color:#5fed83}
+.choice.bad .burst i{background:#ff7b72}
+
+/* boss question header: progress + difficulty pill */
+.choice .qmeta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px;font-size:13px;opacity:.95}
+.choice .qmeta .lv{padding:1px 10px;border:2px solid var(--ink);border-radius:999px;color:#0b0f0c;font-size:12px;line-height:18px}
+.choice .qmeta .lv0{background:#5fed83}.choice .qmeta .lv1{background:#f2cc60}.choice .qmeta .lv2{background:#ff9f5a}.choice .qmeta .lv3{background:#ff7b72}
+.fa .choice .qmeta{direction:rtl}

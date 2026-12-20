@@ -18,6 +18,8 @@ const tier=(a,n)=>n<a.length?a[n]:a[a.length-1]*G**(n-a.length+1),G=1.25;
 const INF={h:1},price=(k,i)=>{
  if(k=='v')return INST[i+1]&&INST[i+1].p;
  if(k=='lb')return [70,180,420][i];
+ // Regions are the era-2 answer once a single region is maxed out: each one costs 1.55x the last
+ if(k=='rg')return Math.round(900*1.55**i);
  const b=U[k][2];return i<b.length?b[i]:INF[k]?Math.round(b[b.length-1]*G**(i-b.length+1)):undefined;
 },
 fmt=n=>n<1e4?n|0:n<1e6?(n/1e3).toFixed(1)+'k':n<1e9?(n/1e6).toFixed(1)+'M':n<1e12?(n/1e9).toFixed(1)+'B':n.toExponential(1);

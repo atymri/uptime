@@ -1,5 +1,5 @@
 /* UI: panels, HUD, buy/remove, drag & drop, menus, resizable sidebar */
-function brief(){const w=wave(),n=Object.keys(U).filter(k=>U[k][1]===S.wave+1).map(k=>partName(k));$('log').innerHTML=t('log.wave',S.wave+1,w.name,w.tip)+(n.length?`<br><b>${t('log.unlocked')}</b> ${n.join(', ')}`:'')}
+function brief(){const w=wave(),n=Object.keys(U).filter(k=>U[k][1]===S.wave+1).map(k=>partName(k));$('log').innerHTML=(bossNote?'<strong>'+bossNote+'</strong><br>':'')+t('log.wave',S.wave+1,w.name,w.tip)+(w.boss?`<br><b>${t('ui.boss')}</b> ${w.boss.prep}`:'')+(n.length?`<br><b>${t('log.unlocked')}</b> ${n.join(', ')}`:'')}
 
 function panel(){const card=k=>{const cost=price(k,S.L[k]),sizeLock=S.mode==1&&k=='v',lock=!unlocked(k)||sizeLock,max=!lock&&cost==null,badge=k=='v'?t('size.'+Math.min(S.L.v,5)):S.L[k]?'lvl'+S.L[k]:'';return`<button class="card${lock?' lock':''}${max?' max':''}" data-buy="${k}" title="${partDesc(k)}">${badge?`<span class="lv">${badge}</span>`:''}<canvas width="80" height="80"></canvas><span>${partName(k)}</span><b>${sizeLock?'🔒 '+t('ui.locked'):lock?'🔒 wave '+U[k][1]:max?'MAX':'🪙 '+fmt(cost)}</b></button>`};
  $('dock').innerHTML=CATS.map(([n,col,ks])=>[n,col,ks.filter(unlocked)]).filter(x=>x[2].length).map(([n,col,ks])=>`<div class="cat" style="flex:${ks.length} 0 auto;--c:${col}"><span>${t(n)}</span><div>${ks.map(card).join('')}</div></div>`).join('');
@@ -25,7 +25,7 @@ function arrange(){S.pos={};cam={z:1,x:0,y:0}}
 const pc=x=>Math.round(x*100)+'%',sev=(v,w,b)=>v>b?2:v>w?1:0;
 const nd=x=>lang=='fa'?_d(''+x):''+x;
 function hud(){const m=S.m;if(!m.c)return;
- $('hud').innerHTML=`<span class="chip wv"><span class="wl">${t('ui.wave')} <span class="wnum"><em>${nd(S.wave+1)}</em>${S.mode<2?`<small>/${nd(14)}</small>`:''}</span></span><span class="wt"><b>${nd(30-S.t|0)}s</b></span></span><span class="chip">🪙 <b>${fmt(S.money)}</b></span><span class="chip">${t('ui.served')} <b>${fmt(S.served)}</b></span><span class="chip" title="${t('ui.budgetTip')}">🛡 <span class="hp"><i style="width:${S.hp}%"></i></span> <b>${Math.ceil(S.hp)}</b></span>`;
+ $('hud').innerHTML=`<span class="chip wv" title="${nextBossTip()}"><span class="wl">${t('ui.wave')} <span class="wnum"><em>${nd(S.wave+1)}</em>${S.mode<2?`<small>/${nd(14)}</small>`:''}</span></span><span class="wt"><b>${nd((wave().boss?wave().boss.len:30)-S.t|0)}s</b></span></span><span class="chip">🪙 <b>${fmt(S.money)}</b></span><span class="chip">${t('ui.served')} <b>${fmt(S.served)}</b></span><span class="chip" title="${t('ui.budgetTip')}">🛡 <span class="hp"><i style="width:${S.hp}%"></i></span> <b>${Math.ceil(S.hp)}</b></span>`;
  $('stats').innerHTML=[[t('live.requests'),fmt(m.rps),0,null],[t('live.response'),(m.p50|0)+' ms',sev(m.p95,200,300),m.p95/450],[t('live.p95'),(m.p95|0)+' ms',sev(m.p95,200,300),m.p95/450],[t('live.p99'),(m.p99|0)+' ms',sev(m.p99,300,450),m.p99/600],[t('live.errors'),pc(m.err),sev(m.err,.01,.03),m.err/.1],[t('live.uptime'),(m.uptime*100).toFixed(2)+'%',sev(1-m.uptime,.001,.01),(1-m.uptime)/.03],[t('live.cpu'),pc(m.cpu),sev(m.cpu,.7,.9),m.cpu],[t('live.database'),pc(m.udb),sev(m.udb,.7,.9),m.udb],[t('live.connections'),(m.conns|0)+'/'+m.maxConn,sev(m.conn,.8,1),m.conn],[t('live.balancer'),S.L.lb?pc(m.lb):t('live.none'),sev(m.lb,.8,1),S.L.lb?m.lb:null],[t('live.cacheHit'),S.L.cache?pc(m.hit)+' / '+pc(1-m.hit):t('live.none'),0,S.L.cache?m.hit:null],[t('live.queue'),fmt(S.queue),sev(S.queue,120,200),S.queue/300],[t('live.stale'),pc(m.stale),sev(m.stale,.05,.1),m.stale/.3],[t('live.cost'),m.up.toFixed(1)+'/s',0,null]].filter((_,i)=>[1,1,1,1,1,1,1,m.udb>.6||S.L.cache||S.L.rep||S.L.shard,m.conn>.7,S.L.lb,S.L.cache,S.L.q,S.L.rep,0][i]).map(([a,b,x,f])=>`<div class="${x?'s'+x:''}${f==null?' nf':''}" style="--f:${Math.min(1,f||0)*100}%">${a}<b>${b}</b></div>`).join('');
  const l=$('live');if(l)l.innerHTML={users:m.mix.map((x,i)=>`<span style="color:${COL[i]}">■</span> ${t(TYPE[i])} ${pc(x)}`).join('<br>'),
   app:t('live.appLine',t('size.'+Math.min(S.L.v,5)),cap(),t(appN()==1?'live.oneServer':'live.servers',appN()),(m.usl||1).toFixed(1),pc(m.cpu)),
@@ -35,7 +35,7 @@ function hud(){const m=S.m;if(!m.c)return;
   ex:t('live.exLine',Math.round((m.ex||0)*100),Math.min(100,S.L.ex*20)),cp:t('live.cpLine',20,(20/(1+.8*S.L.cp)).toFixed(1)),
   gz:t('live.imagesLess'),si:t('live.used',pc(m.us)),ws:t('live.used',pc(m.uw)),waf:t('live.blocking',pc(BLOCK[S.L.waf])),
   rep:t('live.repLine',(m.lag||0).toFixed(1),pc(m.stale)),shard:t('live.shardLine',m.shards||1,(m.shardEff||1).toFixed(1)),
-  idx:t('live.idxLine'),sb:S.dbDown?t('status.takingOver'):t('status.inSync'),hc:t('status.checking'),
+  idx:t('live.idxLine'),rg:t('live.rgLine',S.L.rg+1,(m.regM||1).toFixed(1)),sb:S.dbDown?t('status.takingOver'):t('status.inSync'),hc:t('status.checking'),
   xapi:t('live.xapiLine',pc(m.xs[0])),xmob:t('live.xmobLine',pc(m.xs[1])),xbot:t('live.xbotLine',pc(m.xs[2]),pc(BLOCK[S.L.waf]||0))}[sel]||'';
  for(const b of $('dock').querySelectorAll('[data-buy]'))b.disabled=!can(b.dataset.buy)}
 function buy(k,p){if(!can(k))return;S.money-=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;$('log').innerHTML=t('log.deployed',partName(k),partDesc(k));panel();if(S.auto)arrange()}
@@ -50,7 +50,7 @@ $('zoom').onclick=e=>{const a=e.target.dataset.z;if(!a)return;if(a=='arrange'){S
 cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),...local(e))};
 const hitAt=p=>Object.entries(nodes()).find(([,q])=>Math.hypot(q[0]-p[0],q[1]-p[1])<45);let ptype='mouse';
 cv.oncontextmenu=e=>{e.preventDefault();drop();if(ptype=='touch')return;const hit=hitAt(pt(e));if(hit)sell(hit[0])};
-cv.onpointerdown=e=>{ptype=e.pointerType;if(e.button)return;ptr.set(e.pointerId,local(e));if(ptr.size>1){drop();return}const p=pt(e),hit=hitAt(p);drag={node:hit?.[0],pan:!hit,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY}};
+cv.onpointerdown=e=>{ptype=e.pointerType;if(e.button)return;ptr.set(e.pointerId,local(e));if(ptr.size>1){drop();return}const p=pt(e),hit=hitAt(p);if(hit&&S.atk&&!paused&&hit[0]==S.atk.k){ptr.delete(e.pointerId);defendTap(hit[0]);return}drag={node:hit?.[0],pan:!hit,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY}};
 onpointermove=e=>{if(!drag&&e.pointerType=='mouse')hov=e.target==cv?hitAt(pt(e))?.[0]:null;if(ptr.size==2&&ptr.has(e.pointerId)){const d=q=>Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]),mid=q=>[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2],a=[...ptr.values()];ptr.set(e.pointerId,local(e));const b=[...ptr.values()],m=mid(a),n=mid(b);zoom(d(b)/(d(a)||1),...m);cam.x+=n[0]-m[0];cam.y+=n[1]-m[1];return}
  if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;if(!drag.moved)return;
  if(drag.pan){cam.x+=e.clientX-drag.lx;cam.y+=e.clientY-drag.ly;drag.lx=e.clientX;drag.ly=e.clientY}
@@ -76,11 +76,26 @@ why=='slow'?[408,'end.http408','end.slowTail','end.slowTailHint']:
 S.down?[502,'end.http502','end.serverDied','end.serverDiedHint']:
 m.cpu>=.95?(S.L.lb?[502,'end.http502','end.serversGaveUp','end.serversGaveUpHint']:[504,'end.http504','end.waited','end.waitedHint']):
 [503,'end.http503','end.fellOver','end.fellOverHint'];
- show(`<span class="bubble">${t(E[2])}</span><canvas class="mascot" width="160" height="160"></canvas><div class="e503">${E[0]}</div><h2>${t(E[1])}</h2><div><span class="stk">${t('end.requestsServed',fmt(S.served))}</span><span class="stk">${t('end.waveN',S.wave+1)}</span></div>${E[3]?`<p class="hint">${t(E[3])}</p>`:''}`,'end'+(win?' win':''),()=>end(win));mascot($('over').querySelector('.mascot'),win?0:2)}
+ show(`<span class="bubble">${t(E[2])}</span><canvas class="mascot" width="160" height="160"></canvas><div class="e503">${E[0]}</div><h2>${t(E[1])}</h2><div><span class="stk">${t('end.requestsServed',fmt(S.served))}</span><span class="stk">${t('end.waveN',S.wave+1)}</span>${S.bosses?`<span class="stk">${t('end.bosses',S.bosses)}</span>`:''}</div>${E[3]?`<p class="hint">${t(E[3])}</p>`:''}`,'end'+(win?' win':''),()=>end(win));mascot($('over').querySelector('.mascot'),win?0:2)}
 const pic=(el,k)=>{c=el.getContext('2d');c.clearRect(0,0,160,160);c.save();c.translate(80,92);c.scale(2,2);art(k);c.restore();c=g};
+// ---- boss incidents: phases 2 and 3 pause the game and ask what you do. Three answers: best / half a fix / wrong ----
+function choiceOverlay(){const p=S.pend;if(!p)return;overRedraw=choiceOverlay;paused=true;setPause();$('start').style.display='none';$('over').style.display='grid';
+ const q=p.bi,N=wave().boss.qs,lv=q-1;if(!p.ord)p.ord=[0,1,2].sort(()=>Math.random()-.5);
+ $('over').innerHTML=`<div class="news boss choice"><div class="nh"><span class="burst"><i>!</i></span><h2 class="nt">${t('choice.title')}</h2></div><div class="qmeta"><span>${t('choice.progress',q,N)}</span><b class="lv lv${lv}">${t('choice.lvl.'+lv)}</b></div><p class="clr">${t('boss.'+p.id+'.q'+q)}</p><div class="opts">${p.ord.map(i=>`<button data-ch="${i}">${t('boss.'+p.id+'.q'+q+'.'+i)}</button>`).join('')}</div></div>`}
+function choiceResult(r,p){const q=p.bi,k=['good','ok','bad'][r];overRedraw=null;
+ $('over').innerHTML=`<div class="news boss choice ${k}"><div class="nh"><span class="burst"><i>${['✔','~','✖'][r]}</i></span><h2 class="nt">${t('choice.'+k)}</h2></div><p class="clr">${t('choice.'+k+'.d')}</p>${r?`<p class="clr tip">${t('choice.best')} <b>${t('boss.'+p.id+'.q'+q+'.0')}</b></p>`:''}<button class="go" data-ok="1">${t('boss.go')}</button></div>`}
+$('over').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b||!S.pend)return;const p=S.pend,r=+b.dataset.ch;resolveChoice(S,r);choiceResult(r,p);hud()});
+// ---- boss waves (every 5th wave from 20): a comic intro says what is coming and how to prepare ----
+function nextBossTip(){if(S.mode==1)return'';const no=S.wave+1,nb=no<=BOSS_FROM?BOSS_FROM:BOSS_FROM+Math.ceil((no-BOSS_FROM)/BOSS_EVERY)*BOSS_EVERY;return wave().boss?'':t('boss.next',nb)}
+function bossIntro(){const b=wave().boss;if(!b)return;overRedraw=bossIntro;paused=true;setPause();$('start').style.display='none';$('over').style.display='grid';
+ $('over').innerHTML=`<div class="news boss"><div class="nh"><span class="burst"><i></i></span><h2 class="nt">${b.name}</h2></div><div class="nps"><div class="np"><canvas width="160" height="160" data-k="boss"></canvas><div><strong>${t('boss.'+b.id+'.epithet')}${b.lap?' · '+t('boss.lap',b.lap+1):''}</strong><p>${b.tip}</p><p class="tip">${b.prep}</p><p class="tip">${t('boss.qs',b.qs)}</p><p class="tip">${t('boss.reward',b.reward)}</p></div></div></div><div class="nf"><button class="go" data-ok="1">${t('boss.go')}</button></div></div>`;
+ for(const e of $('over').querySelectorAll('[data-k]'))pic(e,e.dataset.k);bossBanner()}
+function bossBanner(tries=0){const o=$('over');if(o&&o.style.display=='grid'&&tries<240)return void setTimeout(()=>bossBanner(tries+1),250);if(wave().boss)flash(`<span class="wb-t"><span dir="auto">${t('boss.banner',S.wave+1)}</span></span>`,1)}
+function bossClear(bonus){bossNote=t('boss.cleared',bonus);bossFlash()}
+function bossFlash(tries=0){const o=$('over');if(o&&o.style.display=='grid'&&tries<240)return void setTimeout(()=>bossFlash(tries+1),250);if(bossNote){flash(`<span class="wb-t">${bossNote}</span>`);bossNote=''}}
 // every new wave brings new parts: pause and show what they are
 let newsPage=0,newsDir=0;
-function news(){const ks=Object.keys(U).filter(k=>U[k][1]===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length||!S.wave)return;newsPage=0;newsDir=0;newsDraw()}
+function news(){const ks=Object.keys(U).filter(k=>U[k][1]===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length||!S.wave)return false;newsPage=0;newsDir=0;newsDraw();return true}
 // one new part per page, with arrows + dots; arrows mirror in Persian (RTL)
 function newsDraw(){const ks=Object.keys(U).filter(k=>U[k][1]===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length)return;
  overRedraw=newsDraw;paused=true;setPause();$('over').style.display='grid';
@@ -97,7 +112,7 @@ document.addEventListener('keydown',e=>{if(!$('over').querySelector('.news [data
 {let sx=null;$('over').addEventListener('pointerdown',e=>{sx=e.target.closest('.nps')?e.clientX:null});
  $('over').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)<50)return;const fwd=dx<0,N=$('over').querySelectorAll('.dots i').length;
   if(fwd&&newsPage<N-1)newsGo(1);else if(!fwd&&newsPage>0)newsGo(-1)})}
-$('over').onclick=e=>{if(e.target===$('over')&&overDismiss)return overDismiss();if(e.target.dataset.m){askPrev=null;overDismiss=null;overRedraw=null;reset(+e.target.dataset.m);sim(.001);ready()}else if(e.target.dataset.ok){overRedraw=null;$('over').style.display='none';paused=false;setPause()}};
+$('over').onclick=e=>{if(e.target===$('over')&&overDismiss)return overDismiss();if(e.target.dataset.m){askPrev=null;overDismiss=null;overRedraw=null;reset(+e.target.dataset.m);sim(.001);ready()}else if(e.target.dataset.ok){overRedraw=null;$('over').style.display='none';if(pendingBoss){pendingBoss=false;bossIntro();return}paused=false;setPause()}};
 
 // same condition as the CSS rule that shows the rotate screen
 const rot=matchMedia('(orientation:portrait) and (pointer:coarse) and (max-width:700px)');
@@ -181,3 +196,6 @@ function staticText(){const set=(s,v)=>{const e=document.querySelector(s);if(e)e
  {const za=$('zoom').querySelector('[data-z="arrange"]');if(za)za.title=t('ui.arrange');const zi=$('zoom').querySelector('[data-z="1.25"]'),zo=$('zoom').querySelector('[data-z="0.8"]');if(zi)zi.setAttribute('aria-label',t('ui.zoomIn'));if(zo)zo.setAttribute('aria-label',t('ui.zoomOut'))}
  const g=$('gear');if(g){g.title=t('ui.menu');g.setAttribute('aria-label',t('ui.menu'))}}
 onLangChanged=()=>{paint(theme);brief();panel();hud();setPause();rstTip();staticText();if(overRedraw)overRedraw()};
+
+// boss attack: tapping the targeted part on the map blocks it (engine: defend)
+function defendTap(k){if(defend(S,k)){defPop(k,1);hud()}}

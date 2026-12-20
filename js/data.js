@@ -44,7 +44,37 @@ gz:["part.gz.name",9,[150],.15,320,390,"part.gz.desc"],
 idx:["part.idx.name",6,[140],.12,0,0,"part.idx.desc"]};
 const GROUP={app:['v','h'],db:['db','rep','shard','idx'],idx:['idx'],q:['q','wk'],lb:['lb'],cache:['cache'],cdn:['cdn'],rl:['rl'],cb:['cb'],ex:['ex'],cp:['cp'],gz:['gz']};
 const COL=['#0969da','#bf3989','#d4a72c','#8250df','#bc4c00','#39c5cf','#2ea04f','#d1242f','#f778ba'],TYPE=['type.read','type.write','type.signin','type.image','type.job','type.search','type.live','type.bot','type.analytics'];
-let S,sel='app',selK='app',speed=1,paused=true,clock=0,last=0;
+// ---- endless era (waves 15+): a generated schedule instead of replaying the campaign ----
+// Campaign waves are W[0..13]. From wave 15 on, waves are built from these themes, a smooth traffic
+// curve (no more repeating the early waves), and a BOSS every BOSS_EVERY waves starting at wave BOSS_FROM.
+const ENDLESS_FROM=14,BOSS_FROM=20,BOSS_EVERY=5,ENDLESS_BASE=380,ENDLESS_GROWTH=1.075;
+// mix = read/write/sign-in/image/job (sums to 10), q = db query weight, ex = search/live/bot/analytics as a fraction of rps
+const WAVE_THEMES=[
+ {k:'rush',  mix:[6.2,1,.8,1.5,.5], q:1,   ex:[.15,.1,.1,.1]},
+ {k:'storm', mix:[2.6,4.8,.8,1,.8], q:1.2, ex:[.1,.1,.1,.1]},
+ {k:'login', mix:[3.4,1,4.2,.9,.5], q:1.1, ex:[.1,.1,.2,.1]},
+ {k:'media', mix:[3,1,.5,5,.5],     q:1,   ex:[.1,.1,.1,.1]},
+ {k:'batch', mix:[3,1.4,.5,1,4.1],  q:1.1, ex:[.1,.1,.1,.2]},
+ {k:'search',mix:[5,1,1,2,1],       q:1.1, ex:[.5,.1,.1,.1]},
+ {k:'live',  mix:[4.5,1.5,1.5,1.5,1],q:1,  ex:[.1,.6,.1,.1]},
+ {k:'bots',  mix:[5,2,1,2,0],       q:1,   ex:[.1,.1,.5,.1]}];
+// boss waves: each has 4 or 5 phases of PH_LEN s (phase 0 is the warm-up, every later phase opens with a question).
+// 3 questions = easy/medium/hard, 4 questions = easy/medium/hard/brutal. ph.k multiplies traffic, and traffic is measured against the player's OWN
+// ceiling (S.ceilPrev, see engine.js), so owning everything is never enough. fx are phase mechanics (see engine.js):
+// stampede (cache dies), hotkey (one shard melts), sig (firewall blind), mimic (bots look human), rowlock (writes halve),
+// dbdown, partkill (a random part dies 10 s), srvkill, api (partner API times out: connections double unless a breaker).
+const BOSSES=[
+ {k:'viral',mult:1.25,mix:[7.5,.8,.7,.5,.5],q:.9,ex:[.15,.1,.1,.1],ph:[{k:1,fx:[]},{k:1.2,fx:['stampede']},{k:1.3,fx:['stampede']},{k:1.45,fx:['stampede','hotkey']}]},
+ {k:'ddos', mult:1.1, mix:[5,1,1,2,1],      q:1, ex:[.1,.1,1.1,.1],ph:[{k:.9,fx:[]},{k:1.1,fx:['sig']},{k:1.3,fx:['sig']},{k:1.4,fx:['sig','mimic']}]},
+ {k:'sale', mult:1.25,mix:[3.2,2.8,3.2,.6,.2],  q:1.3,ex:[.1,.1,.1,.1],ph:[{k:1,fx:[]},{k:1.2,fx:['rowlock']},{k:1.3,fx:['rowlock']},{k:1.35,fx:['rowlock','dbdown']},{k:1.4,fx:['rowlock','dbdown']}]},
+ {k:'chaos',mult:1.15,mix:[4,2,1.5,1.5,1],  q:1.1,ex:[.15,.2,.2,.1],ph:[{k:1.05,fx:['partkill']},{k:1.2,fx:['partkill']},{k:1.3,fx:['partkill']},{k:1.4,fx:['partkill','srvkill']}]},
+ {k:'slash',mult:1.3, mix:[4,2,1,2,1],      q:1.2,ex:[.4,.4,.5,.2],ph:[{k:1.05,fx:[]},{k:1.2,fx:['api']},{k:1.3,fx:['api']},{k:1.4,fx:['api','sig']},{k:1.45,fx:['api','sig']}]}];
+// boss attacks: the boss aims at one of your parts; tap it on the map within ATK_WIN real seconds (speed-independent).
+// A new attack comes every ATK_GAP[0]..[1] real seconds after the last one is resolved.
+const PH_LEN=12,ATK_WIN=3.2,ATK_GAP=[5,8];
+// global boss pressure: multiplies every phase's traffic (tuned with test/headless.js)
+const BOSS_K=1.2,BOSS_CEIL=1.2;
+let S,sel='app',selK='app',speed=1,paused=true,clock=0,last=0,pendingBoss=false,bossNote='';
 
 // what each part does, in plain words (shown when you click it on the map)
 const INFO={users:['info.users.name','info.users.text'],
@@ -70,15 +100,15 @@ const CATS=[['cat.compute','#5fed83',['v','h','ex','lb']],['cat.data','#79c0ff',
 // EX = search, live, botnet, analytics as a fraction of base rps.
 const EV={12:[[8,'a'],[20,'a']],13:[[9,'db'],[21,'a']]},EX=[[.2,0,0,.1],[.15,.25,0,.15],[.15,.2,.6,.15]],BLOCK=[0,.75,.9,.97];
 
-Object.assign(U,{sb:['part.sb.name',13,[200,320],.4,0,0,'part.sb.desc'],hc:['part.hc.name',13,[100,180],.1,0,0,'part.hc.desc'],
+Object.assign(U,{rg:['part.rg.name',15,[900],1.2,0,0,'part.rg.desc'],sb:['part.sb.name',13,[200,320],.4,0,0,'part.sb.desc'],hc:['part.hc.name',13,[100,180],.1,0,0,'part.hc.desc'],
 si:['part.si.name',10,[150,260,420],.3,0,0,'part.si.desc'],
 ws:['part.ws.name',11,[140,240,380],.25,0,0,'part.ws.desc'],
 waf:['part.waf.name',12,[120,220,360],.2,0,0,'part.waf.desc']});
-Object.assign(INFO,{sb:['info.sb.name','info.sb.text'],hc:['info.hc.name','info.hc.text'],
+Object.assign(INFO,{rg:['info.rg.name','info.rg.text'],sb:['info.sb.name','info.sb.text'],hc:['info.hc.name','info.hc.text'],
 si:['info.si.name','info.si.text'],
 ws:['info.ws.name','info.ws.text'],waf:['info.waf.name','info.waf.text'],
 xapi:['info.xapi.name','info.xapi.text'],xmob:['info.xmob.name','info.xmob.text'],xbot:['info.xbot.name','info.xbot.text'],xana:['info.xana.name','info.xana.text']});
-Object.assign(GROUP,{sb:['sb'],hc:['hc'],si:['si'],ws:['ws'],waf:['waf']});CATS[0][2].push('ws','hc');CATS[2][2].push('waf');
+Object.assign(GROUP,{rg:['rg'],sb:['sb'],hc:['hc'],si:['si'],ws:['ws'],waf:['waf']});CATS[0][2].push('ws','hc');CATS[2][2].push('waf','rg');
 const ART={
 sb(){cyl('#9be9a8',0);dot(22,-20,11,'#fff');text('⇄',22,-15,15,ink,'#fff')},
 hc(){box(0,0,56,54,'#ff7b72',14);c.beginPath();[[-20,2],[-9,2],[-4,-13],[4,15],[9,2],[20,2]].forEach(p=>c.lineTo(...p));c.lineWidth=4;c.lineJoin=c.lineCap='round';c.strokeStyle='#fff';c.stroke()},
@@ -97,5 +127,7 @@ xbot(){const head=(x,y,s)=>{c.save();c.translate(x,y);c.scale(s,s);box(0,-18,4,9
  dw(){box(0,0,58,54,'#d8b9ff',14);box(0,20,42,8,'#0d1117',3,2);[[-14,16,'#ff7b72'],[-1,26,'#f2cc60'],[12,36,'#79c0ff']].forEach(([x,h,f])=>box(x,16-h/2,10,h,f,3,2))},
  bk(){box(0,0,58,54,'#5fed83',14);c.beginPath();c.arc(0,0,19,0,7);c.fillStyle='#0d1117';c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.beginPath();c.moveTo(0,0);c.lineTo(0,-12);c.moveTo(0,0);c.lineTo(9,4);c.lineWidth=3.5;c.lineCap='round';c.strokeStyle='#5fed83';c.stroke();dot(21,-19,10,'#f2cc60');text('↺',21,-14,14,'#0b0f0c',ink)},
  xana(){box(0,0,58,52,'#f0f6fc',9);box(-20,-19,48,10,'#8250df',5);[[-14,16,'#ff7b72'],[-1,26,'#f2cc60'],[12,36,'#79c0ff']].forEach(([x,h,f])=>box(x,18-h/2,10,h,f,3,2))}};
+ART.boss=()=>{server(2);poly('#f2cc60',[-22,-38],[-15,-54],[-7,-42],[0,-58],[7,-42],[15,-54],[22,-38])};
+ART.rg=()=>{dot(0,2,26,'#79c0ff');c.lineWidth=2;c.strokeStyle=ink;c.beginPath();c.ellipse(0,2,11,26,0,0,7);c.stroke();c.beginPath();c.moveTo(-26,2);c.lineTo(26,2);c.moveTo(-23,-9);c.quadraticCurveTo(0,-4,23,-9);c.moveTo(-23,13);c.quadraticCurveTo(0,18,23,13);c.stroke();dot(14,-18,6,'#ff7b72');dot(-15,12,6,'#f2cc60')};
 const refund=k=>Math.round(price(k,S.L[k]-1)/2),upg=n=>n[0]=='a'?'h':/^r\d/.test(n)?'rep':/^s\d/.test(n)?'shard':n;
 const partName=k=>t(U[k][0]),partDesc=k=>t(U[k][6]),infoName=k=>t(INFO[k][0]),infoText=k=>t(INFO[k][1]);
