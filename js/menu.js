@@ -1,0 +1,99 @@
+/* menu.js: home screen (story / endless) and the story level deck */
+const L2=(fa,en)=>lang=='fa'?fa:en;
+const num=n=>lang=='fa'?_d(''+n):''+n;
+
+/* one face for every mascot: same eyes, the mouth just flips when worried */
+function botSVG(kind){
+ const sad=kind=='endless',lit=sad?'#ffcf3f':'#55ee84',k='stroke="#0b0f0c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+ const flame=(x,y,s,d)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="flame" style="animation-delay:${d}s"><path d="M0 0C-20 0-26-18-18-36-14-48-6-54-4-68 4-52 8-50 11-40 14-44 15-49 14-54 26-38 30-12 16-3 12 0 6 0 0 0Z" fill="#ff7448" ${k}/><path d="M1-4C-9-4-12-14-5-26-3-31 0-33 0-39 7-28 14-18 11-10 9-6 6-4 1-4Z" fill="#ffe033"/></g></g>`;
+ const drop=(x,y,d)=>`<g transform="translate(${x} ${y})"><path class="drop" style="animation-delay:${d}s" d="M0-14C6-5 9-1 9 4a9 9 0 0 1-18 0C-9-1-6-5 0-14Z" fill="#7fdcff" ${k}/></g>`;
+ const slot=y=>`<rect x="56" y="${y}" width="94" height="27" rx="7" fill="#2d333b" ${k}/>${[0,1,2].map(i=>`<rect class="led" style="animation-delay:${i*.3}s" x="${65+i*17}" y="${y+8}" width="11" height="11" rx="3" fill="${i<2?lit:'#fff'}"/>`).join('')}<rect x="120" y="${y+9}" width="21" height="9" rx="2" fill="#59636e"/>`;
+ return `<svg class="bot" viewBox="0 0 220 260" aria-hidden="true">
+ ${sad?flame(48,248,1,0)+flame(105,252,.75,.2)+flame(176,246,1.15,.4):''}
+ <g class="body">
+ <rect x="62" y="218" width="26" height="16" rx="4" fill="#3d444d" ${k}/><rect x="120" y="218" width="26" height="16" rx="4" fill="#3d444d" ${k}/>
+ <path d="M45 58 78 39H192L159 58Z" fill="#fff" ${k}/><path d="M159 58 192 39V200L159 220Z" fill="#a9b8c6" ${k}/>
+ <rect x="45" y="58" width="114" height="162" rx="12" fill="#fff" ${k}/>
+ ${[0,1,2,3].map(i=>`<path d="M169 ${82+i*19}l14-8" fill="none" ${k}/>`).join('')}
+ <rect x="56" y="70" width="94" height="84" rx="17" fill="#0d1117" ${k}/>
+ <g class="eyes" fill="${lit}"><ellipse cx="82" cy="100" rx="9" ry="13"/><ellipse cx="124" cy="100" rx="9" ry="13"/><g fill="#fff"><circle cx="85" cy="95" r="3.5"/><circle cx="127" cy="95" r="3.5"/></g></g>
+ <path d="${sad?'M81 141Q103 107 125 141Z':'M81 124Q103 158 125 124Z'}" fill="${lit}" stroke="${lit}" stroke-width="5" stroke-linejoin="round"/>
+ ${slot(163)}${slot(195-2)}
+ ${kind=='story'?`<g class="cap"><path d="M72 40v18q33 13 66 0V40Z" fill="#3d444d" ${k}/><path d="M105 3 182 29 105 55 28 29Z" fill="#262c34" ${k}/><path d="M165 33q9 12 9 32" fill="none" stroke="#ffcf3f" stroke-width="5"/><circle cx="174" cy="70" r="8" fill="#ffcf3f" ${k}/></g>`:''}
+ </g>${sad?drop(30,82,0)+drop(203,112,.7):''}</svg>`}
+
+const city=()=>`<div class="city">${[[2,46],[17,72],[36,55],[55,66],[72,48],[87,60]].map(([x,h])=>`<i style="left:${x}%;height:${h}%"></i>`).join('')}</div><div class="clouds"></div>`;
+let home=null,deck=null,focusMode=null,deckAt=0,homeBusy=false;
+function layer(id){let e=$(id);if(!e){e=document.createElement('div');e.id=id;e.className='nofix';document.body.appendChild(e)}return e}
+
+function openHome(){closeDeck();if(typeof storyStop=='function')storyStop();paused=true;$('over').style.display='none';
+ focusMode=null;homeBusy=false;home=layer('home');home.hidden=false;renderHome()}
+function renderHome(){
+ const half=(m,title,text)=>`<section class="half ${m}" data-pick="${m}">${city()}<div class="rays"></div></section>`;
+ const info=(m,title,text)=>`<div class="info ${m}" data-pick="${m}" tabindex="0" role="button" aria-label="${title}">${botSVG(m)}<h2>${title}</h2><p>${text}</p><button class="play" data-go="${m}">${L2('بزن بریم','Play')}</button></div>`;
+ home.className='nofix';
+ home.innerHTML=half('endless')+half('story')+'<div class="seam"></div>'
+ +info('endless',L2('بی‌پایان','Endless'),L2('ترافیک هی بیشتر می‌شه.<br>چقدر دووم میاری؟','Traffic keeps growing.<br>How long can you last?'))
+ +info('story',L2('داستانی','Story'),L2('از یه سرور ساده شروع کن<br>و قدم‌به‌قدم یاد بگیر.','Start with one server<br>and learn step by step.'))
+ +`<div class="logo2"><svg viewBox="0 0 64 56"><g fill="#fff" stroke="#0b0f0c" stroke-width="4"><rect x="3" y="4" width="40" height="14" rx="4"/><rect x="3" y="21" width="40" height="14" rx="4"/><rect x="3" y="38" width="40" height="14" rx="4"/><path d="M46 14 62 32H53V52H40V32H31Z" fill="#55ee84"/></g></svg><b>Uptime</b></div><button class="langbtn" data-lang>${t('ui.lang')}</button>`;
+ setFocus(focusMode)}
+function setFocus(m){focusMode=m;home.dataset.focus=m||'';for(const b of home.querySelectorAll('.play'))b.tabIndex=b.dataset.go==m?0:-1}
+function startMode(m){if(homeBusy)return;homeBusy=true;home.classList.add('leaving',m);
+ setTimeout(()=>{if(m=='story'){openDeck();home.hidden=true}else{home.hidden=true;reset(2);sim(.001);ready()}homeBusy=false},520)}
+
+/* ---- story deck ---- */
+const LEVELS=[
+ ['users','تخفیف زدیم، سایت خوابید','شب حراجه و همه با هم ریختن توی فروشگاه.','Sale’s on, site’s gone','Sale night, and everyone shows up at once.'],
+ ['ex','استوری شد، بدبخت شدیم','ویدیوی یه کافه‌ی کوچیک همه‌جا پخش شده.','We went viral. Send help','A tiny café’s video is suddenly everywhere.'],
+ ['lb','گل شد، سایت اوت شد','پخش زنده‌ی فینال، همه پای سایتن.','Goal! And we’re offline','The final is live and everyone is watching.'],
+ ['idx','نتایج اومد، سرور رفت','روز اعلام نتایج آزمونه.','Results are out, so is the server','Exam results day.'],
+ ['cb','کی جمعه دیپلوی کرد؟','آخر هفته‌ست و خرابی پشت خرابی.','Who deployed on Friday?','A weekend of one breakage after another.'],
+ ['rl','لشکر ربات‌های بیکار','ربات‌ها ریختن سر سایت.','Bots with nothing to do','An army of bots hits your site.'],
+ ['shard','دیتابیس جان، نفس بکش','داده‌ها دیگه توی یه دیتابیس جا نمی‌شن.','Breathe, database, breathe','The data no longer fits in one database.']];
+const OPEN=1;
+function openDeck(){deck=layer('deck');deck.hidden=false;deckAt=0;renderDeck(true)}
+function closeDeck(){if(deck)deck.hidden=true}
+const themeLabel=()=>(theme=='dark'?'☀️ ':'🌙 ')+t(theme=='dark'?'ui.light':'ui.dark');
+function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${L2('← برگشت','← Back')}</button><button class="thm">${themeLabel()}</button><h2>${L2('مرحله‌ها','Levels')}</h2><div class="pile">${LEVELS.map(([k,fa,fd,en,ed],i)=>`<article class="qcard c${i%4}${i<OPEN?'':' locked'}${deal?' deal':''}" data-i="${i}" style="--i:${i}">
+ <header><span>${L2('مرحله','Level')} ${num(i+1)}</span></header><div class="pic"><canvas width="160" height="160" data-k="${k}"></canvas></div><h3>${L2(fa,en)}</h3><p>${L2(fd,ed)}</p>
+ <button data-level="${i}" ${i<OPEN?'':'disabled'}>${i<OPEN?L2('شروع','Start'):L2('🔒 به‌زودی','🔒 Soon')}</button></article>`).join('')}</div>
+ <nav><button data-step="-1" aria-label="previous">‹</button><div class="dots">${LEVELS.map(()=>'<i></i>').join('')}</div><button data-step="1" aria-label="next">›</button></nav>`;
+ for(const e of deck.querySelectorAll('[data-k]'))pic(e,e.dataset.k);place()}
+function place(){const mid=Math.round(deckAt);deck.querySelectorAll('.qcard').forEach((e,i)=>{const d=i-deckAt,a=Math.abs(d);e.style.zIndex=50-Math.round(a*5);
+  e.style.transform=`translate(${d*78}%,${a*a*10}px) rotate(${d*6}deg) scale(${1-a*.08})`;
+  e.style.opacity=clamp(3-a,0,1);e.style.pointerEvents=a>2.5?'none':'';e.inert=a>2.5;
+  e.classList.toggle('top',i==mid)});
+ deck.querySelectorAll('.dots i').forEach((e,i)=>e.classList.toggle('on',i==mid));
+ const [a,b]=deck.querySelectorAll('[data-step]');a.disabled=mid==0;b.disabled=mid==LEVELS.length-1}
+const step=d=>{deckAt=clamp(Math.round(deckAt)+d,0,LEVELS.length-1);place()};
+
+// drag anywhere on the deck (mouse or finger): the fan follows, then snaps to the nearest card
+let swipe=null,swiped=false,wheelSum=0,wheelAt=0;
+const dragging=on=>deck.querySelectorAll('.qcard').forEach(e=>e.classList.toggle('drag',on));
+document.addEventListener('pointerdown',e=>{swiped=false;if(!deck||deck.hidden||e.button||!e.target.closest('#deck')||e.target.closest('nav,.back,.thm'))return;
+ const c=deck.querySelector('.qcard');swipe={x:e.clientX,at:deckAt,unit:c.offsetWidth*.78,id:e.pointerId}});
+document.addEventListener('pointermove',e=>{if(!swipe||e.pointerId!=swipe.id)return;const dx=e.clientX-swipe.x;
+ if(!swiped){if(Math.abs(dx)<8)return;swiped=true;dragging(true)}
+ deckAt=clamp(swipe.at-dx/swipe.unit,-.3,LEVELS.length-.7);place()});
+const swipeEnd=e=>{if(!swipe||e.pointerId!=swipe.id)return;const from=swipe.at;swipe=null;if(!swiped)return;
+ let to=Math.round(deckAt);if(to==Math.round(from)&&Math.abs(deckAt-from)>.2)to+=Math.sign(deckAt-from); // a short flick still moves one card
+ dragging(false);deckAt=clamp(to,0,LEVELS.length-1);place()};
+document.addEventListener('pointerup',swipeEnd);document.addEventListener('pointercancel',swipeEnd);
+// the click that ends a drag must not press anything
+window.addEventListener('click',e=>{if(swiped&&e.target.closest&&e.target.closest('#deck')){swiped=false;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('wheel',e=>{if(!deck||deck.hidden||e.ctrlKey||!e.target.closest('#deck'))return;e.preventDefault();
+ const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,now=performance.now();if(now-wheelAt>250)wheelSum=0;
+ wheelSum+=d*(e.deltaMode?40:1);if(Math.abs(wheelSum)>=50){step(Math.sign(wheelSum));wheelSum=0}wheelAt=now},{passive:false});
+
+document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.closest(s);
+ if(q('#home')){if(q('[data-lang]'))return;const go=q('.play'),p=q('[data-pick]');
+  if(go&&focusMode==go.dataset.go)return startMode(go.dataset.go);
+  if(p){const m=p.dataset.pick;return focusMode==m?startMode(m):setFocus(m)}}
+ else if(q('#deck')){if(q('.back'))return openHome();if(q('.thm')){$('theme').click();return}const s=q('[data-step]'),l=q('[data-level]'),c=q('.qcard:not(.top)');if(c){deckAt=+c.dataset.i;place()}else if(s)step(+s.dataset.step);else if(l)storyStart(+l.dataset.level)}});
+document.addEventListener('keydown',e=>{
+ if(home&&!home.hidden){if(e.key=='ArrowLeft')setFocus('endless');else if(e.key=='ArrowRight')setFocus('story');else if(e.key=='Escape')setFocus(null);else if(e.key=='Enter'&&focusMode){e.preventDefault();startMode(focusMode)}}
+ else if(deck&&!deck.hidden){if(e.key=='ArrowLeft')step(-1);else if(e.key=='ArrowRight')step(1);else if(e.key=='Escape')openHome()}});
+
+function homeLabel(){$('homebtn').textContent=L2('🏠 صفحه‌ی اصلی','🏠 Home')}
+$('homebtn').onclick=()=>{closeMenu();openHome()};
+function menuLang(){if(home&&!home.hidden)renderHome();if(deck&&!deck.hidden)renderDeck()}

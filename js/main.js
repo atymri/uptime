@@ -6,7 +6,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt
 
 reset(0);sim(.001);ready();
 
-welcome();
+openHome();
 mascot($('rotate').querySelector('.mascot'),0);for(const e of $('rotate').querySelectorAll('[data-k]'))pic(e,e.dataset.k);
 new MutationObserver(ms=>ms.forEach(m=>m.type=='characterData'?fix(m.target):m.addedNodes.forEach(fix))).observe(document.body,{subtree:true,childList:true,characterData:true});
 setLang(lang);

@@ -16,7 +16,7 @@ Object.assign(FU,{sb:'همگام می‌مونه و اگه Database خراب ب�
 Object.assign(FI,{sb:'یه Database ذخیره. تا اصلی خراب نشده به هیچ درخواستی جواب نمی‌ده، بعدش جاشو می‌گیره.',hc:'از حالا Serverها ممکنه کرش کنن! این مدام حالشون رو می‌پرسه و خراب‌ها رو از مسیر کنار می‌ذاره.'});
 Object.assign(D,{'Crashed!':'از کار افتاد!','Server crashed!':'Server از کار افتاد!','Database down!':'Database قطع شد!','Taking over…':'داره جایگزین می‌شه…','In sync, waiting':'همگام و آماده','Checking every server':'همه Serverها رو چک می‌کنه','My database crashed!':'Database کرش کرد!','The primary database crashed. A standby takes over in seconds.':'Database اصلی کرش کرد. Standby توی چند ثانیه جاشو می‌گیره.','A server just died!':'یه Server از کار افتاد!','A server crashed. A load balancer with health checks routes around it.':'یه Server کرش کرد. Load balancer با Health check از کنارش رد می‌شه.'});
 
-function fix(n){if(n.nodeName=='SCRIPT'||n.nodeName=='STYLE')return;if(n.nodeType!=3)return n.childNodes.forEach(fix);if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.e503,.er b'))return;if(n.nodeValue!==n._out)n._en=n.nodeValue;n._out=tr(n._en);if(n.nodeValue!==n._out)n.nodeValue=n._out}
+function fix(n){if(n.nodeName=='SCRIPT'||n.nodeName=='STYLE')return;if(n.nodeType!=3)return n.childNodes.forEach(fix);if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.e503,.er b,.nofix'))return;if(n.nodeValue!==n._out)n._en=n.nodeValue;n._out=tr(n._en);if(n.nodeValue!==n._out)n.nodeValue=n._out}
 
 document.addEventListener('click',e=>{if(e.target.closest('[data-lang]'))setLang(lang=='fa'?'en':'fa')});
 
