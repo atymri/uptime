@@ -67,7 +67,7 @@ function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${t('ui.ba
  <nav><button data-step="-1" aria-label="previous">‹</button><div class="dots">${LEVELS.map(()=>'<i></i>').join('')}</div><button data-step="1" aria-label="next">›</button></nav>`;
  for(const e of deck.querySelectorAll('[data-k]'))pic(e,e.dataset.k);place()}
 function place(){const mid=Math.round(deckAt);deck.querySelectorAll('.qcard').forEach((e,i)=>{const d=i-deckAt,a=Math.abs(d);e.style.zIndex=50-Math.round(a*5);
-  const sg=lang=='fa'?-1:1,off=clamp(deckAt-1,-1,1);e.style.transform=`translate(${(d+off)*62*sg}%,${a*a*8}px) rotate(${d*4*sg}deg) scale(${1-a*.06})`;
+  const sg=lang=='fa'?-1:1;e.style.transform=`rotate(${d*10*sg}deg) scale(${1-a*.05})`; // fan around one fixed pivot below the pile: no horizontal slide, centre never moves
   e.style.opacity=clamp(3-a,0,1);e.style.pointerEvents=a>2.5?'none':'';e.inert=a>2.5;
   e.classList.toggle('top',i==mid)});
  deck.querySelectorAll('.dots i').forEach((e,i)=>e.classList.toggle('on',i==mid));

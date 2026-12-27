@@ -9,6 +9,11 @@ button{padding:3px 10px;min-height:40px;font-size:12px;line-height:18px;box-shad
 #side{top:6px;inset-inline-end:6px;width:184px;max-height:calc(100% - 12px);padding:8px;font-size:12px}#side p{margin:4px 0}
 #start{bottom:8px;font-size:15px;padding:6px 20px}
 #zoom{inset-inline-start:6px;bottom:6px}
+/* Persian mobile: +/− go to the physical left, centre/arrange stay right */
+.fa #zoom{left:6px;right:6px;pointer-events:none}
+.fa #zoom button{pointer-events:auto}
+.fa #zoom [data-z="0"]{order:1}.fa #zoom [data-z="arrange"]{order:2}
+.fa #zoom [data-z="0.8"]{order:3;margin-inline-start:auto}.fa #zoom [data-z="1.25"]{order:4}
 #stats div{flex:1 0 auto;padding:1px 8px 4px;font-size:10px;line-height:15px}#stats b{display:inline;margin-inline-start:4px;font-size:11px;line-height:15px}#stats div::after{left:8px;right:8px;bottom:1px;height:2px}
 #dock{order:-1;width:190px;flex-direction:column;overflow:hidden auto;gap:18px;padding:16px 8px 10px;border-top:0;border-inline-end:3px solid var(--ok)}
 .cat{flex:none!important;padding:12px 5px 5px;border-radius:12px}.cat>span{inset-inline-start:8px;top:-10px;font-size:11px;line-height:16px}
