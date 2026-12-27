@@ -128,6 +128,28 @@ function sfxUnlock() {
   seq([76, 79, 83, 88], { gap: .06, dur: .18, type: 'sine', gain: .045 });
   noise({ at: .16, dur: .18, gain: .014, from: 4200, type: 'highpass' });
 }
+function sfxBoss() { // low alarm sting when the boss aims / arrives
+  tone({ f: midi(38), dur: .4, type: 'sawtooth', gain: .04 });
+  tone({ f: midi(39), at: .12, dur: .4, type: 'sawtooth', gain: .035 });
+  noise({ dur: .25, gain: .02, from: 300, to: 90, type: 'lowpass' });
+}
+function sfxChoice(r) { // 0 best / 1 half / 2 wrong
+  if (r == 0) seq([72, 76, 79, 84], { gap: .06, dur: .18, type: 'sine', gain: .045 });
+  else if (r == 1) seq([69, 72], { gap: .09, dur: .16, type: 'triangle', gain: .04 });
+  else { tone({ f: 220, to: 110, dur: .35, type: 'sawtooth', gain: .035 }); noise({ dur: .2, gain: .025, from: 700, to: 150, type: 'lowpass' }); }
+}
+function sfxDefend() {
+  seq([79, 84, 88], { gap: .05, dur: .14, type: 'square', gain: .028 });
+  noise({ dur: .12, gain: .02, from: 1800, to: 3600, q: .8 });
+}
+function sfxAtkMiss() {
+  tone({ f: 330, to: 98, dur: .3, type: 'sawtooth', gain: .04 });
+  noise({ dur: .22, gain: .035, from: 900, to: 160, type: 'lowpass' });
+}
+function sfxBossClear() {
+  seq([60, 64, 67, 72, 76, 79, 84], { gap: .09, dur: .26, type: 'square', gain: .032 });
+  [48, 55, 60].forEach((n, i) => tone({ f: midi(n), at: i * .18, dur: .4, type: 'triangle', gain: .04 }));
+}
 function sfxWin() {
   seq([72, 76, 79, 84, 79, 84, 88], { gap: .11, dur: .28, type: 'square', gain: .03 });
   [48, 55, 60, 64].forEach((n, i) => tone({ f: midi(n), at: i * .22, dur: .34, type: 'triangle', gain: .035 }));
@@ -227,7 +249,7 @@ function setMuted(v) {
 
 /* Buttons with their own sound (buy, sell, wave start, cards...) are
    excluded here so nothing ever plays twice. */
-const OWN_SOUND = '[data-sound],[data-buy],[data-rm],[data-step],.qcard,#start,#fs,#deck .thm,#act button';
+const OWN_SOUND = '[data-sound],[data-buy],[data-rm],[data-step],[data-ch],.qcard,#start,#fs,#deck .thm,#act button';
 function initSound(getMusicState) {
   if (getMusicState) musicState = getMusicState;
   syncSoundButtons();
@@ -246,6 +268,6 @@ function initSound(getMusicState) {
 
 export {
   initSound, setMuted, soundButtonHTML, syncSoundButtons,
-  sfxBuy, sfxCard, sfxClick, sfxCrash, sfxDenied, sfxError, sfxLose, sfxRegion,
+  sfxAtkMiss, sfxBoss, sfxBossClear, sfxBuy, sfxCard, sfxChoice, sfxClick, sfxCrash, sfxDefend, sfxDenied, sfxError, sfxLose, sfxRegion,
   sfxSell, sfxUnlock, sfxUpgrade, sfxWave, sfxWin,
 };

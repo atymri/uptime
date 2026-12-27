@@ -37,3 +37,16 @@
 #start{animation:startWig 3.4s ease-in-out infinite}
 @keyframes startWig{0%,86%,100%{rotate:-1.5deg}90%{rotate:-4deg;scale:1.04}94%{rotate:1deg}97%{rotate:-2.5deg}}
 @media (prefers-reduced-motion:reduce){#start{animation:none}}
+
+/* boss bar: comic sticker across the top of the stage, name + phase pips + progress */
+#bossbar{position:absolute;top:10px;left:50%;translate:-50%;z-index:4;pointer-events:none;display:flex;align-items:center;gap:10px;max-width:min(92%,560px);padding:6px 14px 9px;border:3px solid var(--ink);border-radius:14px;background:#ff7b72;color:#0b0f0c;box-shadow:0 4px 0 var(--drop);rotate:-.6deg}
+#bossbar[hidden]{display:none}
+#bossbar .bb-name{font:800 17px/1.1 'Mona Sans',Vz,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fa #bossbar .bb-name{font-family:Lz,sans-serif;font-weight:400;font-size:20px}
+#bossbar .bb-pips{display:flex;gap:4px;flex:none}
+#bossbar .bb-pips i{width:11px;height:11px;border:2px solid var(--ink);border-radius:50%;background:#fff}
+#bossbar .bb-pips i.on{background:#f2cc60;scale:1.2}
+#bossbar .bb-pips i.done{background:#0b0f0c}
+#bossbar .bb-track{position:absolute;left:10px;right:10px;bottom:3px;height:4px;border-radius:99px;background:#0003;overflow:hidden}
+#bossbar .bb-fill{height:100%;background:#0b0f0c;border-radius:99px;transition:width .25s linear}
+@media (max-height:520px){#bossbar{top:6px;padding:4px 10px 8px}#bossbar .bb-name{font-size:14px}.fa #bossbar .bb-name{font-size:16px}}

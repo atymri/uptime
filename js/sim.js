@@ -1,21 +1,27 @@
 import {$} from './core.js';
 import {rnd,rngSeed} from './rng.js';
 import {t} from './locale.js';
-import {BLOCK,ENDLESS_BASE,ENDLESS_FROM,ENDLESS_GROWTH,S,U,W,WAVE_THEMES,setPaused,setS,setSel,setSelK,appN,nsh,price,newState} from './data.js';
+import {BLOCK,BOSS_EVERY,BOSS_FROM,BOSSES,ENDLESS_BASE,ENDLESS_FROM,ENDLESS_GROWTH,PH_LEN,S,U,W,WAVE_THEMES,setPaused,setS,setSel,setSelK,appN,nsh,price,newState} from './data.js';
 import {computeStep} from './engine.js';
-import {crashBanner,setShout,shout,waveBanner} from './draw.js';
-import {clearLog,clearOverlay,end,hud,news,panel,setAm,setOverRedraw,setPause} from './ui.js';
+import {crashBanner,defPop,setShout,shout,waveBanner} from './draw.js';
+import {bossClear,bossIntro,choiceOverlay,clearLog,clearOverlay,end,hud,news,panel,setAm,setOverRedraw,setPause} from './ui.js';
 import {storyTick,storyWave} from './levels.js';
 import {storyEnd,storyEvent,storyOn} from './story.js';
-import {sfxCrash,sfxError,sfxWave,sfxWin} from './sound.js';
+import {sfxAtkMiss,sfxBoss,sfxCrash,sfxError,sfxWave,sfxWin} from './sound.js';
 /* simulation: reset, waves, traffic model, map nodes, request spawning */
-function reset(mode){rngSeed((Math.random()*4294967296)>>>0);setAm(null);setS(newState(mode));setSel('app');setSelK('app');setPaused(false);setShout('');$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';clearLog();panel()}
+let pendingBoss=false;
+function reset(mode){rngSeed((Math.random()*4294967296)>>>0);pendingBoss=false;setAm(null);setS(newState(mode));setSel('app');setSelK('app');setPaused(false);setShout('');$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';clearLog();panel()}
 // wave(): waves 1-14 are the campaign table; from wave 15 on they are generated
 // (smooth growth, rotating themes) so endless never falls back to the easy early waves.
 function wave(n=S.wave){
  if(n<ENDLESS_FROM){const w=W[n];return{name:t(w.name),rps:w.rps,mix:w.mix.map(x=>x/10),q:w.q}}
- const no=n+1,rps=ENDLESS_BASE*ENDLESS_GROWTH**(n-13)*(no<17?.85:1);
- const th=WAVE_THEMES[((n-ENDLESS_FROM)*3+1)%WAVE_THEMES.length];
+ const no=n+1,rps0=ENDLESS_BASE*ENDLESS_GROWTH**(n-13)*(no<17?.85:1);
+ if(no>=BOSS_FROM&&(no-BOSS_FROM)%BOSS_EVERY==0){ // boss wave: cycle of five, +5% pressure per lap
+  const b=(no-BOSS_FROM)/BOSS_EVERY,d=BOSSES[b%BOSSES.length],lap=b/BOSSES.length|0,rps=rps0*d.mult*(1+.05*lap);
+  return{name:t('boss.'+d.k+'.name'),tip:t('boss.'+d.k+'.tip'),rps,mix:d.mix.map(x=>x/10),q:d.q,ex:d.ex,
+   boss:{ph:d.ph,id:d.k,n:b+1,name:t('boss.'+d.k+'.name'),tip:t('boss.'+d.k+'.tip'),prep:t('boss.'+d.k+'.prep'),
+    reward:Math.round(rps0*.85*(d.ph.length-1)),len:d.ph.length*PH_LEN,qs:d.ph.length-1,lap}}}
+ const rps=rps0,th=WAVE_THEMES[((n-ENDLESS_FROM)*3+1)%WAVE_THEMES.length];
  // scripted trouble in normal endless waves: a server crash every other wave from 18,
  // a database crash every third from 30
  const ev=[];if(no>=18&&n%2==0)ev.push([8+n*7%13,'a']);if(no>=30&&n%3==0)ev.push([15,'db']);
@@ -25,10 +31,15 @@ function sim(dt){
  const hpBefore=S.hp;
  const ev=computeStep(S,dt,S.story?storyWave:wave);
  for(const e of ev){
-  if(e.type=='crash'){setShout(t(e.what=='db'?'story.databaseDown':'story.serverCrashed'));sfxCrash();crashBanner(shout)}
+  if(e.type=='crash'){setShout(t({db:'shout.db',lb:'shout.lb',cache:'shout.cachedown'}[e.what]||'shout.server'));sfxCrash();crashBanner(shout)}
+  else if(e.type=='boss-clear')bossClear(e.bonus);
+  else if(e.type=='choice')choiceOverlay();
+  else if(e.type=='atk')sfxBoss();
+  else if(e.type=='atk-miss'){defPop(e.k,0);sfxAtkMiss()}
   else if(e.type=='lose')return storyOn?storyEnd(false):end(false);
   else if(e.type=='win'){if(S.mode==0)endlessUnlocked();else return end(true)}
-  else if(e.type=='wave-start'){clearLog();panel();setShout('');sfxWave();news();waveBanner()}
+  else if(e.type=='wave-start'){clearLog();panel();setShout('');const shown=news();
+   if(wave().boss){if(shown)pendingBoss=true;else bossIntro()}else{sfxWave();waveBanner()}}
  }
  // error budget draining: one soft nudge, throttled inside sfxError
  if(S.hp<hpBefore-.001&&(S.m.err||0)>.02)sfxError();
@@ -70,7 +81,8 @@ function endlessUnlocked(){const fresh=!$('over').querySelector('.cleared');S.mo
  setOverRedraw(endlessUnlocked);setPaused(true);setPause();$('over').style.display='grid';
  $('over').innerHTML=`<div class="news cleared"><div class="nh"><span class="burst"><i>#1</i></span><h2 class="nt">${t('ui.cleared')}</h2></div><p class="clr">${t('ui.clearedDesc')}</p><button class="go" data-ok="1">${t('ui.letsGo')}</button></div>`}
 
-export {B,MODS,ZONES,endlessUnlocked,hov,nodes,pick,refreshMetrics,reset,sim,spawn,unlocked,via,wave,can};
+export {B,MODS,ZONES,endlessUnlocked,hov,nodes,pendingBoss,pick,refreshMetrics,reset,sim,spawn,unlocked,via,wave,can};
+export function setPendingBoss(v){return pendingBoss=v}
 
 // cross-module writes go through setters (imported bindings are read-only)
 export function setHov(v){return hov=v}

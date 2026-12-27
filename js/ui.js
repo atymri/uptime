@@ -1,14 +1,15 @@
 import {$,LB_CAP,USL_A,USL_B,cv,fmt,g,uslAt} from './core.js';
 import {_d,lang,setOnLangChanged,t,tLang} from './locale.js';
 import {BLOCK,CATS,COL,GROUP,INFO,S,T,THEMES,TYPE,U,infoName,infoText,kind,partDesc,partName,paused,refund,sel,selK,setCanvasTheme,setPaused,setSel,setSelK,setSpeed,setTheme,speed,theme,upg,price,appN,nsh,cap} from './data.js';
-import {B,nodes,refreshMetrics,reset,setHov,setPick,sim,unlocked,can} from './sim.js';
-import {art,c,drag,group,icon,setC,setDrag,setView,view,waveBanner} from './draw.js';
+import {B,nodes,pendingBoss,refreshMetrics,reset,setHov,setPendingBoss,setPick,sim,unlocked,wave,can} from './sim.js';
+import {art,bossBanner,c,defPop,drag,flash,group,icon,setC,setDrag,setView,view,waveBanner} from './draw.js';
 import {startTour,tourI,tourSeen} from './tour.js';
 import {homeLabel,menuLang,themeLabel} from './menu.js';
-import {LEVEL1} from './levels.js';
+import {LEVEL1,storyWave} from './levels.js';
+import {defend,resolveChoice} from './engine.js';
 import {ICONS} from './icons.js';
 import {storyOn} from './story.js';
-import {sfxBuy,sfxDenied,sfxLose,sfxRegion,sfxSell,sfxUnlock,sfxUpgrade,sfxWave,sfxWin,syncSoundButtons} from './sound.js';
+import {sfxBoss,sfxBossClear,sfxBuy,sfxChoice,sfxDefend,sfxDenied,sfxLose,sfxRegion,sfxSell,sfxUnlock,sfxUpgrade,sfxWave,sfxWin,syncSoundButtons} from './sound.js';
 /* UI: panels, HUD, buy/remove, drag & drop, menus, resizable sidebar */
 function setLog(h){$('log').innerHTML=h+`<button class="logx" aria-label="${t('ui.close')}">✕</button>`}
 // no corner popup on buy or wave start (just clutter); the log only carries
@@ -42,8 +43,16 @@ function sell(n){const k=upg(n);if(S.L[k])return remove(k,n);
 function arrange(){S.pos={};cam={z:1,x:0,y:0}}
 const pc=x=>Math.round(x*100)+'%',sev=(v,w,b)=>v>b?2:v>w?1:0;
 const nd=x=>lang=='fa'?_d(''+x):''+x;
+const bossNow=()=>{try{return (S.story?storyWave():wave()).boss||null}catch{return null}};
+function bossBar(){const el=$('bossbar'),b=bossNow();
+ if(!b||!S.m?.boss){el.hidden=true;return}
+ el.hidden=false;
+ const ph=S.m.boss.ph,pips=b.ph.map((_,i)=>`<i class="${i<ph?'done':i==ph?'on':''}"></i>`).join('');
+ el.innerHTML=`<span class="bb-name">${b.name}</span><span class="bb-pips">${pips}</span><span class="bb-track"><span class="bb-fill" style="display:block;width:${Math.min(100,S.t/b.len*100)}%"></span></span>`;
+ el.setAttribute('aria-label',t('boss.phase',ph+1,b.ph.length))}
 function hudChips(){
- const waves=storyOn?LEVEL1.waves:S.mode<2?14:0,left=`<b>${nd(Math.max(0,(S.story?LEVEL1.duration:30)-S.t)|0)}s</b>`;
+ const b=bossNow(),dur=b?b.len:S.story?LEVEL1.duration:30;
+ const waves=storyOn?LEVEL1.waves:S.mode<2?14:0,left=`<b>${nd(Math.max(0,dur-S.t)|0)}s</b>`;
  $('hud').innerHTML=`${storyOn&&waves<2?`<span class="chip">${ICONS.timer}${left}</span>`:`<span class="chip wv"><span class="wl">${t('ui.wave')} <span class="wnum"><em>${nd(S.wave+1)}</em>${waves?`<small>/${nd(waves)}</small>`:''}</span></span><span class="wt">${left}</span></span>`}<span class="chip">${ICONS.coin}<b>${nd(fmt(S.money))}</b></span><span class="chip">${t('ui.served')} <b>${nd(fmt(S.served))}</b></span><span class="chip" title="${t('ui.budgetTip')}">${ICONS.shield}<span class="hp"><i style="width:${S.hp}%"></i></span> <b>${nd(Math.ceil(S.hp))}</b></span>`;
 }
 function statsBar(m){
@@ -62,7 +71,7 @@ function livePanel(m){
   xapi:t('live.xapiLine',pc(m.xs[0])),xmob:t('live.xmobLine',pc(m.xs[1])),xbot:t('live.xbotLine',pc(m.xs[2]),pc(BLOCK[S.L.waf]||0))}[sel]||'';
 }
 function hud(){const m=S.m;if(!m.c)return;
- hudChips();statsBar(m);livePanel(m);
+ hudChips();bossBar();statsBar(m);livePanel(m);
  for(const b of $('dock').querySelectorAll('[data-buy]'))b.disabled=!can(b.dataset.buy)}
 function buy(k,p,upgrade){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;clearLog();refreshMetrics();if(k=='rg')sfxRegion();else if(upgrade||k=='v'||k=='db')sfxUpgrade();else sfxBuy();panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-view.x)/view.s,(e.clientY-r.top-view.y)/view.s]},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gh=$('ghost'),bin=$('trash'),drop=()=>{setDrag(null);gh.style.display=bin.style.display='none'};
@@ -97,7 +106,7 @@ why=='slow'?[408,'end.http408','end.slowTail','end.slowTailHint']:
 S.down?[502,'end.http502','end.serverDied','end.serverDiedHint']:
 m.cpu>=.95?(S.L.lb?[502,'end.http502','end.serversGaveUp','end.serversGaveUpHint']:[504,'end.http504','end.waited','end.waitedHint']):
 [503,'end.http503','end.fellOver','end.fellOverHint'];
- show(`<span class="bubble">${t(E[2])}</span><canvas class="mascot" width="160" height="160"></canvas><div class="e503">${E[0]}</div><h2>${t(E[1])}</h2><div><span class="stk">${t('end.requestsServed',fmt(S.served))}</span><span class="stk">${t('end.waveN',S.wave+1)}</span></div>${E[3]?`<p class="hint">${t(E[3])}</p>`:''}`,'end'+(win?' win':''),()=>end(win));mascot($('over').querySelector('.mascot'),win?0:2);if(fresh)(win?sfxWin:sfxLose)()}
+ show(`<span class="bubble">${t(E[2])}</span><canvas class="mascot" width="160" height="160"></canvas><div class="e503">${E[0]}</div><h2>${t(E[1])}</h2><div><span class="stk">${t('end.requestsServed',fmt(S.served))}</span><span class="stk">${t('end.waveN',S.wave+1)}</span>${S.bosses?`<span class="stk">${t('end.bosses',S.bosses)}</span>`:''}</div>${E[3]?`<p class="hint">${t(E[3])}</p>`:''}`,'end'+(win?' win':''),()=>end(win));mascot($('over').querySelector('.mascot'),win?0:2);if(fresh)(win?sfxWin:sfxLose)()}
 const pic=(el,k)=>{setC(el.getContext('2d'));c.clearRect(0,0,160,160);c.save();c.translate(80,92);c.scale(2,2);art(k);c.restore();setC(g)};
 // every new wave brings new parts: pause and show what they are
 let newsPage=0,newsDir=0;
@@ -112,6 +121,20 @@ function newsDraw(){const ks=Object.keys(U).filter(k=>U[k].unlock===S.wave+1&&!(
  $('over').innerHTML=`<div class="news"><div class="nh"><span class="burst"><i>${t('ui.new')}</i></span><h2 class="nt">${n>1?t('ui.partsUnlocked'):t('ui.partUnlocked')}</h2></div><div class="nps"${newsDir?` data-dir="${newsDir}"`:''}><div class="np"><canvas width="160" height="160" data-k="${k}"></canvas><div><strong>${partName(k)}</strong><p>${info?infoText(kind(k)):partDesc(k)}</p>${info?`<p class="tip">${partDesc(k)}</p>`:''}</div></div></div><div class="nf">${foot}</div></div>`;
  for(const e of $('over').querySelectorAll('[data-k]'))pic(e,e.dataset.k)}
 const newsGo=d=>{newsPage+=d;newsDir=d;newsDraw()};
+// ---- boss waves: comic intro, incident questions, clear banner ----
+function bossIntro(){const b=bossNow();if(!b)return;overRedraw=bossIntro;setPaused(true);setPause();$('start').style.display='none';$('over').style.display='grid';sfxBoss();
+ $('over').innerHTML=`<div class="news boss"><div class="nh"><span class="burst"><i>!</i></span><h2 class="nt">${b.name}</h2></div><div class="nps"><div class="np"><canvas width="160" height="160" data-k="boss"></canvas><div><strong>${t('boss.'+b.id+'.epithet')}${b.lap?' · '+t('boss.lap',b.lap+1):''}</strong><p>${b.tip}</p><p class="tip">${b.prep}</p><p class="tip">${t('boss.qs',b.qs)}</p><p class="tip">${t('boss.reward',fmt(b.reward))}</p></div></div></div><div class="nf"><button class="go" data-ok="1">${t('boss.go')}</button></div></div>`;
+ for(const e of $('over').querySelectorAll('[data-k]'))pic(e,e.dataset.k);bossBar();bossBanner(b.name)}
+function choiceOverlay(){const p=S.pend;if(!p)return;overRedraw=choiceOverlay;setPaused(true);setPause();$('start').style.display='none';$('over').style.display='grid';
+ const q=p.bi,N=bossNow()?.qs||q,lv=q-1;if(!p.ord)p.ord=[0,1,2].sort(()=>Math.random()-.5);
+ $('over').innerHTML=`<div class="news boss choice"><div class="nh"><span class="burst"><i>!</i></span><h2 class="nt">${t('choice.title')}</h2></div><div class="qmeta"><span>${t('choice.progress',q,N)}</span><b class="lv lv${lv}">${t('choice.lvl.'+lv)}</b></div><p class="clr">${t('boss.'+p.id+'.q'+q)}</p><div class="opts">${p.ord.map(i=>`<button data-ch="${i}">${t('boss.'+p.id+'.q'+q+'.'+i)}</button>`).join('')}</div></div>`}
+function choiceResult(r,p){const q=p.bi,k=['good','ok','bad'][r];overRedraw=null;sfxChoice(r);
+ $('over').innerHTML=`<div class="news boss choice ${k}"><div class="nh"><span class="burst"><i>${['✓','~','✖'][r]}</i></span><h2 class="nt">${t('choice.'+k)}</h2></div><p class="clr">${t('choice.'+k+'.d')}</p>${r?`<p class="clr tip">${t('choice.best')} <b>${t('boss.'+p.id+'.q'+q+'.0')}</b></p>`:''}<div class="nf"><button class="go" data-ok="1">${t('boss.go')}</button></div></div>`}
+let bossNote='';
+function bossClear(bonus){bossNote=t('boss.cleared');sfxBossClear();setLog('<strong>'+bossNote+'</strong> '+t('boss.reward',fmt(bonus)));bossFlash()}
+function bossFlash(tries=0){const o=$('over');if(o&&o.style.display=='grid'&&tries<240)return void setTimeout(()=>bossFlash(tries+1),250);
+ if(bossNote){flash(`<span class="wb-t"><span dir="auto">${bossNote}</span></span>`);bossNote=''}}
+function defendTap(k){if(defend(S,k)){defPop(k,1);sfxDefend();hud()}}
 
 
 
@@ -192,7 +215,7 @@ function staticText(){const set=(s,v)=>{const e=document.querySelector(s);if(e)e
  const g=$('gear');if(g){g.title=t('ui.menu');g.setAttribute('aria-label',t('ui.menu'))}}
 
 
-export {MICON,act,am,arrange,askPrev,bin,buy,cam,clamp,clearOverlay,closeAsk,closeMenu,drop,end,gh,hitAt,hud,local,mascot,nd,news,newsDir,newsDraw,newsGo,newsPage,overDismiss,overRedraw,paint,panel,pc,pic,pt,ptr,clearLog,ptype,ready,remove,rot,rstTip,sell,setPause,sev,show,startOverAsk,staticText,uslChart,welcome,zoom};
+export {MICON,act,am,arrange,askPrev,bin,bossBar,bossClear,bossIntro,bossNow,buy,cam,choiceOverlay,clamp,clearOverlay,closeAsk,closeMenu,defendTap,drop,end,gh,hitAt,hud,local,mascot,nd,news,newsDir,newsDraw,newsGo,newsPage,overDismiss,overRedraw,paint,panel,pc,pic,pt,ptr,clearLog,ptype,ready,remove,rot,rstTip,sell,setPause,sev,show,startOverAsk,staticText,uslChart,welcome,zoom};
 
 // cross-module writes go through setters (imported bindings are read-only)
 export function setAm(v){return am=v}
@@ -208,7 +231,7 @@ $('log').parentNode.insertAdjacentHTML('beforeend',`<div id="zoom"><button data-
 $('zoom').onclick=e=>{const a=e.target.dataset.z;if(!a)return;if(a=='arrange'){S.auto=true;arrange();setLog('<strong>'+t('ui.arranged')+'</strong> '+t('ui.arrangedDesc'));return}if(a==0)cam={z:1,x:0,y:0};else zoom(+a,cv.clientWidth/2,cv.clientHeight/2)};
 cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),...local(e))};
 cv.oncontextmenu=e=>{e.preventDefault();drop();if(ptype=='touch')return;const hit=hitAt(pt(e));if(hit)sell(hit[0])};
-cv.onpointerdown=e=>{ptype=e.pointerType;if(e.button)return;ptr.set(e.pointerId,local(e));if(ptr.size>1){drop();return}const p=pt(e),hit=hitAt(p);setDrag({node:hit?.[0],pan:!hit,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY})};
+cv.onpointerdown=e=>{ptype=e.pointerType;if(e.button)return;ptr.set(e.pointerId,local(e));if(ptr.size>1){drop();return}const p=pt(e),hit=hitAt(p);if(hit&&S.atk&&!paused&&hit[0]==S.atk.k){ptr.delete(e.pointerId);defendTap(hit[0]);return}setDrag({node:hit?.[0],pan:!hit,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY})};
 window.onpointermove=e=>{if(!drag&&e.pointerType=='mouse')setHov(e.target==cv?hitAt(pt(e))?.[0]:null);if(ptr.size==2&&ptr.has(e.pointerId)){const d=q=>Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]),mid=q=>[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2],a=[...ptr.values()];ptr.set(e.pointerId,local(e));const b=[...ptr.values()],m=mid(a),n=mid(b);zoom(d(b)/(d(a)||1),...m);cam.x+=n[0]-m[0];cam.y+=n[1]-m[1];return}
  if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;if(!drag.moved)return;
  if(drag.pan){cam.x+=e.clientX-drag.lx;cam.y+=e.clientY-drag.ly;drag.lx=e.clientX;drag.ly=e.clientY}
@@ -221,12 +244,13 @@ $('start').onclick=()=>{$('start').style.display='none';const go=()=>{setPaused(
 $('pause').onclick=e=>{if($('start').style.display!='none')return;setPaused(!paused);setPause()};
 $('speed').onclick=e=>{setSpeed(speed%4?speed*2:1);e.target.textContent=t('ui.speed',speed)};
 $('over').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(b&&!b.disabled)newsGo(+b.dataset.np)});
+ $('over').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b||!S.pend)return;const p=S.pend,r=+b.dataset.ch;resolveChoice(S,r);choiceResult(r,p);hud()});
 document.addEventListener('keydown',e=>{if(!$('over').querySelector('.news [data-np]')||tourI>=0)return;
  if(e.key=='ArrowRight'||e.key=='ArrowLeft'){const fwd=e.key=='ArrowRight';if(fwd&&newsPage<$('over').querySelectorAll('.dots i').length-1)newsGo(1);else if(!fwd&&newsPage>0)newsGo(-1)}});
 {let sx=null;$('over').addEventListener('pointerdown',e=>{sx=e.target.closest('.nps')?e.clientX:null});
  $('over').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)<50)return;const fwd=dx<0,N=$('over').querySelectorAll('.dots i').length;
   if(fwd&&newsPage<N-1)newsGo(1);else if(!fwd&&newsPage>0)newsGo(-1)})}
-$('over').onclick=e=>{if(e.target===$('over')&&overDismiss)return overDismiss();if(e.target.dataset.m){askPrev=null;overDismiss=null;overRedraw=null;reset(+e.target.dataset.m);sim(.001);ready()}else if(e.target.dataset.ok){overRedraw=null;$('over').style.display='none';setPaused(false);setPause()}};
+$('over').onclick=e=>{if(e.target===$('over')&&overDismiss)return overDismiss();if(e.target.dataset.m){askPrev=null;overDismiss=null;overRedraw=null;reset(+e.target.dataset.m);sim(.001);ready()}else if(e.target.dataset.ok){overRedraw=null;$('over').style.display='none';if(pendingBoss){setPendingBoss(false);bossIntro();return}setPaused(false);setPause()}};
 paint(theme);
 $('theme').onclick=()=>{const th=theme=='dark'?'light':'dark';paint(th);try{localStorage.setItem('uptime-theme',th)}catch{}const b=document.querySelector('#deck .thm');if(b)b.innerHTML=themeLabel()};
 matchMedia('(prefers-color-scheme:light)').addEventListener?.('change',e=>{try{if(localStorage.getItem('uptime-theme'))return}catch{}paint(e.matches?'light':'dark');const b=document.querySelector('#deck .thm');if(b)b.innerHTML=themeLabel()});

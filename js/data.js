@@ -53,6 +53,27 @@ const WAVE_THEMES=[
  {k:'search',mix:[5,1,1,2,1],       q:1.1, ex:[.5,.1,.1,.1]},
  {k:'live',  mix:[4.5,1.5,1.5,1.5,1],q:1,  ex:[.1,.6,.1,.1]},
  {k:'bots',  mix:[5,2,1,2,0],       q:1,   ex:[.1,.1,.5,.1]}];
+// Boss waves (endless only): every BOSS_EVERY waves from BOSS_FROM, cycling the five bosses
+// with 5% more pressure per lap. Each has 4 or 5 phases of PH_LEN s (phase 0 is the warm-up,
+// every later phase opens with an incident question). ph.k multiplies traffic, and traffic is
+// measured against the player's OWN ceiling (S.ceilPrev, see engine.js), so owning everything
+// is never enough. fx are phase mechanics: stampede (cache dies), hotkey (one shard melts),
+// sig (firewall blind), mimic (bots look human), rowlock (writes halve), dbdown,
+// partkill (a random part dies 10 s), srvkill, api (partner API times out: connections double).
+const BOSS_FROM=20,BOSS_EVERY=5;
+const BOSSES=[
+ {k:'viral',mult:1.25,mix:[7.5,.8,.7,.5,.5],q:.9,ex:[.15,.1,.1,.1],ph:[{k:1,fx:[]},{k:1.2,fx:['stampede']},{k:1.3,fx:['stampede']},{k:1.45,fx:['stampede','hotkey']}]},
+ {k:'ddos', mult:1.1, mix:[5,1,1,2,1],      q:1, ex:[.1,.1,1.1,.1],ph:[{k:.9,fx:[]},{k:1.1,fx:['sig']},{k:1.3,fx:['sig']},{k:1.4,fx:['sig','mimic']}]},
+ {k:'sale', mult:1.25,mix:[3.2,2.8,3.2,.6,.2],  q:1.3,ex:[.1,.1,.1,.1],ph:[{k:1,fx:[]},{k:1.2,fx:['rowlock']},{k:1.3,fx:['rowlock']},{k:1.35,fx:['rowlock','dbdown']},{k:1.4,fx:['rowlock','dbdown']}]},
+ {k:'chaos',mult:1.15,mix:[4,2,1.5,1.5,1],  q:1.1,ex:[.15,.2,.2,.1],ph:[{k:1.05,fx:['partkill']},{k:1.2,fx:['partkill']},{k:1.3,fx:['partkill']},{k:1.4,fx:['partkill','srvkill']}]},
+ {k:'slash',mult:1.3, mix:[4,2,1,2,1],      q:1.2,ex:[.4,.4,.5,.2],ph:[{k:1.05,fx:[]},{k:1.2,fx:['api']},{k:1.3,fx:['api']},{k:1.4,fx:['api','sig']},{k:1.45,fx:['api','sig']}]}];
+// boss attacks: the boss aims at one of your parts; tap it on the map within ATK_WIN real
+// seconds (speed-independent). A new attack comes every ATK_GAP[0]..[1] real seconds after
+// the last one is resolved.
+const PH_LEN=12,ATK_WIN=3.2,ATK_GAP=[5,8];
+// global boss pressure (tuned by simulation: good/ok answers + defence clear the
+// first cycle, wrong answers without defence die on the first boss)
+const BOSS_K=1.1,BOSS_CEIL=1.1;
 let S,sel='app',selK='app',speed=1,paused=true,clock=0,last=0;
 // The one shape of game state S. reset() replaces S wholesale with newState(mode);
 // every field any module reads is initialized here (no undefined-by-accident).
@@ -70,6 +91,11 @@ function newState(mode){return{
  blame:{db:0,app:0,thr:0,queue:0,slow:0,conn:0},cause:null, // lose-cause attribution
  flash:0,         // cache-hit flash until this clock time
  story:false,open:[],next:0,reacted:0,crashed:false,hinted:false, // story-mode progress
+ level:0,         // story level index (0 = first, 6 = final boss)
+ T:0,ceil:0,ceilPrev:0, // boss clock, player's sustainable-rps ceiling (last normal wave)
+ pend:null,mit:null,chKey:null,phKey:null,partDown:null, // incident question + phase mechanics
+ atk:null,atkIn:null,atkLast:null,stun:null,boost:null,  // boss attacks on single parts
+ bosses:0,blocked:0,missed:0,bossDone:false,
 }}
 
 // what each part does, in plain words (shown when you click it on the map)
@@ -108,7 +134,7 @@ Object.assign(GROUP,{sb:['sb'],hc:['hc'],si:['si'],ws:['ws'],waf:['waf']});CATS[
 const refund=k=>Math.round(price(k,S.L[k]-1)/2),upg=n=>n[0]=='a'?'h':/^r\d/.test(n)?'rep':/^s\d/.test(n)?'shard':n;
 const partName=k=>t(U[k].name),partDesc=k=>t(U[k].desc),infoName=k=>t(INFO[k].name),infoText=k=>t(INFO[k].text);
 
-export {newState,BLOCK,CATS,COL,ENDLESS_BASE,ENDLESS_FROM,ENDLESS_GROWTH,EV,EX,GROUP,INFO,S,T,THEMES,TYPE,U,W,WAVE_THEMES,appN,cap,clock,dbcap,drain,infoName,infoText,kind,last,nsh,partDesc,partName,paused,price,refund,sel,selK,speed,theme,upg};
+export {newState,ATK_GAP,ATK_WIN,BLOCK,BOSS_CEIL,BOSS_EVERY,BOSS_FROM,BOSS_K,BOSSES,CATS,COL,ENDLESS_BASE,ENDLESS_FROM,ENDLESS_GROWTH,EV,EX,GROUP,INFO,PH_LEN,S,T,THEMES,TYPE,U,W,WAVE_THEMES,appN,cap,clock,dbcap,drain,infoName,infoText,kind,last,nsh,partDesc,partName,paused,price,refund,sel,selK,speed,theme,upg};
 
 // cross-module writes go through setters (imported bindings are read-only)
 export function setS(v){return S=v}

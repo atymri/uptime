@@ -22,7 +22,7 @@ const { uslAt } = await import('../js/core.js');
 const { price, newState, U, setS } = await import('../js/data.js');
 const { wave } = await import('../js/sim.js');
 const { t, setLang, digits } = await import('../js/locale.js');
-const { computeStep } = await import('../js/engine.js');
+const { computeStep, defend, resolveChoice } = await import('../js/engine.js');
 
 test('USL: one server is 1x, scaling is sublinear and bends down', () => {
   assert.equal(uslAt(1), 1);
@@ -39,7 +39,7 @@ test('price: catalog prices, then undefined past the catalog (except infinite pa
 
 test('newState: every field initialized, campaign starts with a server', () => {
   const s = newState(1);
-  for (const k of ['mode','wave','t','money','spent','hp','served','failed','queue','L','P','pop','pos','m','spawn','ex','warm','latS','auto','down','dbDown','blame','cause','flash','story','open','next','reacted','crashed','hinted'])
+  for (const k of ['mode','wave','t','money','spent','hp','served','failed','queue','L','P','pop','pos','m','spawn','ex','warm','latS','auto','down','dbDown','blame','cause','flash','story','open','next','reacted','crashed','hinted','level','T','ceil','ceilPrev','pend','mit','chKey','phKey','partDown','atk','atkIn','atkLast','stun','boost','bosses','blocked','missed','bossDone'])
     assert.ok(k in s, 'missing ' + k);
   assert.equal(s.L.v, 1);
   assert.equal(newState(0).L.v, 0);
@@ -106,6 +106,76 @@ test('endless schedule: generated themes, traffic keeps growing past wave 14', (
   assert.ok(rps(14) > 300 && rps(14) < 420);       // wave 15 continues from the campaign, no reset
   assert.ok(rps(20) > rps(14) && rps(30) > rps(20) && rps(40) > rps(30));
   assert.ok(wave(14).ex && wave(14).name);          // themed wave with extra traffic kinds
+});
+
+test('boss schedule: five bosses on waves 20-40, then the cycle repeats harder', () => {
+  const id = w => wave(w - 1).boss?.id || null;
+  assert.deepEqual([20, 25, 30, 35, 40].map(id), ['viral', 'ddos', 'sale', 'chaos', 'slash']);
+  assert.equal(id(19), null); assert.equal(id(21), null); assert.equal(id(24), null);
+  assert.equal(id(45), 'viral'); assert.equal(wave(44).boss.lap, 1);
+  assert.ok(wave(44).rps > wave(19).rps * 2); // lap pressure on top of traffic growth
+  assert.equal(wave(19).boss.len, 48);        // 4 phases x 12 s
+  assert.equal(wave(29).boss.len, 60);        // flash sale: 5 phases
+});
+
+test('boss fight: incident answers, defence taps, reward on clear', () => {
+  const s = newState(2); setS(s);
+  Object.assign(s, { wave: 19, t: 0, money: 3000, hp: 80, ceilPrev: 700 });
+  Object.assign(s.L, { v: 5, h: 12, lb: 3, cache: 3, db: 5, rep: 3, shard: 3, cdn: 1, q: 1, wk: 5,
+    rl: 1, cb: 1, ex: 3, cp: 4, gz: 1, idx: 1, sb: 2, hc: 2, si: 3, ws: 3, waf: 3, rg: 2 });
+  let choices = 0, clears = 0, attacks = 0;
+  for (let i = 0; i < 30 * 60 && s.wave == 19; i++) {
+    const ev = computeStep(s, 1 / 30, wave);
+    for (const e of ev) {
+      if (e.type == 'choice') { choices++; assert.ok(resolveChoice(s, 0)); }
+      if (e.type == 'atk') { attacks++; assert.ok(defend(s, e.k)); }
+      if (e.type == 'boss-clear') clears++;
+      assert.notEqual(e.type, 'lose');
+    }
+    s.P.length = 0;
+  }
+  assert.equal(choices, 3);          // one incident per phase after the warm-up
+  assert.ok(attacks >= 3);           // the boss aimed at parts between phases
+  assert.equal(clears, 1);
+  assert.equal(s.bosses, 1);
+  assert.equal(s.wave, 20);          // rolled into wave 21
+  assert.ok(s.hp > 80);              // +20 budget on clear (capped at 100)
+});
+
+test('boss incident: wrong answer costs budget and coins, dt=0 asks nothing', () => {
+  const s = newState(2); setS(s);
+  Object.assign(s, { wave: 19, t: 12, money: 1000, hp: 90, ceilPrev: 700 });
+  Object.assign(s.L, { v: 5, h: 8, lb: 3, cache: 2, db: 4, rg: 1 });
+  assert.deepEqual(computeStep(s, 0, wave), []); // paused refresh never opens an incident
+  assert.equal(s.pend, null);
+  const ev = computeStep(s, 1 / 30, wave);
+  assert.ok(ev.some(e => e.type == 'choice'));
+  assert.ok(resolveChoice(s, 2));
+  assert.ok(Math.abs(s.hp - 70) < .1, 'wrong answer: -20 budget');
+  assert.ok(s.money < 950, 'wrong answer: -10% coins');
+  assert.equal(resolveChoice(s, 0), false); // nothing pending any more
+});
+
+test('regions + bosses: max build passes wave 27, ceiling is far later', () => {
+  const s = newState(2); setS(s);
+  Object.assign(s, { wave: 14, money: 1e9, hp: 100 });
+  Object.assign(s.L, { v: 5, h: 15, lb: 3, cache: 3, db: 5, rep: 3, shard: 3, cdn: 1, q: 1, wk: 5,
+    rl: 1, cb: 1, ex: 3, cp: 4, gz: 1, idx: 1, sb: 2, hc: 2, si: 3, ws: 3, waf: 3, rg: 3 });
+  let lostWave = null, passed27 = false;
+  for (let i = 0; i < 30 * 30 * 60 && !lostWave; i++) {
+    // keep buying regions like a rich late-game player would
+    if (s.money > 1e8 && s.wave % 5 == 4 && s.t < .1) s.L.rg = Math.min(8, s.L.rg + 1);
+    const ev = computeStep(s, 1 / 30, wave);
+    for (const e of ev) {
+      if (e.type == 'choice') resolveChoice(s, 0);
+      if (e.type == 'atk') defend(s, e.k);
+      if (e.type == 'wave-start' && s.wave >= 27) passed27 = true;
+      if (e.type == 'lose') lostWave = s.wave + 1;
+    }
+    s.P.length = 0;
+  }
+  assert.ok(passed27, 'max build with regions gets past wave 27');
+  assert.ok(lostWave && lostWave > 40 && lostWave <= 75, 'new ceiling wave: ' + lostWave);
 });
 
 test('engine: one step from fresh state keeps metrics finite', () => {
