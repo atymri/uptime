@@ -1,8 +1,7 @@
 // Persian strings. Same keys as en.js.
 // Style: friendly colloquial Persian. Persian names for parts; the English
 // term is shown in parentheses the first time a concept is explained.
-window.LOCALES = window.LOCALES || {};
-window.LOCALES.fa = {
+export const fa = {
   "ui.pause": "توقف",
   "ui.resume": "ادامه",
   "ui.restart": "شروع دوباره",
@@ -382,5 +381,37 @@ window.LOCALES.fa = {
   "ui.cleared": "هر ۱۴ موج رو رد کردی!",
   "ui.clearedDesc": "سیستمت دقیقاً همون‌طور که هست می‌مونه. از اینجا حالت بی‌پایانه: ترافیک هیچ‌وقت تموم نمی‌شه. تا کجا دووم میاری؟",
   "ui.prev": "قبلی",
-  "ui.next": "بعدی"
+  "ui.next": "بعدی",
+  "ui.play": "بزن بریم",
+  "ui.startShort": "شروع",
+  "ui.endless": "بی‌پایان",
+  "ui.endlessDesc": "ترافیک هی بیشتر می‌شه.<br>چقدر دووم میاری؟",
+  "ui.storyMode": "داستانی",
+  "ui.storyDesc": "از یه سرور ساده شروع کن<br>و قدم‌به‌قدم یاد بگیر.",
+  "ui.back": "← برگشت",
+  "ui.levels": "مرحله‌ها",
+  "ui.level": "مرحله",
+  "ui.soon": "🔒 به‌زودی",
+  "ui.home": "🏠 صفحه‌ی اصلی",
+  "ui.lockedWave": "🔒 موج {0}",
+  "story.bit": "بیت",
+  "story.gotIt": "فهمیدم",
+  "story.next": "بعدی",
+  "story.continue": "ادامه ▶",
+  "story.serverCrashed": "سرور سوخت!",
+  "story.databaseDown": "دیتابیس قطع شد!",
+  "level.1.title": "تخفیف زدیم، سایت خوابید",
+  "level.1.desc": "شب حراجه و همه با هم ریختن توی فروشگاه.",
+  "level.2.title": "استوری شد، بدبخت شدیم",
+  "level.2.desc": "ویدیوی یه کافه‌ی کوچیک همه‌جا پخش شده.",
+  "level.3.title": "گل شد، سایت اوت شد",
+  "level.3.desc": "پخش زنده‌ی فینال، همه پای سایتن.",
+  "level.4.title": "نتایج اومد، سرور رفت",
+  "level.4.desc": "روز اعلام نتایج آزمونه.",
+  "level.5.title": "کی جمعه دیپلوی کرد؟",
+  "level.5.desc": "آخر هفته‌ست و خرابی پشت خرابی.",
+  "level.6.title": "لشکر ربات‌های بیکار",
+  "level.6.desc": "ربات‌ها ریختن سر سایت.",
+  "level.7.title": "دیتابیس جان، نفس بکش",
+  "level.7.desc": "داده‌ها دیگه توی یه دیتابیس جا نمی‌شن."
 };

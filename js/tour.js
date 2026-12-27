@@ -1,3 +1,6 @@
+import {onLangChanged,setOnLangChanged,t} from './locale.js';
+import {paused,setPaused} from './data.js';
+import {setPause} from './ui.js';
 /* first-run tour: pauses the game and spotlights the 7 key stats one by one */
 const TOUR_KEY = 'uptime-tour-seen', TOUR_N = 7;
 let tourI = -1, tourDone = null, tourRaf = 0;
@@ -46,6 +49,19 @@ function tourEnd() {
   const d = tourDone; tourDone = null; if (d) d();
 }
 
+
+
+
+// replay from the settings menu
+
+
+// re-render the card when the language changes
+
+
+export {TOUR_KEY,TOUR_N,startTour,tourDone,tourEnd,tourI,tourLoop,tourPlace,tourRaf,tourRender,tourSeen};
+
+// side effects (listeners, DOM inserts) run once from main, in original script order
+export function initTour(){
 document.addEventListener('click', e => {
   if (tourI < 0) return;
   if (e.target.closest('[data-next]')) { if (tourI >= TOUR_N - 1) tourEnd(); else { tourI++; tourRender(); } }
@@ -56,13 +72,10 @@ document.addEventListener('keydown', e => {
   if (e.key == 'Escape') tourEnd();
   else if (e.key == 'Enter' || e.key == 'ArrowRight' || e.key == 'ArrowLeft') { e.preventDefault(); if (tourI >= TOUR_N - 1) tourEnd(); else { tourI++; tourRender(); } }
 });
-
-// replay from the settings menu
 document.getElementById('tourbtn').onclick = () => {
   if (tourI >= 0) return;
-  const was = paused; paused = true; setPause();
-  startTour(() => { paused = was; setPause(); }, true);
+  const was = paused; setPaused(true); setPause();
+  startTour(() => { setPaused(was); setPause(); }, true);
 };
-
-// re-render the card when the language changes
-{ const prev = onLangChanged; onLangChanged = () => { if (prev) prev(); tourRender(); }; }
+{ const prev = onLangChanged; setOnLangChanged(() => { if (prev) prev(); tourRender(); }); }
+}

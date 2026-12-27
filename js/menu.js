@@ -1,5 +1,10 @@
+import {$} from './core.js';
+import {_d,lang,t} from './locale.js';
+import {setPaused,theme} from './data.js';
+import {reset,sim} from './sim.js';
+import {clamp,closeMenu,pic,ready} from './ui.js';
+import {storyStart,storyStop} from './story.js';
 /* menu.js: home screen (story / endless) and the story level deck */
-const L2=(fa,en)=>lang=='fa'?fa:en;
 const num=n=>lang=='fa'?_d(''+n):''+n;
 
 /* one face for every mascot: same eyes, the mouth just flips when worried */
@@ -27,15 +32,15 @@ let home=null,deck=null,focusMode=null,deckAt=0,homeBusy=false;
 function layer(id){let e=$(id);if(!e){e=document.createElement('div');e.id=id;e.className='nofix';document.body.appendChild(e)}return e}
 
 function setGameInert(v){document.querySelector('.game').inert=v}
-function openHome(){closeDeck();setGameInert(true);if(typeof storyStop=='function')storyStop();paused=true;$('over').style.display='none';
+function openHome(){closeDeck();setGameInert(true);if(typeof storyStop=='function')storyStop();setPaused(true);$('over').style.display='none';
  focusMode=null;homeBusy=false;home=layer('home');home.hidden=false;renderHome()}
 function renderHome(){
  const half=(m,title,text)=>`<section class="half ${m}" data-pick="${m}">${city()}<div class="rays"></div></section>`;
- const info=(m,title,text)=>`<div class="info ${m}" data-pick="${m}">${botSVG(m)}<h2>${title}</h2><p>${text}</p><button class="play" data-go="${m}">${L2('بزن بریم','Play')}</button></div>`;
+ const info=(m,title,text)=>`<div class="info ${m}" data-pick="${m}">${botSVG(m)}<h2>${title}</h2><p>${text}</p><button class="play" data-go="${m}">${t('ui.play')}</button></div>`;
  home.className='nofix';
  home.innerHTML=half('endless')+half('story')+'<div class="seam"></div>'
- +info('endless',L2('بی‌پایان','Endless'),L2('ترافیک هی بیشتر می‌شه.<br>چقدر دووم میاری؟','Traffic keeps growing.<br>How long can you last?'))
- +info('story',L2('داستانی','Story'),L2('از یه سرور ساده شروع کن<br>و قدم‌به‌قدم یاد بگیر.','Start with one server<br>and learn step by step.'))
+ +info('endless',t('ui.endless'),t('ui.endlessDesc'))
+ +info('story',t('ui.storyMode'),t('ui.storyDesc'))
  +`<div class="logo2"><svg viewBox="0 0 64 56"><g fill="#fff" stroke="#0b0f0c" stroke-width="4"><rect x="3" y="4" width="40" height="14" rx="4"/><rect x="3" y="21" width="40" height="14" rx="4"/><rect x="3" y="38" width="40" height="14" rx="4"/><path d="M46 14 62 32H53V52H40V32H31Z" fill="#55ee84"/></g></svg><b>Uptime</b></div><button class="langbtn" data-lang>${t('ui.lang')}</button>`;
  setFocus(focusMode)}
 function setFocus(m){focusMode=m;home.dataset.focus=m||'';for(const b of home.querySelectorAll('.play'))b.tabIndex=0}
@@ -44,20 +49,20 @@ function startMode(m){if(homeBusy)return;homeBusy=true;home.classList.add('leavi
 
 /* ---- story deck ---- */
 const LEVELS=[
- ['users','تخفیف زدیم، سایت خوابید','شب حراجه و همه با هم ریختن توی فروشگاه.','Sale’s on, site’s gone','Sale night, and everyone shows up at once.'],
- ['ex','استوری شد، بدبخت شدیم','ویدیوی یه کافه‌ی کوچیک همه‌جا پخش شده.','We went viral. Send help','A tiny café’s video is suddenly everywhere.'],
- ['lb','گل شد، سایت اوت شد','پخش زنده‌ی فینال، همه پای سایتن.','Goal! And we’re offline','The final is live and everyone is watching.'],
- ['idx','نتایج اومد، سرور رفت','روز اعلام نتایج آزمونه.','Results are out, so is the server','Exam results day.'],
- ['cb','کی جمعه دیپلوی کرد؟','آخر هفته‌ست و خرابی پشت خرابی.','Who deployed on Friday?','A weekend of one breakage after another.'],
- ['rl','لشکر ربات‌های بیکار','ربات‌ها ریختن سر سایت.','Bots with nothing to do','An army of bots hits your site.'],
- ['shard','دیتابیس جان، نفس بکش','داده‌ها دیگه توی یه دیتابیس جا نمی‌شن.','Breathe, database, breathe','The data no longer fits in one database.']];
+ ['users'],
+ ['ex'],
+ ['lb'],
+ ['idx'],
+ ['cb'],
+ ['rl'],
+ ['shard']];
 const OPEN=1;
 function openDeck(){deck=layer('deck');deck.hidden=false;setGameInert(true);deckAt=0;renderDeck(true)}
 function closeDeck(){if(deck)deck.hidden=true}
 const themeLabel=()=>(theme=='dark'?'☀️ ':'🌙 ')+t(theme=='dark'?'ui.light':'ui.dark');
-function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${L2('← برگشت','← Back')}</button><button class="thm">${themeLabel()}</button><h2>${L2('مرحله‌ها','Levels')}</h2><div class="pile">${LEVELS.map(([k,fa,fd,en,ed],i)=>`<article class="qcard c${i%4}${i<OPEN?'':' locked'}${deal?' deal':''}" data-i="${i}" style="--i:${i}">
- <header><span>${L2('مرحله','Level')} ${num(i+1)}</span></header><div class="pic"><canvas width="160" height="160" data-k="${k}"></canvas></div><h3>${L2(fa,en)}</h3><p>${L2(fd,ed)}</p>
- <button data-level="${i}" ${i<OPEN?'':'disabled'}>${i<OPEN?L2('شروع','Start'):L2('🔒 به‌زودی','🔒 Soon')}</button></article>`).join('')}</div>
+function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${t('ui.back')}</button><button class="thm">${themeLabel()}</button><h2>${t('ui.levels')}</h2><div class="pile">${LEVELS.map(([k],i)=>`<article class="qcard c${i%4}${i<OPEN?'':' locked'}${deal?' deal':''}" data-i="${i}" style="--i:${i}">
+ <header><span>${t('ui.level')} ${num(i+1)}</span></header><div class="pic"><canvas width="160" height="160" data-k="${k}"></canvas></div><h3>${t('level.'+(i+1)+'.title')}</h3><p>${t('level.'+(i+1)+'.desc')}</p>
+ <button data-level="${i}" ${i<OPEN?'':'disabled'}>${i<OPEN?t('ui.startShort'):t('ui.soon')}</button></article>`).join('')}</div>
  <nav><button data-step="-1" aria-label="previous">‹</button><div class="dots">${LEVELS.map(()=>'<i></i>').join('')}</div><button data-step="1" aria-label="next">›</button></nav>`;
  for(const e of deck.querySelectorAll('[data-k]'))pic(e,e.dataset.k);place()}
 function place(){const mid=Math.round(deckAt);deck.querySelectorAll('.qcard').forEach((e,i)=>{const d=i-deckAt,a=Math.abs(d);e.style.zIndex=50-Math.round(a*5);
@@ -71,21 +76,38 @@ const step=d=>{deckAt=clamp(Math.round(deckAt)+d,0,LEVELS.length-1);place()};
 // drag anywhere on the deck (mouse or finger): the fan follows, then snaps to the nearest card
 let swipe=null,swiped=false,wheelSum=0,wheelAt=0;
 const dragging=on=>deck.querySelectorAll('.qcard').forEach(e=>e.classList.toggle('drag',on));
+
+
+const swipeEnd=e=>{if(!swipe||e.pointerId!=swipe.id)return;const from=swipe.at;swipe=null;if(!swiped)return;
+ let to=Math.round(deckAt);if(to==Math.round(from)&&Math.abs(deckAt-from)>.2)to+=Math.sign(deckAt-from); // a short flick still moves one card
+ dragging(false);deckAt=clamp(to,0,LEVELS.length-1);place()};
+
+// the click that ends a drag must not press anything
+
+
+
+
+
+
+function homeLabel(){$('homebtn').textContent=t('ui.home')}
+
+function menuLang(){if(home&&!home.hidden)renderHome();if(deck&&!deck.hidden)renderDeck()}
+
+export {LEVELS,OPEN,botSVG,city,closeDeck,deck,deckAt,dragging,focusMode,home,homeBusy,homeLabel,layer,menuLang,num,openDeck,openHome,place,renderDeck,renderHome,setFocus,setGameInert,startMode,step,swipe,swipeEnd,swiped,themeLabel,wheelAt,wheelSum};
+
+// side effects (listeners, DOM inserts) run once from main, in original script order
+export function initMenu(){
 document.addEventListener('pointerdown',e=>{swiped=false;if(!deck||deck.hidden||e.button||!e.target.closest('#deck')||e.target.closest('nav,.back,.thm'))return;
  const c=deck.querySelector('.qcard');swipe={x:e.clientX,at:deckAt,unit:c.offsetWidth*.78,id:e.pointerId}});
 document.addEventListener('pointermove',e=>{if(!swipe||e.pointerId!=swipe.id)return;const dx=e.clientX-swipe.x;
  if(!swiped){if(Math.abs(dx)<8)return;swiped=true;dragging(true)}
  deckAt=clamp(swipe.at-dx/swipe.unit,-.3,LEVELS.length-.7);place()});
-const swipeEnd=e=>{if(!swipe||e.pointerId!=swipe.id)return;const from=swipe.at;swipe=null;if(!swiped)return;
- let to=Math.round(deckAt);if(to==Math.round(from)&&Math.abs(deckAt-from)>.2)to+=Math.sign(deckAt-from); // a short flick still moves one card
- dragging(false);deckAt=clamp(to,0,LEVELS.length-1);place()};
-document.addEventListener('pointerup',swipeEnd);document.addEventListener('pointercancel',swipeEnd);
-// the click that ends a drag must not press anything
+document.addEventListener('pointerup',swipeEnd);
+document.addEventListener('pointercancel',swipeEnd);
 window.addEventListener('click',e=>{if(swiped&&e.target.closest&&e.target.closest('#deck')){swiped=false;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('wheel',e=>{if(!deck||deck.hidden||e.ctrlKey||!e.target.closest('#deck'))return;e.preventDefault();
  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,now=performance.now();if(now-wheelAt>250)wheelSum=0;
  wheelSum+=d*(e.deltaMode?40:1);if(Math.abs(wheelSum)>=50){step(Math.sign(wheelSum));wheelSum=0}wheelAt=now},{passive:false});
-
 document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.closest(s);
  if(q('#home')){if(q('[data-lang]'))return;const go=q('.play'),p=q('[data-pick]');
   if(go)return startMode(go.dataset.go);
@@ -94,7 +116,5 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.clos
 document.addEventListener('keydown',e=>{
  if(home&&!home.hidden){if(e.key=='ArrowLeft')setFocus('endless');else if(e.key=='ArrowRight')setFocus('story');else if(e.key=='Escape')setFocus(null);else if(e.key=='Enter'&&focusMode){e.preventDefault();startMode(focusMode)}}
  else if(deck&&!deck.hidden){if(e.key=='ArrowLeft')step(-1);else if(e.key=='ArrowRight')step(1);else if(e.key=='Escape')openHome()}});
-
-function homeLabel(){$('homebtn').textContent=L2('🏠 صفحه‌ی اصلی','🏠 Home')}
 $('homebtn').onclick=()=>{closeMenu();openHome()};
-function menuLang(){if(home&&!home.hidden)renderHome();if(deck&&!deck.hidden)renderDeck()}
+}

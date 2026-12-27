@@ -16,8 +16,7 @@
 
 
 // English strings. Keys are flat; {0}, {1} are positional params filled by t().
-window.LOCALES = window.LOCALES || {};
-window.LOCALES.en = {
+export const en = {
   "ui.pause": "Pause",
   "ui.resume": "Resume",
   "ui.restart": "Restart",
@@ -397,5 +396,37 @@ window.LOCALES.en = {
   "ui.cleared": "All 14 waves cleared!",
   "ui.clearedDesc": "Your system stays exactly as it is. From here it's Endless mode: traffic never stops. How long can you hold?",
   "ui.prev": "Previous",
-  "ui.next": "Next"
+  "ui.next": "Next",
+  "ui.play": "Play",
+  "ui.startShort": "Start",
+  "ui.endless": "Endless",
+  "ui.endlessDesc": "Traffic keeps growing.<br>How long can you last?",
+  "ui.storyMode": "Story",
+  "ui.storyDesc": "Start with one server<br>and learn step by step.",
+  "ui.back": "← Back",
+  "ui.levels": "Levels",
+  "ui.level": "Level",
+  "ui.soon": "🔒 Soon",
+  "ui.home": "🏠 Home",
+  "ui.lockedWave": "🔒 wave {0}",
+  "story.bit": "Bit",
+  "story.gotIt": "Got it",
+  "story.next": "Next",
+  "story.continue": "Continue ▶",
+  "story.serverCrashed": "Server crashed!",
+  "story.databaseDown": "Database down!",
+  "level.1.title": "Sale’s on, site’s gone",
+  "level.1.desc": "Sale night, and everyone shows up at once.",
+  "level.2.title": "We went viral. Send help",
+  "level.2.desc": "A tiny café’s video is suddenly everywhere.",
+  "level.3.title": "Goal! And we’re offline",
+  "level.3.desc": "The final is live and everyone is watching.",
+  "level.4.title": "Results are out, so is the server",
+  "level.4.desc": "Exam results day.",
+  "level.5.title": "Who deployed on Friday?",
+  "level.5.desc": "A weekend of one breakage after another.",
+  "level.6.title": "Bots with nothing to do",
+  "level.6.desc": "An army of bots hits your site.",
+  "level.7.title": "Breathe, database, breathe",
+  "level.7.desc": "The data no longer fits in one database."
 };

@@ -40,3 +40,5 @@ function rndInt(n){ return Math.floor(_rng() * n); }
 function rndRange(a, b){ return a + _rng() * (b - a); }
 function rndPick(arr){ return arr[Math.floor(_rng() * arr.length)]; }
 
+
+export {_rng,_rngSeed,makeRng,rnd,rndInt,rndPick,rndRange,rngGet,rngSeed};
