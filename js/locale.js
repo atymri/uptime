@@ -52,6 +52,7 @@ function setLang(l) {
   const fa = l === 'fa';
   document.documentElement.classList.toggle('fa', fa);
   document.documentElement.lang = l;
+  document.documentElement.dir = fa ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-lang]').forEach(b => { b.textContent = t('ui.lang'); });
   if (typeof onLangChanged === 'function') onLangChanged();
 }
