@@ -9,8 +9,8 @@ import {storyTick,storyWave} from './levels.js';
 import {storyEnd,storyEvent,storyOn} from './story.js';
 /* simulation: reset, waves, traffic model, map nodes, request spawning */
 function reset(mode){rngSeed((Math.random()*4294967296)>>>0);setAm(null);setS(newState(mode));setSel('app');setSelK('app');setPaused(false);setShout('');$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';brief();panel()}
-function wave(){const n=S.wave,w=W[n%W.length],k=1.12**Math.max(0,n-13);return{name:t(w[0]),rps:w[1]*k,mix:w[2].map(x=>x/10),q:w[3],tip:t(w[4])}}
-const unlocked=k=>S.story?S.open.includes(k):S.wave+1>=U[k][1];
+function wave(){const n=S.wave,w=W[n%W.length],k=1.12**Math.max(0,n-13);return{name:t(w.name),rps:w.rps*k,mix:w.mix.map(x=>x/10),q:w.q,tip:t(w.tip)}}
+const unlocked=k=>S.story?S.open.includes(k):S.wave+1>=U[k].unlock;
 function sim(dt){
  const ev=computeStep(S,dt,S.story?storyWave:wave);
  for(const e of ev){

@@ -5,37 +5,37 @@ const THEMES={dark:{bg:'#000',grid:'#191f1b',pipe:'#353d37',wire:['#3f6a4e','#7a
  light:{bg:'#f6f8fa',grid:'#e1e6eb',pipe:'#c9d1d9',wire:['#8fbf9d','#d9bd6c','#dfa47e','#8ab2e4'],pipeIn:'#fff',pad:'#dde8df',padHot:'#ffd7d5',fg:'#1f2328',halo:'#fff',ok:'#1a7f37',bad:'#cf222e',warn:'#bf8700',kind:['#1a7f37','#bf8700','#bc4c00','#0969da']}};
 let theme=document.documentElement.dataset.theme=='light'?'light':'dark',T=THEMES[theme];
 
-const W=[["wave.1.name",20,[7,1,1,1,0],1,"wave.1.tip"],
-["wave.2.name",45,[6,1.5,1,1.5,0],1,"wave.2.tip"],
-["wave.3.name",50,[6,1.5,1,1.5,0],1,"wave.3.tip"],
-["wave.4.name",100,[7.5,.5,1,1,0],1,"wave.4.tip"],
-["wave.5.name",100,[3,4.5,.5,2,0],1,"wave.5.tip"],
-["wave.6.name",110,[6,1.5,1,1.5,0],2,"wave.6.tip"],
-["wave.7.name",130,[4,1.5,.5,1,3],1,"wave.7.tip"],
-["wave.8.name",220,[5,2,1,2,.5],1,"wave.8.tip"],
-["wave.9.name",300,[4,2,1,2,1],1.2,"wave.9.tip"],
-["wave.10.name",320,[4,2,1,2,1],1.2,"wave.10.tip"],
-["wave.11.name",340,[4,1.5,1,1.5,2],1.25,"wave.11.tip"],
-["wave.12.name",360,[4,2,1,1,2],1.25,"wave.12.tip"],
-["wave.13.name",380,[5,2,1,1,1],1.3,"wave.13.tip"],
-["wave.14.name",420,[4,2,1.5,1,1.5],1.4,"wave.14.tip"]];
-// id: name, unlock wave, costs, upkeep per level, x, y, effect and trade-off
-const U={v:["part.v.name",1,[40,90,200,420,800],.15,0,0,"part.v.desc"],
-h:["part.h.name",2,[90,140,210,300],.25,0,0,"part.h.desc"],
-lb:["part.lb.name",2,[70,180,420],.15,255,220,"part.lb.desc"],
-cache:["part.cache.name",3,[90,150,240],.2,520,85,"part.cache.desc"],
-db:["part.db.name",1,[80,160,300,560,1000],.3,690,210,"part.db.desc"],
-rep:["part.rep.name",4,[120,190,300],.4,0,0,"part.rep.desc"],
-shard:["part.shard.name",8,[280,450,800],.7,0,0,"part.shard.desc"],
-cdn:["part.cdn.name",5,[130],.25,200,70,"part.cdn.desc"],
-q:["part.q.name",7,[120],.2,520,365,"part.q.desc"],
-wk:["part.wk.name",7,[60,90,130,200,300],.2,665,365,"part.wk.desc"],
-rl:["part.rl.name",3,[50],.05,135,320,"part.rl.desc"],
-cb:["part.cb.name",6,[110],.1,550,220,"part.cb.desc"],
-ex:["part.ex.name",4,[90,150,240],.2,320,70,"part.ex.desc"],
-cp:["part.cp.name",6,[100,170,300,500],.15,775,300,"part.cp.desc"],
-gz:["part.gz.name",9,[150],.15,320,390,"part.gz.desc"],
-idx:["part.idx.name",6,[140],.12,0,0,"part.idx.desc"]};
+const W=[{name:"wave.1.name",rps:20,mix:[7,1,1,1,0],q:1,tip:"wave.1.tip"},
+{name:"wave.2.name",rps:45,mix:[6,1.5,1,1.5,0],q:1,tip:"wave.2.tip"},
+{name:"wave.3.name",rps:50,mix:[6,1.5,1,1.5,0],q:1,tip:"wave.3.tip"},
+{name:"wave.4.name",rps:100,mix:[7.5,.5,1,1,0],q:1,tip:"wave.4.tip"},
+{name:"wave.5.name",rps:100,mix:[3,4.5,.5,2,0],q:1,tip:"wave.5.tip"},
+{name:"wave.6.name",rps:110,mix:[6,1.5,1,1.5,0],q:2,tip:"wave.6.tip"},
+{name:"wave.7.name",rps:130,mix:[4,1.5,.5,1,3],q:1,tip:"wave.7.tip"},
+{name:"wave.8.name",rps:220,mix:[5,2,1,2,.5],q:1,tip:"wave.8.tip"},
+{name:"wave.9.name",rps:300,mix:[4,2,1,2,1],q:1.2,tip:"wave.9.tip"},
+{name:"wave.10.name",rps:320,mix:[4,2,1,2,1],q:1.2,tip:"wave.10.tip"},
+{name:"wave.11.name",rps:340,mix:[4,1.5,1,1.5,2],q:1.25,tip:"wave.11.tip"},
+{name:"wave.12.name",rps:360,mix:[4,2,1,1,2],q:1.25,tip:"wave.12.tip"},
+{name:"wave.13.name",rps:380,mix:[5,2,1,1,1],q:1.3,tip:"wave.13.tip"},
+{name:"wave.14.name",rps:420,mix:[4,2,1.5,1,1.5],q:1.4,tip:"wave.14.tip"}];
+// part catalog: name/desc are i18n keys, unlock = wave, prices per level, upkeep per level, x/y = map anchor
+const U={v:{name:"part.v.name",unlock:1,prices:[40,90,200,420,800],upkeep:.15,x:0,y:0,desc:"part.v.desc"},
+h:{name:"part.h.name",unlock:2,prices:[90,140,210,300],upkeep:.25,x:0,y:0,desc:"part.h.desc"},
+lb:{name:"part.lb.name",unlock:2,prices:[70,180,420],upkeep:.15,x:255,y:220,desc:"part.lb.desc"},
+cache:{name:"part.cache.name",unlock:3,prices:[90,150,240],upkeep:.2,x:520,y:85,desc:"part.cache.desc"},
+db:{name:"part.db.name",unlock:1,prices:[80,160,300,560,1000],upkeep:.3,x:690,y:210,desc:"part.db.desc"},
+rep:{name:"part.rep.name",unlock:4,prices:[120,190,300],upkeep:.4,x:0,y:0,desc:"part.rep.desc"},
+shard:{name:"part.shard.name",unlock:8,prices:[280,450,800],upkeep:.7,x:0,y:0,desc:"part.shard.desc"},
+cdn:{name:"part.cdn.name",unlock:5,prices:[130],upkeep:.25,x:200,y:70,desc:"part.cdn.desc"},
+q:{name:"part.q.name",unlock:7,prices:[120],upkeep:.2,x:520,y:365,desc:"part.q.desc"},
+wk:{name:"part.wk.name",unlock:7,prices:[60,90,130,200,300],upkeep:.2,x:665,y:365,desc:"part.wk.desc"},
+rl:{name:"part.rl.name",unlock:3,prices:[50],upkeep:.05,x:135,y:320,desc:"part.rl.desc"},
+cb:{name:"part.cb.name",unlock:6,prices:[110],upkeep:.1,x:550,y:220,desc:"part.cb.desc"},
+ex:{name:"part.ex.name",unlock:4,prices:[90,150,240],upkeep:.2,x:320,y:70,desc:"part.ex.desc"},
+cp:{name:"part.cp.name",unlock:6,prices:[100,170,300,500],upkeep:.15,x:775,y:300,desc:"part.cp.desc"},
+gz:{name:"part.gz.name",unlock:9,prices:[150],upkeep:.15,x:320,y:390,desc:"part.gz.desc"},
+idx:{name:"part.idx.name",unlock:6,prices:[140],upkeep:.12,x:0,y:0,desc:"part.idx.desc"}};
 const GROUP={app:['v','h'],db:['db','rep','shard','idx'],idx:['idx'],q:['q','wk'],lb:['lb'],cache:['cache'],cdn:['cdn'],rl:['rl'],cb:['cb'],ex:['ex'],cp:['cp'],gz:['gz']};
 const COL=['#0969da','#bf3989','#d4a72c','#8250df','#bc4c00','#39c5cf','#2ea04f','#d1242f','#f778ba'],TYPE=['type.read','type.write','type.signin','type.image','type.job','type.search','type.live','type.bot','type.analytics'];
 let S,sel='app',selK='app',speed=1,paused=true,clock=0,last=0;
@@ -58,39 +58,39 @@ function newState(mode){return{
 }}
 
 // what each part does, in plain words (shown when you click it on the map)
-const INFO={users:['info.users.name','info.users.text'],
-app:['info.app.name','info.app.text'],
-db:['info.db.name','info.db.text'],
-rep:['info.rep.name','info.rep.text'],
-shard:['info.shard.name','info.shard.text'],
-cache:['info.cache.name','info.cache.text'],
-lb:['info.lb.name','info.lb.text'],
-cdn:['info.cdn.name','info.cdn.text'],
-q:['info.q.name','info.q.text'],
-wk:['info.wk.name','info.wk.text'],
-rl:['info.rl.name','info.rl.text'],
-cb:['info.cb.name','info.cb.text'],
-ex:['info.ex.name','info.ex.text'],
-cp:['info.cp.name','info.cp.text'],
-gz:['info.gz.name','info.gz.text'],
-idx:['info.idx.name','info.idx.text']};
+const INFO={users:{name:'info.users.name',text:'info.users.text'},
+app:{name:'info.app.name',text:'info.app.text'},
+db:{name:'info.db.name',text:'info.db.text'},
+rep:{name:'info.rep.name',text:'info.rep.text'},
+shard:{name:'info.shard.name',text:'info.shard.text'},
+cache:{name:'info.cache.name',text:'info.cache.text'},
+lb:{name:'info.lb.name',text:'info.lb.text'},
+cdn:{name:'info.cdn.name',text:'info.cdn.text'},
+q:{name:'info.q.name',text:'info.q.text'},
+wk:{name:'info.wk.name',text:'info.wk.text'},
+rl:{name:'info.rl.name',text:'info.rl.text'},
+cb:{name:'info.cb.name',text:'info.cb.text'},
+ex:{name:'info.ex.name',text:'info.ex.text'},
+cp:{name:'info.cp.name',text:'info.cp.text'},
+gz:{name:'info.gz.name',text:'info.gz.text'},
+idx:{name:'info.idx.name',text:'info.idx.text'}};
 const kind=n=>n[0]=='a'?'app':/^r\d/.test(n)?'rep':/^s\d/.test(n)?'shard':n;
-const CATS=[['cat.compute','#5fed83',['v','h','ex','lb']],['cat.data','#79c0ff',['db','cache','rep','cp','shard','si','sb','idx']],['cat.traffic','#f2cc60',['cdn','rl','cb','gz']],['cat.async','#ffa657',['q','wk']]];
+const CATS=[{name:'cat.compute',color:'#5fed83',parts:['v','h','ex','lb']},{name:'cat.data',color:'#79c0ff',parts:['db','cache','rep','cp','shard','si','sb','idx']},{name:'cat.traffic',color:'#f2cc60',parts:['cdn','rl','cb','gz']},{name:'cat.async',color:'#ffa657',parts:['q','wk']}];
 // waves 10-12: new sources, new request types, new parts.
 // EX = search, live, botnet, analytics as a fraction of base rps.
 const EV={12:[[8,'a'],[20,'a']],13:[[9,'db'],[21,'a']]},EX=[[.2,0,0,.1],[.15,.25,0,.15],[.15,.2,.6,.15]],BLOCK=[0,.75,.9,.97];
 
-Object.assign(U,{sb:['part.sb.name',13,[200,320],.4,0,0,'part.sb.desc'],hc:['part.hc.name',13,[100,180],.1,0,0,'part.hc.desc'],
-si:['part.si.name',10,[150,260,420],.3,0,0,'part.si.desc'],
-ws:['part.ws.name',11,[140,240,380],.25,0,0,'part.ws.desc'],
-waf:['part.waf.name',12,[120,220,360],.2,0,0,'part.waf.desc']});
-Object.assign(INFO,{sb:['info.sb.name','info.sb.text'],hc:['info.hc.name','info.hc.text'],
-si:['info.si.name','info.si.text'],
-ws:['info.ws.name','info.ws.text'],waf:['info.waf.name','info.waf.text'],
-xapi:['info.xapi.name','info.xapi.text'],xmob:['info.xmob.name','info.xmob.text'],xbot:['info.xbot.name','info.xbot.text'],xana:['info.xana.name','info.xana.text']});
-Object.assign(GROUP,{sb:['sb'],hc:['hc'],si:['si'],ws:['ws'],waf:['waf']});CATS[0][2].push('ws','hc');CATS[2][2].push('waf');
+Object.assign(U,{sb:{name:'part.sb.name',unlock:13,prices:[200,320],upkeep:.4,x:0,y:0,desc:'part.sb.desc'},hc:{name:'part.hc.name',unlock:13,prices:[100,180],upkeep:.1,x:0,y:0,desc:'part.hc.desc'},
+si:{name:'part.si.name',unlock:10,prices:[150,260,420],upkeep:.3,x:0,y:0,desc:'part.si.desc'},
+ws:{name:'part.ws.name',unlock:11,prices:[140,240,380],upkeep:.25,x:0,y:0,desc:'part.ws.desc'},
+waf:{name:'part.waf.name',unlock:12,prices:[120,220,360],upkeep:.2,x:0,y:0,desc:'part.waf.desc'}});
+Object.assign(INFO,{sb:{name:'info.sb.name',text:'info.sb.text'},hc:{name:'info.hc.name',text:'info.hc.text'},
+si:{name:'info.si.name',text:'info.si.text'},
+ws:{name:'info.ws.name',text:'info.ws.text'},waf:{name:'info.waf.name',text:'info.waf.text'},
+xapi:{name:'info.xapi.name',text:'info.xapi.text'},xmob:{name:'info.xmob.name',text:'info.xmob.text'},xbot:{name:'info.xbot.name',text:'info.xbot.text'},xana:{name:'info.xana.name',text:'info.xana.text'}});
+Object.assign(GROUP,{sb:['sb'],hc:['hc'],si:['si'],ws:['ws'],waf:['waf']});CATS[0].parts.push('ws','hc');CATS[2].parts.push('waf');
 const refund=k=>Math.round(price(k,S.L[k]-1)/2),upg=n=>n[0]=='a'?'h':/^r\d/.test(n)?'rep':/^s\d/.test(n)?'shard':n;
-const partName=k=>t(U[k][0]),partDesc=k=>t(U[k][6]),infoName=k=>t(INFO[k][0]),infoText=k=>t(INFO[k][1]);
+const partName=k=>t(U[k].name),partDesc=k=>t(U[k].desc),infoName=k=>t(INFO[k].name),infoText=k=>t(INFO[k].text);
 
 export {newState,BLOCK,CATS,COL,EV,EX,GROUP,INFO,S,T,THEMES,TYPE,U,W,appN,cap,clock,dbcap,drain,infoName,infoText,kind,last,nsh,partDesc,partName,paused,price,refund,sel,selK,speed,theme,upg};
 
@@ -114,5 +114,5 @@ const nsh=()=>[1,2,4,8][Math.min(S.L.shard,3)];
 const price=(k,i)=>{
  if(k=='v')return INST[i+1]&&INST[i+1].p;
  if(k=='lb')return [70,180,420][i];
- const b=U[k][2];return i<b.length?b[i]:INF[k]?Math.round(b[b.length-1]*G**(i-b.length+1)):undefined;
+ const b=U[k].prices;return i<b.length?b[i]:INF[k]?Math.round(b[b.length-1]*G**(i-b.length+1)):undefined;
 };

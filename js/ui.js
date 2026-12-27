@@ -8,10 +8,10 @@ import {homeLabel,menuLang,themeLabel} from './menu.js';
 import {LEVEL1} from './levels.js';
 import {storyOn} from './story.js';
 /* UI: panels, HUD, buy/remove, drag & drop, menus, resizable sidebar */
-function brief(){const w=wave(),n=Object.keys(U).filter(k=>U[k][1]===S.wave+1).map(k=>partName(k));$('log').innerHTML=t('log.wave',S.wave+1,w.name,w.tip)+(n.length?`<br><b>${t('log.unlocked')}</b> ${n.join(', ')}`:'')}
+function brief(){const w=wave(),n=Object.keys(U).filter(k=>U[k].unlock===S.wave+1).map(k=>partName(k));$('log').innerHTML=t('log.wave',S.wave+1,w.name,w.tip)+(n.length?`<br><b>${t('log.unlocked')}</b> ${n.join(', ')}`:'')}
 
-function panel(){const card=k=>{const cost=price(k,S.L[k]),sizeLock=S.mode==1&&k=='v',lock=!unlocked(k)||sizeLock,max=!lock&&cost==null,badge=k=='v'?t('size.'+Math.min(S.L.v,5)):S.L[k]?'lvl'+nd(S.L[k]):'';return`<button class="card${lock?' lock':''}${max?' max':''}" data-buy="${k}" title="${partDesc(k)}">${badge?`<span class="lv">${badge}</span>`:''}<canvas width="80" height="80"></canvas><span>${partName(k)}</span><b>${sizeLock?'🔒 '+t('ui.locked'):lock?t('ui.lockedWave',U[k][1]):max?'MAX':'🪙 '+nd(fmt(cost))}</b></button>`};
- $('dock').innerHTML=CATS.map(([n,col,ks])=>[n,col,ks.filter(unlocked)]).filter(x=>x[2].length).map(([n,col,ks])=>`<div class="cat" style="flex:${ks.length} 0 auto;--c:${col}"><span>${t(n)}</span><div>${ks.map(card).join('')}</div></div>`).join('');
+function panel(){const card=k=>{const cost=price(k,S.L[k]),sizeLock=S.mode==1&&k=='v',lock=!unlocked(k)||sizeLock,max=!lock&&cost==null,badge=k=='v'?t('size.'+Math.min(S.L.v,5)):S.L[k]?'lvl'+nd(S.L[k]):'';return`<button class="card${lock?' lock':''}${max?' max':''}" data-buy="${k}" title="${partDesc(k)}">${badge?`<span class="lv">${badge}</span>`:''}<canvas width="80" height="80"></canvas><span>${partName(k)}</span><b>${sizeLock?'🔒 '+t('ui.locked'):lock?t('ui.lockedWave',U[k].unlock):max?'MAX':'🪙 '+nd(fmt(cost))}</b></button>`};
+ $('dock').innerHTML=CATS.map(c=>({...c,parts:c.parts.filter(unlocked)})).filter(c=>c.parts.length).map(({name:n,color:col,parts:ks})=>`<div class="cat" style="flex:${ks.length} 0 auto;--c:${col}"><span>${t(n)}</span><div>${ks.map(card).join('')}</div></div>`).join('');
  for(const b of $('dock').querySelectorAll('[data-buy]'))icon(b.querySelector('canvas'),b.dataset.buy);
  $('side').style.display=sel?'block':'none';if(sel)$('side').innerHTML=`<strong>${infoName(selK)}</strong><p class="what">${infoText(selK)}</p><p id="live"></p>${sel=='app'?uslChart():''}`+(GROUP[sel]||[]).map(k=>S.L[k]?`<button data-rm="${k}">${t('ui.remove',partName(k),fmt(refund(k)))}</button>`:'').join('')+(sel=='users'||sel[0]=='x'?'':`<p class="tip">${sel=='app'||sel=='db'?t('ui.whyFirst'):''}${t('ui.whyRightClick')}</p>`);hud()}
 // USL curve for the server panel: effective capacity (× one server) vs servers bought
@@ -85,9 +85,9 @@ m.cpu>=.95?(S.L.lb?[502,'end.http502','end.serversGaveUp','end.serversGaveUpHint
 const pic=(el,k)=>{setC(el.getContext('2d'));c.clearRect(0,0,160,160);c.save();c.translate(80,92);c.scale(2,2);art(k);c.restore();setC(g)};
 // every new wave brings new parts: pause and show what they are
 let newsPage=0,newsDir=0;
-function news(){const ks=Object.keys(U).filter(k=>U[k][1]===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length||!S.wave)return;newsPage=0;newsDir=0;newsDraw()}
+function news(){const ks=Object.keys(U).filter(k=>U[k].unlock===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length||!S.wave)return;newsPage=0;newsDir=0;newsDraw()}
 // one new part per page, with arrows + dots; arrows mirror in Persian (RTL)
-function newsDraw(){const ks=Object.keys(U).filter(k=>U[k][1]===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length)return;
+function newsDraw(){const ks=Object.keys(U).filter(k=>U[k].unlock===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length)return;
  overRedraw=newsDraw;setPaused(true);setPause();$('over').style.display='grid';
  const rtl=tLang()=='fa',n=ks.length,pg=Math.max(0,Math.min(n-1,newsPage)),k=ks[pg],info=(INFO[kind(k)]||[])[1],last=pg==n-1;newsPage=pg;
  const back='◀',fwd='▶';

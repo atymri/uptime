@@ -123,7 +123,7 @@ function computeStep(S, dt, waveFn){
   const lag = L.rep ? Math.min(2.5, L.rep * (.15 + .55 * Math.min(1, dbW / Math.max(1, dbWriteCap)))) : 0;
   const stale = Math.min(.6, L.cache * .015 + lag * .25 + (L.rep ? w.mix[1] * .1 : 0));
 
-  const up = Object.keys(U).reduce((s, k) => s + L[k] * U[k][3], 0);
+  const up = Object.keys(U).reduce((s, k) => s + L[k] * U[k].upkeep, 0);
   const ua = hot * load * admit / Math.max(1, c);
   const lat = (20 / (1 - .9 * Math.min(ua, .95)) + touch / Math.max(1, core) * 15 * qr / (1 - .9 * Math.min(udb, .95)) + (L.q ? 0 : J / rps * 400) + Math.min(L.shard, 3) * 8
     + Math.max(0, conns / maxConn - 1) * 30 + (L.lb ? Math.max(0, lbLoad / lbCap - 1) * 40 : 0) + lag * 8) * (1 - I / rps)
