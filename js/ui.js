@@ -33,10 +33,14 @@ function sell(n){const k=upg(n);if(S.L[k])return remove(k,n);
 function arrange(){S.pos={};cam={z:1,x:0,y:0}}
 const pc=x=>Math.round(x*100)+'%',sev=(v,w,b)=>v>b?2:v>w?1:0;
 const nd=x=>lang=='fa'?_d(''+x):''+x;
-function hud(){const m=S.m;if(!m.c)return;
+function hudChips(){
  const waves=storyOn?LEVEL1.waves:S.mode<2?14:0,left=`<b>${nd(Math.max(0,(S.story?LEVEL1.duration:30)-S.t)|0)}s</b>`;
  $('hud').innerHTML=`${storyOn&&waves<2?`<span class="chip">⏱ ${left}</span>`:`<span class="chip wv"><span class="wl">${t('ui.wave')} <span class="wnum"><em>${nd(S.wave+1)}</em>${waves?`<small>/${nd(waves)}</small>`:''}</span></span><span class="wt">${left}</span></span>`}<span class="chip">🪙 <b>${nd(fmt(S.money))}</b></span><span class="chip">${t('ui.served')} <b>${nd(fmt(S.served))}</b></span><span class="chip" title="${t('ui.budgetTip')}">🛡 <span class="hp"><i style="width:${S.hp}%"></i></span> <b>${nd(Math.ceil(S.hp))}</b></span>`;
+}
+function statsBar(m){
  $('stats').innerHTML=[[t('live.requests'),fmt(m.rps),0,null],[t('live.response'),(m.p50|0)+' ms',sev(m.p95,200,300),m.p95/450],[t('live.p95'),(m.p95|0)+' ms',sev(m.p95,200,300),m.p95/450],[t('live.p99'),(m.p99|0)+' ms',sev(m.p99,300,450),m.p99/600],[t('live.errors'),pc(m.err),sev(m.err,.01,.03),m.err/.1],[t('live.uptime'),(m.uptime*100).toFixed(2)+'%',sev(1-m.uptime,.001,.01),(1-m.uptime)/.03],[t('live.cpu'),pc(m.cpu),sev(m.cpu,.7,.9),m.cpu],[t('live.database'),pc(m.udb),sev(m.udb,.7,.9),m.udb],[t('live.connections'),(m.conns|0)+'/'+m.maxConn,sev(m.conn,.8,1),m.conn],[t('live.balancer'),S.L.lb?pc(m.lb):t('live.none'),sev(m.lb,.8,1),S.L.lb?m.lb:null],[t('live.cacheHit'),S.L.cache?pc(m.hit)+' / '+pc(1-m.hit):t('live.none'),0,S.L.cache?m.hit:null],[t('live.queue'),fmt(S.queue),sev(S.queue,120,200),S.queue/300],[t('live.stale'),pc(m.stale),sev(m.stale,.05,.1),m.stale/.3],[t('live.cost'),m.up.toFixed(1)+'/s',0,null]].filter((_,i)=>[1,1,1,1,1,1,1,m.udb>.6||S.L.cache||S.L.rep||S.L.shard,m.conn>.7,S.L.lb,S.L.cache,S.L.q,S.L.rep,0][i]).map(([a,b,x,f])=>`<div class="${x?'s'+x:''}${f==null?' nf':''}" style="--f:${Math.min(1,f||0)*100}%">${a}<b>${b}</b></div>`).join('');
+}
+function livePanel(m){
  const l=$('live');if(l)l.innerHTML={users:m.mix.map((x,i)=>`<span style="color:${COL[i]}">■</span> ${t(TYPE[i])} ${pc(x)}`).join('<br>'),
   app:t('live.appLine',t('size.'+Math.min(S.L.v,5)),cap(),t(appN()==1?'live.oneServer':'live.servers',appN()),(m.usl||1).toFixed(1),pc(m.cpu)),
   db:t('live.dbLine',pc(m.ur),pc(m.wdb),(m.conns|0),m.maxConn),
@@ -47,6 +51,9 @@ function hud(){const m=S.m;if(!m.c)return;
   rep:t('live.repLine',(m.lag||0).toFixed(1),pc(m.stale)),shard:t('live.shardLine',m.shards||1,(m.shardEff||1).toFixed(1)),
   idx:t('live.idxLine'),sb:S.dbDown?t('status.takingOver'):t('status.inSync'),hc:t('status.checking'),
   xapi:t('live.xapiLine',pc(m.xs[0])),xmob:t('live.xmobLine',pc(m.xs[1])),xbot:t('live.xbotLine',pc(m.xs[2]),pc(BLOCK[S.L.waf]||0))}[sel]||'';
+}
+function hud(){const m=S.m;if(!m.c)return;
+ hudChips();statsBar(m);livePanel(m);
  for(const b of $('dock').querySelectorAll('[data-buy]'))b.disabled=!can(b.dataset.buy)}
 function buy(k,p){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;$('log').innerHTML=t('log.deployed',partName(k),partDesc(k));panel();if(S.auto)arrange()}
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-view.x)/view.s,(e.clientY-r.top-view.y)/view.s]},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gh=$('ghost'),bin=$('trash'),drop=()=>{setDrag(null);gh.style.display=bin.style.display='none'};

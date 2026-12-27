@@ -91,6 +91,10 @@ function draw(dt){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio
  let f=hov||(sel?pick:null);if(!N[f]||MODS[f])f=null;
  const isA=n=>/^a\d/.test(n),port=n=>n=='CL'||n=='CR',F0=E.filter(e=>e[0]==f||e[1]==f).flat(),via1=(p,o)=>port(p)&&F0.includes(p)&&(isA(f)?!isA(o):isA(o)),hot=([a,b])=>!f||a==f||b==f||via1(a,b)||via1(b,a),near=new Set([f,...E.filter(hot).flat()]);
  const obs=Object.keys(N).filter(k=>!MODS[k]&&!isA(k)).map(k=>N[k]),wire=(i,j)=>route(Q[i],Q[j],obs,i[0]=='C',j[0]=='C');
+ drawWires(E,hot,wire,f,Q,A);
+ drawParticles(dt,Q,wire,hot);
+ drawNodes(N,f,near)}
+function drawWires(E,hot,wire,f,Q,A){
  g.lineCap=g.lineJoin='round';
  for(const pass of[false,true])for(const[a,b,k]of[...E].sort((x,y)=>y[2]-x[2])){if(hot([a,b])!=pass)continue;const p=[...wire(a,b)],n=p.length,on=f&&pass;let tip;
   if(a[0]!='C'){const[x,y]=p[0],l=p[1][0]-x,d=Math.sign(l);p[0]=[x+d*Math.min(reach(a,d>0)-2,Math.abs(l)),y]}
@@ -99,10 +103,14 @@ function draw(dt){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio
   for(let i=1;i<n-1;i++)g.arcTo(...p[i],...p[i+1],Math.min(12,dist(p[i-1],p[i])/2,dist(p[i],p[i+1])/2));g.lineTo(...p[n-1]);g.stroke();
   if(tip){const[x,y,d]=tip;g.beginPath();g.moveTo(x,y);g.lineTo(x-d*8,y-5);g.lineTo(x-d*8,y+5);g.fill()}}
  g.setLineDash([]);g.globalAlpha=1;if(A.length>1)for(const q of[Q.CL,Q.CR]){g.beginPath();g.arc(...q,4,0,7);g.fillStyle=T.wire[0];g.fill()}
+}
+function drawParticles(dt,Q,wire,hot){
  S.P=S.P.filter(p=>{if(!paused)p.s+=dt*speed*(p.sp||3);const i=p.s|0,end=p.bg?p.turn:2*p.turn;
   if(p.s<end){const back=i>=p.turn,j=back?end-1-i:i,a=Q[p.path[j]],b=Q[p.path[j+1]];if(!a||!b)return false;if(p.path[j]=='cache')S.flash=clock+.15;[p.x,p.y]=along(wire(p.path[j],p.path[j+1]),back?1-(p.s-i):p.s-i);g.globalAlpha=hot([p.path[j],p.path[j+1]])?1:.12;
    if(back)reply(p.x,p.y+8,p.code);else{box(p.x,p.y,14,12,COL[p.t],4,1.5);c.fillStyle='#0d1117';c.fillRect(p.x-5,p.y-3.5,10,7);c.fillStyle=p.t==7?'#ff5c52':'#5fed83';c.fillRect(p.x-3,p.y-2,2,3);c.fillRect(p.x+1,p.y-2,2,3)}g.globalAlpha=1;return true}
   p.die+=dt;if(!p.bg)text(p.code>202?'✖':'✓',p.x,p.y-14-p.die*30,14,p.code>202?T.bad:T.ok);return p.die<.4});
+}
+function drawNodes(N,f,near){
  for(const k in N){node(k,...N[k]);if(f&&!near.has(k)&&!MODS[k]){const[x,y]=N[k];g.globalAlpha=.75;g.fillStyle=T.bg;g.beginPath();g.roundRect(x-50,y-46,100,118,16);g.fill();g.globalAlpha=1}}}
 // green round badge in the corner of "bigger" / "add one more" cards
 const mark=kind=>{dot(22,-20,12,'#3fb950');c.save();c.translate(22,-20);c.lineJoin=c.lineCap='round';
