@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/atymri/uptime">github.com/atymri/uptime</a> · English / فارسی · runs in the browser, phone or desktop
+  <a href="https://github.com/atymri/uptime">github.com/atymri/uptime</a> · runs in the browser, phone or desktop · playable in English or Persian
 </p>
 
 <p align="center">
@@ -17,8 +17,8 @@
   <img src="assets/gameplay.png" alt="Gameplay: wave 4, load balancer, three servers, cache and database holding at 100% uptime" width="49%">
 </p>
 <p align="center">
-  <img src="assets/levels.png" alt="Story level deck in Persian" width="49%">
-  <img src="assets/mobile.png" alt="Mobile landscape gameplay in Persian" width="49%">
+  <img src="assets/levels.png" alt="Story level deck" width="49%">
+  <img src="assets/mobile.png" alt="Mobile landscape gameplay" width="49%">
 </p>
 
 ## How to play
