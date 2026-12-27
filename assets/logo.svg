@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 280" role="img" aria-label="Uptime">
+  <!-- Uptime logo: the game's server mascot (same face as js/menu.js botSVG),
+       thick ink outline and flat comic colours, readable on light and dark. -->
+  <g stroke="#0b0f0c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- feet -->
+    <rect x="72" y="238" width="30" height="18" rx="5" fill="#3d444d"/>
+    <rect x="138" y="238" width="30" height="18" rx="5" fill="#3d444d"/>
+    <!-- body: top and side faces, then the front -->
+    <path d="M52 62 90 40h132L184 62Z" fill="#fff"/>
+    <path d="M184 62 222 40v188l-38 24Z" fill="#a9b8c6"/>
+    <rect x="52" y="62" width="132" height="190" rx="14" fill="#fff"/>
+    <!-- vents on the side face -->
+    <path d="M196 92l16-9M196 114l16-9M196 136l16-9M196 158l16-9" fill="none"/>
+    <!-- face screen -->
+    <rect x="65" y="76" width="106" height="96" rx="19" fill="#0d1117"/>
+    <g fill="#55ee84" stroke="none">
+      <ellipse cx="94" cy="110" rx="10" ry="15"/>
+      <ellipse cx="142" cy="110" rx="10" ry="15"/>
+      <path d="M93 138Q118 176 143 138Z"/>
+    </g>
+    <g fill="#fff" stroke="none">
+      <circle cx="97" cy="104" r="4"/>
+      <circle cx="145" cy="104" r="4"/>
+    </g>
+    <!-- server slots with LEDs -->
+    <g>
+      <rect x="65" y="184" width="106" height="28" rx="8" fill="#2d333b"/>
+      <rect x="75" y="193" width="12" height="12" rx="3" fill="#55ee84"/>
+      <rect x="94" y="193" width="12" height="12" rx="3" fill="#55ee84"/>
+      <rect x="113" y="193" width="12" height="12" rx="3" fill="#fff"/>
+      <rect x="137" y="194" width="24" height="10" rx="2" fill="#59636e"/>
+    </g>
+    <g>
+      <rect x="65" y="218" width="106" height="28" rx="8" fill="#2d333b"/>
+      <rect x="75" y="227" width="12" height="12" rx="3" fill="#55ee84"/>
+      <rect x="94" y="227" width="12" height="12" rx="3" fill="#fff"/>
+      <rect x="113" y="227" width="12" height="12" rx="3" fill="#55ee84"/>
+      <rect x="137" y="228" width="24" height="10" rx="2" fill="#59636e"/>
+    </g>
+    <!-- up badge -->
+    <circle cx="196" cy="232" r="36" fill="#55ee84"/>
+    <path d="M196 208l20 22h-12v24h-16v-24h-12Z" fill="#fff"/>
+  </g>
+  <text x="252" y="172" font-family="'Mona Sans','Segoe UI',Arial,sans-serif" font-size="96" font-weight="900" letter-spacing="-3" fill="#fff" stroke="#0b0f0c" stroke-width="13" paint-order="stroke" stroke-linejoin="round">Uptime</text>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Uptime online">
+  <!-- Mascot face, online: same face as assets/logo.svg. -->
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14" fill="#0d1117" stroke="#0b0f0c" stroke-width="5"/>
+  <ellipse cx="23" cy="27" rx="4.6" ry="6.6" fill="#55ee84"/>
+  <ellipse cx="41" cy="27" rx="4.6" ry="6.6" fill="#55ee84"/>
+  <circle cx="24.6" cy="24.4" r="1.8" fill="#fff"/>
+  <circle cx="42.6" cy="24.4" r="1.8" fill="#fff"/>
+  <path d="M22 39Q32 54 42 39Z" fill="#55ee84"/>
+</svg>
