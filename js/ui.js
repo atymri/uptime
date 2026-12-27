@@ -125,21 +125,21 @@ const newsGo=d=>{newsPage+=d;newsDir=d;newsDraw()};
 function bossIntro(){const b=bossNow();if(!b)return;overRedraw=bossIntro;setPaused(true);setPause();$('start').style.display='none';$('over').style.display='grid';sfxBoss();
  $('over').innerHTML=`<div class="news boss"><div class="nh"><span class="burst"><i>!</i></span><h2 class="nt">${b.name}</h2></div><div class="nps"><div class="np"><canvas width="160" height="160" data-k="boss"></canvas><div><strong>${t('boss.'+b.id+'.epithet')}${b.lap?' · '+t('boss.lap',b.lap+1):''}</strong><p>${b.tip}</p><p class="tip">${b.prep}</p><p class="tip">${t('boss.qs',b.qs)}</p><p class="tip">${t('boss.reward',fmt(b.reward))}</p></div></div></div><div class="nf"><button class="go" data-ok="1">${t('boss.go')}</button></div></div>`;
  for(const e of $('over').querySelectorAll('[data-k]'))pic(e,e.dataset.k);bossBar();bossBanner(b.name)}
-// incident answers as newspaper cards: icon + short title + one consequence
-// line (the .h/.d locale keys). Icon and chip colour follow the action and
-// the display position, never the answer rank, so the card gives no hint.
+// incident card, kept sparse: one tilted boss sticker, the question, and
+// three wide answers (icon + short title; the full answer and its consequence
+// stay in aria-label). Icons follow the action, never the answer rank.
 const CHOICE_ICONS={viral:[['cache','server','stop'],['cache','server','restart'],['copy','move','split']],
  ddos:[['shield','scale','ban'],['gauge','rules','power'],['challenge','pin','gauge']],
  sale:[['queue','server','stop'],['queue','replica','server'],['promote','switch','timer'],['key','button','trash']],
  chaos:[['health','timer','restart'],['route','timer','deploy'],['gauge','server','restart']],
  slash:[['dashboard','scale','stop'],['breaker','timer','retry'],['degrade','server','retry'],['backoff','timer','queue']],
  db7:[['cache','server','restart'],['queue','replica','server'],['copy','move','split'],['promote','switch','timer']]};
-function choiceCard(p,r=-1){const q=p.bi,b=bossNow(),N=b?.qs||q,lv=q-1,k=r<0?'':['good','ok','bad'][r],base='boss.'+p.id+'.q'+q;
+function choiceCard(p,r=-1){const q=p.bi,b=bossNow(),k=r<0?'':['good','ok','bad'][r],base='boss.'+p.id+'.q'+q;
  if(!p.ord)p.ord=[0,1,2].sort(()=>Math.random()-.5);
- const opts=p.ord.map((i,pos)=>{const picked=r===i,best=r>=0&&i===0;
-  return `<button data-ch="${i}" class="opt tone${pos}${picked?' selected':''}${best?' correct':''}"${r>=0?' disabled':''} aria-pressed="${picked}" aria-label="${t(base+'.'+i)} — ${t(base+'.'+i+'.d')}" title="${t(base+'.'+i)}"><span class="oic">${ICONS[CHOICE_ICONS[p.id][q-1][i]]}</span><span class="otx"><strong>${t(base+'.'+i+'.h')}</strong><small>${t(base+'.'+i+'.d')}</small></span>${best&&r?`<span class="besttag">${t('choice.bestTag')}</span>`:''}</button>`}).join('');
- const result=r<0?'':`<div class="verdict"><div><h3>${t('choice.'+k)}</h3><p class="why"><b>${t('choice.why')}</b> ${t(base+'.'+r+'.d')}</p><p class="effect">${t('choice.'+k+'.d')}</p>${r?`<p class="bestline">${t('choice.best')} <b>${t(base+'.0.h')}</b></p>`:''}</div><button class="go" data-ok="1">${t('boss.go')}</button></div><span class="stamp stamp-${k}" aria-hidden="true">${t('choice.stamp.'+k)}</span>`;
- return `<div class="news boss choice incident${k?' result '+k:''}"><div class="paper-top"><span class="paper-name">${t('choice.paper')}</span><span class="breaking">${t('choice.breaking')}</span></div><div class="qmeta"><span>${t('boss.'+p.id+'.epithet')}${b?.lap?' · '+t('boss.lap',b.lap+1):''}</span><span>${t('boss.phase',q+1,N+1)}</span><span>${t('choice.progress',q,N)}</span><b class="lv lv${lv}">${t('choice.lvl.'+lv)}</b></div><h2 class="headline">${b?b.name:t('choice.title')}</h2><p class="incident-q">${t(base)}</p><div class="opts">${opts}</div>${result}</div>`}
+ const opts=p.ord.map(i=>{const picked=r===i,best=r>=0&&i===0;
+  return `<button data-ch="${i}" class="opt${picked?' selected':''}${best?' correct':''}"${r>=0?' disabled':''} aria-pressed="${picked}" aria-label="${t(base+'.'+i)} — ${t(base+'.'+i+'.d')}" title="${t(base+'.'+i)}"><span class="oic">${ICONS[CHOICE_ICONS[p.id][q-1][i]]}</span><strong>${t(base+'.'+i+'.h')}</strong></button>`}).join('');
+ const result=r<0?'':`<div class="verdict"><p>${t(base+'.'+r+'.d')}</p><button class="go" data-ok="1">${t('boss.go')}</button></div><span class="stamp stamp-${k}" aria-hidden="true">${t('choice.stamp.'+k)}</span>`;
+ return `<div class="news boss choice incident${k?' result '+k:''}"><span class="boss-sticker">${b?b.name:t('choice.title')}</span><p class="incident-q">${t(base)}</p><div class="opts">${opts}</div>${result}</div>`}
 function choiceOverlay(){const p=S.pend;if(!p)return;overRedraw=choiceOverlay;setPaused(true);setPause();$('start').style.display='none';const over=$('over');over.style.display='grid';over.classList.add('incident-bg');
  over.innerHTML=choiceCard(p);over.querySelector('[data-ch]')?.focus({preventScroll:true})}
 function choiceResult(r,p){overRedraw=null;sfxChoice(r);const over=$('over');over.classList.add('incident-bg');
