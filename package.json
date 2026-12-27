@@ -1,0 +1,14 @@
+{
+  "name": "uptime",
+  "private": true,
+  "description": "Uptime: a system design tower defense (vanilla, no build step; dev tools only)",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "eslint js test tools",
+    "format:check": "prettier --check \"js/**/*.js\" \"css/*.css\" index.html"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0"
+  }
+}

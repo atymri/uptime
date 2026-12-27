@@ -17,14 +17,6 @@ const W=[["wave.1.name",20,[7,1,1,1,0],1,"wave.1.tip"],
 ["wave.12.name",360,[4,2,1,1,2],1.25,"wave.12.tip"],
 ["wave.13.name",380,[5,2,1,1,1],1.3,"wave.13.tip"],
 ["wave.14.name",420,[4,2,1.5,1,1.5],1.4,"wave.14.tip"]];
-// operational database engines: efficiency of reads / writes / sign-ins, lag factor,
-// memory pressure and extra upkeep. wide uses the consistency selector (r/w quorums).
-const ENG={
- sql:{r:1,w:1,a:1,lag:1,mem:0,up:0},
- doc:{r:.95,w:1.35,a:.9,lag:1.15,mem:.06,up:.05},
- wide:{r:.85,w:2,a:.72,lag:1.4,mem:.1,up:.08},
- kv:{r:1.55,w:.85,a:.95,lag:.8,mem:.2,up:.35}
-};
 // id: name, unlock wave, costs, upkeep per level, x, y, effect and trade-off
 const U={v:["part.v.name",1,[40,90,200,420,800],.15,0,0,"part.v.desc"],
 h:["part.h.name",2,[90,140,210,300],.25,0,0,"part.h.desc"],

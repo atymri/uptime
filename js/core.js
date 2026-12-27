@@ -6,7 +6,7 @@ const appN=()=>1+S.L.h;
 // Vertical scaling is a finite catalog: past Metal there is only horizontal scaling,
 // and horizontal scaling is bent by the Universal Scalability Law (see engine.js).
 const INST=[{n:'Nano',cap:50,p:0},{n:'Small',cap:80,p:40},{n:'Medium',cap:120,p:90},{n:'Large',cap:180,p:200},{n:'XLarge',cap:260,p:420},{n:'Metal',cap:380,p:800}];
-const DBCAP=[60,110,180,280,420,600],LB_CAP=[0,120,300,700],CACHE_SIZE=[0,3,6,10],DWCAP=[0,55,130,280];
+const DBCAP=[60,110,180,280,420,600],LB_CAP=[0,120,300,700],CACHE_SIZE=[0,3,6,10];
 const USL_A=.05,USL_B=.004; // contention / coherence; parts below bring these down
 const uslAt=(n,a=USL_A,b=USL_B)=>n/(1+a*(n-1)+b*n*(n-1));
 const cap=()=>INST[Math.min(S.L.v,INST.length-1)].cap;

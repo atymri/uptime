@@ -14,7 +14,7 @@
 #ghost{position:fixed;display:none;pointer-events:none;translate:-50% -50%;z-index:20}
 /* desktop removes parts from the side panel or with right-click, so no bin */
 @media (hover:hover) and (pointer:fine){#trash{display:none!important}}
-#log{display:none}
+#log:empty{display:none}
 #act{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;white-space:nowrap;translate:-50%;background:var(--panel);border:2px solid var(--ok);border-radius:10px;box-shadow:0 4px 0 var(--drop)}#act[hidden]{display:none}.fa #act{direction:rtl}#act button{min-height:32px;padding:4px 12px;font-size:13px;line-height:18px;border-radius:8px;box-shadow:0 2px 0 var(--drop)}#act button:active:not(:disabled){box-shadow:0 0 0 var(--drop)}#act button:last-child:not(:disabled){color:var(--bad)}#act button:disabled{cursor:default}
 /* ===== wave banner: big comic title ("Wave 3!") that slams in, wobbles, then pops away ===== */
 #wb{position:absolute;left:0;right:0;top:20%;z-index:4;display:flex;justify-content:center;pointer-events:none}

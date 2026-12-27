@@ -52,16 +52,16 @@ cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015))
 const hitAt=p=>Object.entries(nodes()).find(([,q])=>Math.hypot(q[0]-p[0],q[1]-p[1])<45);let ptype='mouse';
 cv.oncontextmenu=e=>{e.preventDefault();drop();if(ptype=='touch')return;const hit=hitAt(pt(e));if(hit)sell(hit[0])};
 cv.onpointerdown=e=>{ptype=e.pointerType;if(e.button)return;ptr.set(e.pointerId,local(e));if(ptr.size>1){drop();return}const p=pt(e),hit=hitAt(p);drag={node:hit?.[0],pan:!hit,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY}};
-onpointermove=e=>{if(!drag&&e.pointerType=='mouse')hov=e.target==cv?hitAt(pt(e))?.[0]:null;if(ptr.size==2&&ptr.has(e.pointerId)){const d=q=>Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]),mid=q=>[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2],a=[...ptr.values()];ptr.set(e.pointerId,local(e));const b=[...ptr.values()],m=mid(a),n=mid(b);zoom(d(b)/(d(a)||1),...m);cam.x+=n[0]-m[0];cam.y+=n[1]-m[1];return}
+window.onpointermove=e=>{if(!drag&&e.pointerType=='mouse')hov=e.target==cv?hitAt(pt(e))?.[0]:null;if(ptr.size==2&&ptr.has(e.pointerId)){const d=q=>Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]),mid=q=>[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2],a=[...ptr.values()];ptr.set(e.pointerId,local(e));const b=[...ptr.values()],m=mid(a),n=mid(b);zoom(d(b)/(d(a)||1),...m);cam.x+=n[0]-m[0];cam.y+=n[1]-m[1];return}
  if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;if(!drag.moved)return;
  if(drag.pan){cam.x+=e.clientX-drag.lx;cam.y+=e.clientY-drag.ly;drag.lx=e.clientX;drag.ly=e.clientY}
  else if(drag.node){S.auto=false;if(S.L[upg(drag.node)])bin.style.display='block';const[x,y]=pt(e);S.pos={...S.pos,[drag.node]:[clamp(x,-500,Math.max(1300,B.w+500)),clamp(y,-350,Math.max(800,B.cy+B.h))]}}
  else{icon(gh,drag.k);gh.style.display='block';gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px'}};
-onpointerup=e=>{ptr.delete(e.pointerId);const d=drag;if(!d)return;const hitEl=document.elementFromPoint(e.clientX,e.clientY);drop();
+window.onpointerup=e=>{ptr.delete(e.pointerId);const d=drag;if(!d)return;const hitEl=document.elementFromPoint(e.clientX,e.clientY);drop();
  if(d.pan){if(!d.moved){sel=am=null;panel()}}else if(d.node){if(hitEl==bin&&d.moved)remove(upg(d.node),d.node);else if(!d.moved){sel=group(d.node);selK=kind(d.node);pick=am=d.node;panel()}}else if(!d.moved)buy(d.k);else if(hitEl==cv)buy(d.k,pt(e))};
-onpointercancel=e=>{ptr.delete(e.pointerId);drop()};
+window.onpointercancel=e=>{ptr.delete(e.pointerId);drop()};
 function ready(){am=null;cam={z:1,x:0,y:0};paused=true;sel=null;S.P=[];$('start').style.display='block';$('start').textContent=t('ui.start');setPause();panel()}
-$('start').onclick=()=>{$('start').style.display='none';const go=()=>{paused=false;banner=clock+1.5;setPause();waveBanner()};if(typeof startTour=='function'&&!storyOn&&!tourSeen())startTour(go);else go()};
+$('start').onclick=()=>{$('start').style.display='none';const go=()=>{paused=false;setPause();waveBanner()};if(typeof startTour=='function'&&!storyOn&&!tourSeen())startTour(go);else go()};
 $('pause').onclick=e=>{if($('start').style.display!='none')return;paused=!paused;setPause()};
 $('speed').onclick=e=>{speed=speed%4?speed*2:1;e.target.textContent=t('ui.speed',speed)};
 let overRedraw=null;
@@ -107,7 +107,7 @@ const paint=th=>{theme=th;T=THEMES[th];document.documentElement.dataset.theme=th
 paint(theme);$('theme').onclick=()=>{const th=theme=='dark'?'light':'dark';paint(th);try{localStorage.setItem('uptime-theme',th)}catch{}const b=document.querySelector('#deck .thm');if(b)b.textContent=themeLabel()};
 // without a saved choice, follow the system theme even when it changes mid-game
 matchMedia('(prefers-color-scheme:light)').addEventListener?.('change',e=>{try{if(localStorage.getItem('uptime-theme'))return}catch{}paint(e.matches?'light':'dark');const b=document.querySelector('#deck .thm');if(b)b.textContent=themeLabel()});
-$('fs').onclick=async()=>{if($('over').style.display!='none'&&$('over').querySelector('.hello')){$('over').style.display='none';paused=false;banner=clock+1.5;setPause();waveBanner()}
+$('fs').onclick=async()=>{if($('over').style.display!='none'&&$('over').querySelector('.hello')){$('over').style.display='none';paused=false;setPause();waveBanner()}
  try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch{$('turn').hidden=false}};
 
 function welcome(){show(`<div class="hh"><canvas class="mascot" width="160" height="160"></canvas><div class="hb"><div class="logo">Uptime</div><span class="bubble">${t('ui.welcome.title')}</span></div></div>

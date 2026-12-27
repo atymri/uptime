@@ -139,6 +139,7 @@ window.LOCALES.en = {
   "type.search": "Search",
   "type.live": "Live",
   "type.bot": "Bot",
+  "type.analytics": "Analytics",
 
   "zone.sources": "Sources",
   "zone.edge": "Edge",

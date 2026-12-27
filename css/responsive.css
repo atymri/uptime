@@ -3,7 +3,7 @@
 .game{flex-direction:row}
 header{gap:5px;padding:3px 8px}.brand{display:none}
 .chip{padding:0 8px;font-size:12px;line-height:20px}.hp{width:56px;height:8px}
-button{padding:3px 10px;min-height:32px;font-size:12px;line-height:18px;box-shadow:0 2px 0 var(--drop)}.mctl,#gear{width:32px;height:32px;padding:0}#speed{height:32px;padding:0 10px}#theme .lbl{display:none}#hud .chip:nth-child(3){display:none}
+button{padding:3px 10px;min-height:40px;font-size:12px;line-height:18px;box-shadow:0 2px 0 var(--drop)}.mctl,#gear{width:40px;height:40px;padding:0}#speed{height:40px;padding:0 10px}#theme .lbl{display:none}#hud .chip:nth-child(3){display:none}
 .stage{min-height:0}
 #log{top:6px;left:6px;padding:6px 8px;max-width:min(300px,42%);font-size:11px;line-height:15px}
 #side{top:6px;right:6px;width:196px;padding:8px}#side p{margin:4px 0}

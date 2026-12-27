@@ -40,7 +40,3 @@ function rndInt(n){ return Math.floor(_rng() * n); }
 function rndRange(a, b){ return a + _rng() * (b - a); }
 function rndPick(arr){ return arr[Math.floor(_rng() * arr.length)]; }
 
-function dailySeed(d){
-  d = d || new Date();
-  return (d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate()) >>> 0;
-}

@@ -1,14 +1,14 @@
 /* simulation: reset, waves, traffic model, map nodes, request spawning */
-function reset(mode){am=null;S={mode,wave:0,t:0,money:90,hp:100,served:0,failed:0,queue:0,L:Object.fromEntries(Object.keys(U).map(k=>[k,mode==1&&k=='v'?1:0])),P:[],pop:{},m:{},spawn:0,ex:0,warm:0,latS:[]};sel='app';selK='app';paused=false;shout='';$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';brief();panel()}
+function reset(mode){rngSeed((Math.random()*4294967296)>>>0);am=null;S={mode,wave:0,t:0,money:90,spent:0,hp:100,served:0,failed:0,queue:0,L:Object.fromEntries(Object.keys(U).map(k=>[k,mode==1&&k=='v'?1:0])),P:[],pop:{},m:{},spawn:0,ex:0,warm:0,latS:[]};sel='app';selK='app';paused=false;shout='';$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';brief();panel()}
 function wave(){const n=S.wave,w=W[n%W.length],k=1.12**Math.max(0,n-13);return{name:t(w[0]),rps:w[1]*k,mix:w[2].map(x=>x/10),q:w[3],tip:t(w[4])}}
 const unlocked=k=>S.story?S.open.includes(k):S.wave+1>=U[k][1];
 function sim(dt){
  const ev=computeStep(S,dt,S.story?storyWave:wave);
  for(const e of ev){
-  if(e.type=='crash'){shout=e.what=='db'?'Database down!':'Server crashed!';banner=clock+1.8;crashBanner(shout)}
+  if(e.type=='crash'){shout=e.what=='db'?'Database down!':'Server crashed!';crashBanner(shout)}
   else if(e.type=='lose')return storyOn?storyEnd(false):end(false);
   else if(e.type=='win'){if(S.mode==0)endlessUnlocked();else return end(true)}
-  else if(e.type=='wave-start'){brief();panel();banner=clock+1.5;shout='';news();waveBanner()}
+  else if(e.type=='wave-start'){brief();panel();shout='';news();waveBanner()}
  }
  if(S.story){const e=storyTick();if(e)storyEvent(e)}
 }
