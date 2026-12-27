@@ -4,11 +4,11 @@ import {t} from './locale.js';
 import {BLOCK,S,U,W,setPaused,setS,setSel,setSelK,appN,nsh,price,newState} from './data.js';
 import {computeStep} from './engine.js';
 import {crashBanner,setShout,shout,waveBanner} from './draw.js';
-import {brief,clearOverlay,end,hud,news,panel,setAm,setOverRedraw,setPause} from './ui.js';
+import {clearLog,clearOverlay,end,hud,news,panel,setAm,setOverRedraw,setPause} from './ui.js';
 import {storyTick,storyWave} from './levels.js';
 import {storyEnd,storyEvent,storyOn} from './story.js';
 /* simulation: reset, waves, traffic model, map nodes, request spawning */
-function reset(mode){rngSeed((Math.random()*4294967296)>>>0);setAm(null);setS(newState(mode));setSel('app');setSelK('app');setPaused(false);setShout('');$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';brief();panel()}
+function reset(mode){rngSeed((Math.random()*4294967296)>>>0);setAm(null);setS(newState(mode));setSel('app');setSelK('app');setPaused(false);setShout('');$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';clearLog();panel()}
 function wave(){const n=S.wave,w=W[n%W.length],k=1.12**Math.max(0,n-13);return{name:t(w.name),rps:w.rps*k,mix:w.mix.map(x=>x/10),q:w.q}}
 const unlocked=k=>S.story?S.open.includes(k):S.wave+1>=U[k].unlock;
 function sim(dt){
@@ -17,7 +17,7 @@ function sim(dt){
   if(e.type=='crash'){setShout(t(e.what=='db'?'story.databaseDown':'story.serverCrashed'));crashBanner(shout)}
   else if(e.type=='lose')return storyOn?storyEnd(false):end(false);
   else if(e.type=='win'){if(S.mode==0)endlessUnlocked();else return end(true)}
-  else if(e.type=='wave-start'){brief();panel();setShout('');news();waveBanner()}
+  else if(e.type=='wave-start'){clearLog();panel();setShout('');news();waveBanner()}
  }
  if(S.story){const e=storyTick();if(e)storyEvent(e)}
 }
@@ -49,7 +49,7 @@ function spawn(){const m=S.m,L=S.L,mx=[...m.mix,...m.xs];if(!mx.length||!m.loads
  const q=d[rnd()*d.length|0];if(q!='db')p.push(q);done((S.dbDown?!(t==0&&S.L.rep):rnd()>m.dok)?500:0)}
 
 // beating all 14 campaign waves keeps the same system and rolls straight into Endless
-function endlessUnlocked(){S.mode=2;S.wave++;S.t=0;S.money+=45;S.warm=Math.max(S.warm,.6);brief();panel();hud();
+function endlessUnlocked(){S.mode=2;S.wave++;S.t=0;S.money+=45;S.warm=Math.max(S.warm,.6);clearLog();panel();hud();
  setOverRedraw(endlessUnlocked);setPaused(true);setPause();$('over').style.display='grid';
  $('over').innerHTML=`<div class="news cleared"><div class="nh"><span class="burst"><i>#1</i></span><h2 class="nt">${t('ui.cleared')}</h2></div><p class="clr">${t('ui.clearedDesc')}</p><button class="go" data-ok="1">${t('ui.letsGo')}</button></div>`}
 

@@ -76,9 +76,6 @@ export const fa = {
   "ui.arrangedDesc": "قطعه‌های جدید هم خودکار مرتب می‌شن. هر قطعه رو خواستی خودت جابه‌جا کن.",
 
   "log.removed": "<strong>{0} حذف شد.</strong> {1}+ سکه برگشت.",
-  "log.deployed": "<strong>{0} اضافه شد.</strong> {1}",
-  "log.unlocked": "باز شد:",
-  "log.wave": "<strong>موج {0}: {1}.</strong>",
 
   "end.keptIt": "سایت رو سرپا نگه داشتی!",
   "end.keptItBubble": "دووم آوردیم! 🎉",

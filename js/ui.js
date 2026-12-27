@@ -1,7 +1,7 @@
 import {$,LB_CAP,USL_A,USL_B,cv,fmt,g,uslAt} from './core.js';
 import {_d,lang,setOnLangChanged,t,tLang} from './locale.js';
 import {BLOCK,CATS,COL,GROUP,INFO,S,T,THEMES,TYPE,U,infoName,infoText,kind,partDesc,partName,paused,refund,sel,selK,setCanvasTheme,setPaused,setSel,setSelK,setSpeed,setTheme,speed,theme,upg,price,appN,nsh,cap} from './data.js';
-import {B,nodes,reset,setHov,setPick,sim,unlocked,wave,can} from './sim.js';
+import {B,nodes,reset,setHov,setPick,sim,unlocked,can} from './sim.js';
 import {art,c,drag,group,icon,setC,setDrag,setView,view,waveBanner} from './draw.js';
 import {startTour,tourI,tourSeen} from './tour.js';
 import {homeLabel,menuLang,themeLabel} from './menu.js';
@@ -10,7 +10,9 @@ import {ICONS} from './icons.js';
 import {storyOn} from './story.js';
 /* UI: panels, HUD, buy/remove, drag & drop, menus, resizable sidebar */
 function setLog(h){$('log').innerHTML=h+`<button class="logx" aria-label="${t('ui.close')}">✕</button>`}
-function brief(){const w=wave(),n=Object.keys(U).filter(k=>U[k].unlock===S.wave+1).map(k=>partName(k));setLog(t('log.wave',S.wave+1,w.name)+(n.length?`<br><b>${t('log.unlocked')}</b> ${n.join(', ')}`:''))}
+// no corner popup on buy or wave start (just clutter); the log only carries
+// direct feedback the player asked for: remove refund, can't-remove, arranged
+function clearLog(){$('log').innerHTML=''}
 
 // cards already shown in the dock: only a card not in here (first entry, or a
 // part that just unlocked) gets the spawn animation; panel() rebuilds the dock
@@ -61,7 +63,7 @@ function livePanel(m){
 function hud(){const m=S.m;if(!m.c)return;
  hudChips();statsBar(m);livePanel(m);
  for(const b of $('dock').querySelectorAll('[data-buy]'))b.disabled=!can(b.dataset.buy)}
-function buy(k,p){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;setLog(t('log.deployed',partName(k),partDesc(k)));panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'});$('log').animate([{scale:.92},{scale:1}],{duration:260,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
+function buy(k,p){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;clearLog();panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-view.x)/view.s,(e.clientY-r.top-view.y)/view.s]},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gh=$('ghost'),bin=$('trash'),drop=()=>{setDrag(null);gh.style.display=bin.style.display='none'};
 
 
@@ -189,7 +191,7 @@ function staticText(){const set=(s,v)=>{const e=document.querySelector(s);if(e)e
  const g=$('gear');if(g){g.title=t('ui.menu');g.setAttribute('aria-label',t('ui.menu'))}}
 
 
-export {MICON,act,am,arrange,askPrev,bin,brief,buy,cam,clamp,clearOverlay,closeAsk,closeMenu,drop,end,gh,hitAt,hud,local,mascot,nd,news,newsDir,newsDraw,newsGo,newsPage,overDismiss,overRedraw,paint,panel,pc,pic,pt,ptr,ptype,ready,remove,rot,rstTip,sell,setPause,sev,show,startOverAsk,staticText,uslChart,welcome,zoom};
+export {MICON,act,am,arrange,askPrev,bin,buy,cam,clamp,clearOverlay,closeAsk,closeMenu,drop,end,gh,hitAt,hud,local,mascot,nd,news,newsDir,newsDraw,newsGo,newsPage,overDismiss,overRedraw,paint,panel,pc,pic,pt,ptr,clearLog,ptype,ready,remove,rot,rstTip,sell,setPause,sev,show,startOverAsk,staticText,uslChart,welcome,zoom};
 
 // cross-module writes go through setters (imported bindings are read-only)
 export function setAm(v){return am=v}
@@ -262,5 +264,5 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&overDismiss)overDism
 $('rst').onclick=startOverAsk;
 document.addEventListener('click',e=>{if(e.target.closest('[data-lang]'))setTimeout(()=>{setPause();rstTip()})});
 setPause();
-setOnLangChanged(()=>{menuLang();homeLabel();paint(theme);brief();panel();hud();setPause();rstTip();staticText();if(overRedraw)overRedraw()});
+setOnLangChanged(()=>{menuLang();homeLabel();paint(theme);panel();hud();setPause();rstTip();staticText();if(overRedraw)overRedraw()});
 }
