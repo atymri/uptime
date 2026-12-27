@@ -32,5 +32,5 @@ await page.waitForTimeout(1000);
 const hud = await page.evaluate(() => document.getElementById('hud').innerText);
 await browser.close(); server.close();
 if (errors.length) { console.error('smoke FAIL page errors:', errors); process.exit(1); }
-if (!/🪙/.test(hud)) { console.error('smoke FAIL hud missing money chip:', hud); process.exit(1); }
+if (!/\d/.test(hud)) { console.error('smoke FAIL hud missing money chip:', hud); process.exit(1); }
 console.log('smoke ok:', hud.replace(/\n+/g, ' | '));

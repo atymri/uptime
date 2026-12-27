@@ -1,21 +1,23 @@
 /* map stage, canvas, info panel, floating controls */
 .stage{flex:1;position:relative;min-height:240px}#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#side,#log{position:absolute;top:12px;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px}
-#side{right:12px;width:240px;max-height:90%;overflow:auto}#log{left:12px;max-width:min(360px,55%);pointer-events:none;font-size:12px;line-height:17px}
+#side,#log{position:absolute;top:12px;background:var(--panel2);border:2.5px solid var(--edge);border-radius:12px;padding:12px;box-shadow:4px 5px 0 var(--drop)}#log{rotate:-.4deg}#side{rotate:.3deg}
+#side{inset-inline-end:12px;width:240px;max-height:90%;overflow:auto}#log{inset-inline-start:12px;max-width:min(320px,45%);max-height:45%;overflow:auto;pointer-events:none;font-size:12px;line-height:17px;padding-inline-end:34px}
+#log .logx{position:absolute;top:5px;inset-inline-end:5px;width:24px;height:24px;min-height:24px;padding:0;display:grid;place-items:center;border-radius:8px;font-size:13px;line-height:1;pointer-events:auto;box-shadow:none}
 #side strong{font-size:15px}#side p{margin:6px 0}.what{font-size:13px;line-height:18px}#live{padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--line) 35%,transparent);font-size:12px;line-height:17px}#live:empty{display:none}#side .usl{display:block;width:100%;height:auto;margin:6px 0 2px;padding:4px;border-radius:8px;background:color-mix(in srgb,var(--line) 28%,transparent)}.tip{color:var(--mute);font-size:12px;line-height:17px}
-#side button{display:block;width:100%;margin-top:8px;padding:6px 12px;font-size:13px;text-align:left}
+#side button{display:block;width:100%;margin-top:8px;padding:6px 12px;font-size:13px;text-align:center}
 #side button[data-rm]{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,var(--edge))}
-#start{position:absolute;left:50%;bottom:14px;translate:-50%;font-size:18px;line-height:24px;padding:10px 30px;border-radius:14px}
-#start:active:not(:disabled){translate:-50% 2px}
-#zoom{--btn:var(--panel);position:absolute;left:12px;bottom:12px;display:flex;gap:8px}
-#zoom button{min-height:34px;padding:4px 12px;font-size:13px;line-height:18px}
+#start{position:absolute;left:50%;bottom:16px;translate:-50%;rotate:-1.5deg;font-size:20px;font-weight:800;line-height:26px;padding:12px 38px;border:3px solid var(--ink);border-radius:14px;box-shadow:0 6px 0 var(--drop)}
+#start:active:not(:disabled){translate:-50% 3px;box-shadow:0 2px 0 var(--drop)}
+.fa #start{font-family:Lz,sans-serif;font-weight:400;font-size:24px}
+#zoom{--btn:var(--panel);position:absolute;inset-inline-start:12px;bottom:12px;display:flex;gap:8px}
+#zoom button{min-height:34px;padding:4px 12px;font-size:13px;line-height:18px;border-color:var(--line);box-shadow:none;background:var(--panel)}
 #zoom [data-z="1.25"],#zoom [data-z="0.8"]{width:34px;padding:0;font-size:16px}
 #trash{position:absolute;left:50%;bottom:12px;translate:-50%;display:none;padding:14px 40px;border:3px dashed var(--bad);border-radius:12px;background:var(--trash);font-weight:600;white-space:nowrap}
 #ghost{position:fixed;display:none;pointer-events:none;translate:-50% -50%;z-index:20}
 /* desktop removes parts from the side panel or with right-click, so no bin */
 @media (hover:hover) and (pointer:fine){#trash{display:none!important}}
 #log:empty{display:none}
-#act{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;white-space:nowrap;translate:-50%;background:var(--panel);border:2px solid var(--ok);border-radius:10px;box-shadow:0 4px 0 var(--drop)}#act[hidden]{display:none}.fa #act{direction:rtl}#act button{min-height:32px;padding:4px 12px;font-size:13px;line-height:18px;border-radius:8px;box-shadow:0 2px 0 var(--drop)}#act button:active:not(:disabled){box-shadow:0 0 0 var(--drop)}#act button:last-child:not(:disabled){color:var(--bad)}#act button:disabled{cursor:default}
+#act{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;white-space:nowrap;translate:-50%;background:var(--panel);border:2px solid var(--ok);border-radius:10px;box-shadow:0 4px 0 var(--drop)}#act[hidden]{display:none}#act button{min-height:32px;padding:4px 12px;font-size:13px;line-height:18px;border-radius:8px;box-shadow:0 2px 0 var(--drop)}#act button:active:not(:disabled){box-shadow:0 0 0 var(--drop)}#act button:last-child:not(:disabled){color:var(--bad)}#act button:disabled{cursor:default}
 /* ===== wave banner: big comic title ("Wave 3!") that slams in, wobbles, then pops away ===== */
 #wb{position:absolute;left:0;right:0;top:20%;z-index:4;display:flex;justify-content:center;pointer-events:none}
 .wbx{rotate:-4deg;transform-origin:50% 65%;animation:wbIn .5s cubic-bezier(.25,1.8,.4,1) both,wbOut .32s 1.25s cubic-bezier(.5,0,.9,.4) forwards}
@@ -31,3 +33,7 @@
 @keyframes wbShake{25%{translate:-6px 0}75%{translate:6px 0}}
 @media (max-height:520px){#wb{top:14%}.wb-t{font-size:38px;-webkit-text-stroke-width:7px;text-shadow:3px 4px 0 var(--ink)}.fa .wb-t{font-size:46px}.wbx.bad .wb-t{font-size:30px}.fa .wbx.bad .wb-t{font-size:36px}}
 @media (prefers-reduced-motion:reduce){.wbx,.wb-t{animation:none}.wbx{animation:wbOutR 1.6s forwards}@keyframes wbOutR{0%,80%{opacity:1}100%{opacity:0}}}
+
+#start{animation:startWig 3.4s ease-in-out infinite}
+@keyframes startWig{0%,86%,100%{rotate:-1.5deg}90%{rotate:-4deg;scale:1.04}94%{rotate:1deg}97%{rotate:-2.5deg}}
+@media (prefers-reduced-motion:reduce){#start{animation:none}}
