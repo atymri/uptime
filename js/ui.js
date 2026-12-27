@@ -6,14 +6,15 @@ import {art,c,drag,group,icon,setC,setDrag,setView,view,waveBanner} from './draw
 import {startTour,tourI,tourSeen} from './tour.js';
 import {homeLabel,menuLang,themeLabel} from './menu.js';
 import {LEVEL1} from './levels.js';
+import {ICONS} from './icons.js';
 import {storyOn} from './story.js';
 /* UI: panels, HUD, buy/remove, drag & drop, menus, resizable sidebar */
 function brief(){const w=wave(),n=Object.keys(U).filter(k=>U[k].unlock===S.wave+1).map(k=>partName(k));$('log').innerHTML=t('log.wave',S.wave+1,w.name,w.tip)+(n.length?`<br><b>${t('log.unlocked')}</b> ${n.join(', ')}`:'')}
 
-function panel(){const card=k=>{const cost=price(k,S.L[k]),sizeLock=S.mode==1&&k=='v',lock=!unlocked(k)||sizeLock,max=!lock&&cost==null,badge=k=='v'?t('size.'+Math.min(S.L.v,5)):S.L[k]?'lvl'+nd(S.L[k]):'';return`<button class="card${lock?' lock':''}${max?' max':''}" data-buy="${k}" title="${partDesc(k)}">${badge?`<span class="lv">${badge}</span>`:''}<canvas width="80" height="80"></canvas><span>${partName(k)}</span><b>${sizeLock?'🔒 '+t('ui.locked'):lock?t('ui.lockedWave',U[k].unlock):max?'MAX':'🪙 '+nd(fmt(cost))}</b></button>`};
+function panel(){const card=k=>{const cost=price(k,S.L[k]),sizeLock=S.mode==1&&k=='v',lock=!unlocked(k)||sizeLock,max=!lock&&cost==null,badge=k=='v'?t('size.'+Math.min(S.L.v,5)):S.L[k]?'lvl'+nd(S.L[k]):'';return`<button class="card${lock?' lock':''}${max?' max':''}" data-buy="${k}" title="${partDesc(k)}">${badge?`<span class="lv">${badge}</span>`:''}<canvas width="80" height="80"></canvas><span>${partName(k)}</span><b>${sizeLock?ICONS.lock+t('ui.locked'):lock?ICONS.lock+t('ui.lockedWave',U[k].unlock):max?'MAX':ICONS.coin+nd(fmt(cost))}</b></button>`};
  $('dock').innerHTML=CATS.map(c=>({...c,parts:c.parts.filter(unlocked)})).filter(c=>c.parts.length).map(({name:n,color:col,parts:ks})=>`<div class="cat" style="flex:${ks.length} 0 auto;--c:${col}"><span>${t(n)}</span><div>${ks.map(card).join('')}</div></div>`).join('');
  for(const b of $('dock').querySelectorAll('[data-buy]'))icon(b.querySelector('canvas'),b.dataset.buy);
- $('side').style.display=sel?'block':'none';if(sel)$('side').innerHTML=`<strong>${infoName(selK)}</strong><p class="what">${infoText(selK)}</p><p id="live"></p>${sel=='app'?uslChart():''}`+(GROUP[sel]||[]).map(k=>S.L[k]?`<button data-rm="${k}">${t('ui.remove',partName(k),fmt(refund(k)))}</button>`:'').join('')+(sel=='users'||sel[0]=='x'?'':`<p class="tip">${sel=='app'||sel=='db'?t('ui.whyFirst'):''}${t('ui.whyRightClick')}</p>`);hud()}
+ $('side').style.display=sel?'block':'none';if(sel)$('side').innerHTML=`<strong>${infoName(selK)}</strong><p class="what">${infoText(selK)}</p><p id="live"></p>${sel=='app'?uslChart():''}`+(GROUP[sel]||[]).map(k=>S.L[k]?`<button data-rm="${k}">${ICONS.trash} ${t('ui.remove',partName(k),fmt(refund(k)))}</button>`:'').join('')+(sel=='users'||sel[0]=='x'?'':`<p class="tip">${sel=='app'||sel=='db'?t('ui.whyFirst'):''}${t('ui.whyRightClick')}</p>`);hud()}
 // USL curve for the server panel: effective capacity (× one server) vs servers bought
 function uslChart(){const a=USL_A*Math.pow(.72,Math.min(3,S.L.cache)),b=USL_B*Math.pow(.72,Math.min(3,S.L.cp)),n=1+S.L.h;
  let peak=1,pv=0;for(let i=1;i<=400;i++){const v=uslAt(i,a,b);if(v>pv+1e-9){pv=v;peak=i}}
@@ -35,7 +36,7 @@ const pc=x=>Math.round(x*100)+'%',sev=(v,w,b)=>v>b?2:v>w?1:0;
 const nd=x=>lang=='fa'?_d(''+x):''+x;
 function hudChips(){
  const waves=storyOn?LEVEL1.waves:S.mode<2?14:0,left=`<b>${nd(Math.max(0,(S.story?LEVEL1.duration:30)-S.t)|0)}s</b>`;
- $('hud').innerHTML=`${storyOn&&waves<2?`<span class="chip">⏱ ${left}</span>`:`<span class="chip wv"><span class="wl">${t('ui.wave')} <span class="wnum"><em>${nd(S.wave+1)}</em>${waves?`<small>/${nd(waves)}</small>`:''}</span></span><span class="wt">${left}</span></span>`}<span class="chip">🪙 <b>${nd(fmt(S.money))}</b></span><span class="chip">${t('ui.served')} <b>${nd(fmt(S.served))}</b></span><span class="chip" title="${t('ui.budgetTip')}">🛡 <span class="hp"><i style="width:${S.hp}%"></i></span> <b>${nd(Math.ceil(S.hp))}</b></span>`;
+ $('hud').innerHTML=`${storyOn&&waves<2?`<span class="chip">${ICONS.timer}${left}</span>`:`<span class="chip wv"><span class="wl">${t('ui.wave')} <span class="wnum"><em>${nd(S.wave+1)}</em>${waves?`<small>/${nd(waves)}</small>`:''}</span></span><span class="wt">${left}</span></span>`}<span class="chip">${ICONS.coin}<b>${nd(fmt(S.money))}</b></span><span class="chip">${t('ui.served')} <b>${nd(fmt(S.served))}</b></span><span class="chip" title="${t('ui.budgetTip')}">${ICONS.shield}<span class="hp"><i style="width:${S.hp}%"></i></span> <b>${nd(Math.ceil(S.hp))}</b></span>`;
 }
 function statsBar(m){
  $('stats').innerHTML=[[t('live.requests'),fmt(m.rps),0,null],[t('live.response'),(m.p50|0)+' ms',sev(m.p95,200,300),m.p95/450],[t('live.p95'),(m.p95|0)+' ms',sev(m.p95,200,300),m.p95/450],[t('live.p99'),(m.p99|0)+' ms',sev(m.p99,300,450),m.p99/600],[t('live.errors'),pc(m.err),sev(m.err,.01,.03),m.err/.1],[t('live.uptime'),(m.uptime*100).toFixed(2)+'%',sev(1-m.uptime,.001,.01),(1-m.uptime)/.03],[t('live.cpu'),pc(m.cpu),sev(m.cpu,.7,.9),m.cpu],[t('live.database'),pc(m.udb),sev(m.udb,.7,.9),m.udb],[t('live.connections'),(m.conns|0)+'/'+m.maxConn,sev(m.conn,.8,1),m.conn],[t('live.balancer'),S.L.lb?pc(m.lb):t('live.none'),sev(m.lb,.8,1),S.L.lb?m.lb:null],[t('live.cacheHit'),S.L.cache?pc(m.hit)+' / '+pc(1-m.hit):t('live.none'),0,S.L.cache?m.hit:null],[t('live.queue'),fmt(S.queue),sev(S.queue,120,200),S.queue/300],[t('live.stale'),pc(m.stale),sev(m.stale,.05,.1),m.stale/.3],[t('live.cost'),m.up.toFixed(1)+'/s',0,null]].filter((_,i)=>[1,1,1,1,1,1,1,m.udb>.6||S.L.cache||S.L.rep||S.L.shard,m.conn>.7,S.L.lb,S.L.cache,S.L.q,S.L.rep,0][i]).map(([a,b,x,f])=>`<div class="${x?'s'+x:''}${f==null?' nf':''}" style="--f:${Math.min(1,f||0)*100}%">${a}<b>${b}</b></div>`).join('');
@@ -111,7 +112,7 @@ const newsGo=d=>{newsPage+=d;newsDir=d;newsDraw()};
 // same condition as the CSS rule that shows the rotate screen
 const rot=matchMedia('(orientation:portrait) and (pointer:coarse) and (max-width:700px)');
 
-const paint=th=>{setTheme(th);setCanvasTheme(THEMES[th]);document.documentElement.dataset.theme=th;$('theme').innerHTML=`${th=='dark'?'☀️':'🌙'}<span class="lbl"> ${t(th=='dark'?'ui.light':'ui.dark')}</span>`};
+const paint=th=>{setTheme(th);setCanvasTheme(THEMES[th]);document.documentElement.dataset.theme=th;$('theme').innerHTML=`${th=='dark'?ICONS.sun:ICONS.moon}<span class="lbl"> ${t(th=='dark'?'ui.light':'ui.dark')}</span>`};
 
 // without a saved choice, follow the system theme even when it changes mid-game
 
@@ -119,8 +120,8 @@ const paint=th=>{setTheme(th);setCanvasTheme(THEMES[th]);document.documentElemen
 
 function welcome(){show(`<div class="hh"><canvas class="mascot" width="160" height="160"></canvas><div class="hb"><div class="logo">Uptime</div><span class="bubble">${t('ui.welcome.title')}</span></div></div>
 <div class="strip">${[['users','ui.w.1'],['cache','ui.w.2'],['db','ui.w.3']].map(([k,s],i)=>`<div class="pn"><i>${i+1}</i><canvas width="160" height="160" data-k="${k}"></canvas><p>${t(s)}</p></div>`).join('')}</div>
-<div class="oops"><span>🛡</span><strong>${t('ui.w.budget')}</strong></div>
-<p class="tip pick">${t('ui.w.pick')} 👇</p>`,'hello',welcome);
+<div class="oops"><span>${ICONS.shield}</span><strong>${t('ui.w.budget')}</strong></div>
+<p class="tip pick">${t('ui.w.pick')}</p>`,'hello',welcome);
  mascot($('over').querySelector('.mascot'),0);for(const e of $('over').querySelectorAll('[data-k]'))pic(e,e.dataset.k)}
 
 /* ---- header overflow menu: one grouped menu for game + settings actions ---- */
@@ -163,7 +164,7 @@ const startOverAsk=()=>{if(!askPrev)askPrev={paused,start:$('start').style.displ
 function clearOverlay(){overRedraw=null}
 // static bits of index.html that are never re-rendered by the keyed UI
 function staticText(){const set=(s,v)=>{const e=document.querySelector(s);if(e)e.textContent=v};
- set('#speed',t('ui.speed',speed));set('#trash',t('ui.trash'));set('#set .menu-title',t('ui.settings'));
+ set('#speed',t('ui.speed',speed));$('trash').innerHTML=ICONS.trash+' '+t('ui.trash');set('#set .menu-title',t('ui.settings'));
  set('#rotate .burst i',t('ui.new'));set('#rotate .bubble',t('ui.welcome.title'));
  document.querySelectorAll('#rotate .strip .pn p').forEach((e,i)=>e.textContent=t(['ui.welcome.p2','ui.welcome.p3','ui.welcome.p4'][i]));
  set('#fs',t('ui.startGame'));set('#tourbtn',t('ui.tourReplay'));set('#start',t('ui.start'));set('#turn',t('ui.welcome.rotate'));
@@ -207,8 +208,8 @@ document.addEventListener('keydown',e=>{if(!$('over').querySelector('.news [data
   if(fwd&&newsPage<N-1)newsGo(1);else if(!fwd&&newsPage>0)newsGo(-1)})}
 $('over').onclick=e=>{if(e.target===$('over')&&overDismiss)return overDismiss();if(e.target.dataset.m){askPrev=null;overDismiss=null;overRedraw=null;reset(+e.target.dataset.m);sim(.001);ready()}else if(e.target.dataset.ok){overRedraw=null;$('over').style.display='none';setPaused(false);setPause()}};
 paint(theme);
-$('theme').onclick=()=>{const th=theme=='dark'?'light':'dark';paint(th);try{localStorage.setItem('uptime-theme',th)}catch{}const b=document.querySelector('#deck .thm');if(b)b.textContent=themeLabel()};
-matchMedia('(prefers-color-scheme:light)').addEventListener?.('change',e=>{try{if(localStorage.getItem('uptime-theme'))return}catch{}paint(e.matches?'light':'dark');const b=document.querySelector('#deck .thm');if(b)b.textContent=themeLabel()});
+$('theme').onclick=()=>{const th=theme=='dark'?'light':'dark';paint(th);try{localStorage.setItem('uptime-theme',th)}catch{}const b=document.querySelector('#deck .thm');if(b)b.innerHTML=themeLabel()};
+matchMedia('(prefers-color-scheme:light)').addEventListener?.('change',e=>{try{if(localStorage.getItem('uptime-theme'))return}catch{}paint(e.matches?'light':'dark');const b=document.querySelector('#deck .thm');if(b)b.innerHTML=themeLabel()});
 $('fs').onclick=async()=>{if($('over').style.display!='none'&&$('over').querySelector('.hello')){$('over').style.display='none';setPaused(false);setPause();waveBanner()}
  try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch{$('turn').hidden=false}};
 $('gear').onclick=()=>{const open=$('set').hidden;$('set').hidden=!open;$('gear').setAttribute('aria-expanded',String(open))};

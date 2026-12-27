@@ -1,5 +1,6 @@
 import {en} from './locales/en.js';
 import {fa} from './locales/fa.js';
+import {ICONS} from './icons.js';
 const LOCALES={en,fa};
 
 
@@ -53,7 +54,7 @@ function setLang(l) {
   document.documentElement.classList.toggle('fa', fa);
   document.documentElement.lang = l;
   document.documentElement.dir = fa ? 'rtl' : 'ltr';
-  document.querySelectorAll('[data-lang]').forEach(b => { b.textContent = t('ui.lang'); });
+  document.querySelectorAll('[data-lang]').forEach(b => { b.innerHTML = ICONS.globe + ' ' + t('ui.lang'); });
   if (typeof onLangChanged === 'function') onLangChanged();
 }
 

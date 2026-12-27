@@ -11,7 +11,7 @@
 .cat{--c:#5fed83;position:relative;display:flex;flex-direction:column;padding:14px 8px 8px;border:3px solid var(--edge);border-radius:16px;background:color-mix(in srgb,var(--c) 9%,var(--panel));box-shadow:0 4px 0 var(--drop)}
 .cat>span{position:absolute;inset-inline-start:12px;top:-12px;padding:0 10px;border:2px solid var(--ink);border-radius:99px;background:var(--c);color:#0b0f0c;font-weight:700;font-size:12px;line-height:18px;box-shadow:0 2px 0 var(--drop);rotate:-2deg}
 .cat>div{display:flex;gap:8px}.cat{flex:none!important}
-.card{position:relative;flex:0 0 92px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;padding:7px 4px 7px;border:2px solid var(--edge);border-radius:12px;background:var(--card);color:var(--fg);font-weight:500;font-size:11px;line-height:14px;text-align:center;box-shadow:0 3px 0 var(--drop);transition:transform .1s,box-shadow .1s,background .15s;touch-action:pan-x}
+.card{position:relative;flex:0 0 92px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;padding:7px 4px 7px;border:2px solid var(--edge);border-radius:12px;background:var(--card);color:var(--fg);font-weight:500;font-size:12px;line-height:15px;text-align:center;box-shadow:0 3px 0 var(--drop);transition:transform .1s,box-shadow .1s,background .15s;touch-action:pan-x}
 .card canvas{width:64px;height:64px;border-radius:10px;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--c) 30%,transparent),transparent 72%)}
 .card b{padding:0 8px;border:2px solid var(--ink);border-radius:99px;background:#f2cc60;color:#0b0f0c;font-size:12px;line-height:16px;box-shadow:0 2px 0 var(--drop);rotate:-3deg}
 .card b{white-space:nowrap}
@@ -21,12 +21,12 @@
 .card:disabled{opacity:.62;cursor:not-allowed}.card:disabled b{background:var(--line);color:var(--mute)}
 .card.lock{border-style:dashed;filter:grayscale(1);opacity:.5}
 .card.max:disabled{opacity:1;cursor:default}.card.max b{background:var(--ok);color:var(--bg)}
-.lv{position:absolute;top:3px;inset-inline-start:3px;padding:0 4px;border:1.5px solid var(--ink);border-radius:99px;background:var(--c);color:#0b0f0c;font-weight:700;font-size:9px;line-height:13px}
+.lv{position:absolute;top:3px;inset-inline-start:3px;padding:0 5px;border:1.5px solid var(--ink);border-radius:99px;background:var(--c);color:#0b0f0c;font-weight:700;font-size:10px;line-height:14px}
 @media (hover:hover) and (pointer:fine) and (min-height:521px){
 .game{flex-direction:row}
 .game #dock{order:-1;width:var(--dock-w,176px);flex-direction:column;overflow:hidden auto;gap:18px;padding:18px 6px 10px;border:0;border-inline-end:3px solid var(--ok)}.game #dock.off{display:none}
 .cat{padding:12px 4px 4px;border-radius:12px}.cat>div{display:grid;grid-template-columns:1fr 1fr;gap:4px}.cat>div:has(>:only-child){grid-template-columns:1fr}.cat>div:has(>:only-child) .card canvas{width:68px;height:68px}.cat>div:has(>:only-child) .card{font-size:12px;line-height:15px;padding:6px 4px}
-.card{padding:3px 2px 4px;gap:2px;font-size:10px;line-height:12px}.card canvas{width:48px;height:48px}.card b{font-size:10px;line-height:12px;padding:0 4px}
+.card{padding:3px 2px 4px;gap:2px;font-size:11px;line-height:13px}.card canvas{width:48px;height:48px}.card b{font-size:10px;line-height:12px;padding:0 4px}
 }
 
 /* corner collapse/expand button is desktop-only */

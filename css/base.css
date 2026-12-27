@@ -14,3 +14,4 @@ button{font:600 14px/20px 'Mona Sans',Vz,system-ui,sans-serif;color:var(--fg);ba
 button:active:not(:disabled){translate:0 2px;box-shadow:0 1px 0 var(--drop)}
 button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible{outline:2px solid var(--ok);outline-offset:3px}
+.ic{width:17px;height:17px;flex:none;vertical-align:-4px}.card b .ic{width:14px;height:14px;vertical-align:-2.5px}#deck .ic{width:18px;height:18px}

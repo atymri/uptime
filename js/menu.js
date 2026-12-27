@@ -4,6 +4,7 @@ import {setPaused,theme} from './data.js';
 import {reset,sim} from './sim.js';
 import {clamp,closeMenu,pic,ready} from './ui.js';
 import {storyStart,storyStop} from './story.js';
+import {ICONS} from './icons.js';
 /* menu.js: home screen (story / endless) and the story level deck */
 const num=n=>lang=='fa'?_d(''+n):''+n;
 
@@ -41,7 +42,7 @@ function renderHome(){
  home.innerHTML=half('endless')+half('story')+'<div class="seam"></div>'
  +info('endless',t('ui.endless'),t('ui.endlessDesc'))
  +info('story',t('ui.storyMode'),t('ui.storyDesc'))
- +`<div class="logo2"><svg viewBox="0 0 64 56"><g fill="#fff" stroke="#0b0f0c" stroke-width="4"><rect x="3" y="4" width="40" height="14" rx="4"/><rect x="3" y="21" width="40" height="14" rx="4"/><rect x="3" y="38" width="40" height="14" rx="4"/><path d="M46 14 62 32H53V52H40V32H31Z" fill="#55ee84"/></g></svg><b>Uptime</b></div><button class="langbtn" data-lang>${t('ui.lang')}</button>`;
+ +`<div class="logo2"><svg viewBox="0 0 64 56"><g fill="#fff" stroke="#0b0f0c" stroke-width="4"><rect x="3" y="4" width="40" height="14" rx="4"/><rect x="3" y="21" width="40" height="14" rx="4"/><rect x="3" y="38" width="40" height="14" rx="4"/><path d="M46 14 62 32H53V52H40V32H31Z" fill="#55ee84"/></g></svg><b>Uptime</b></div><button class="langbtn" data-lang>${ICONS.globe} ${t('ui.lang')}</button>`;
  setFocus(focusMode)}
 function setFocus(m){focusMode=m;home.dataset.focus=m||'';for(const b of home.querySelectorAll('.play'))b.tabIndex=0}
 function startMode(m){if(homeBusy)return;homeBusy=true;home.classList.add('leaving',m);
@@ -59,10 +60,10 @@ const LEVELS=[
 const OPEN=1;
 function openDeck(){deck=layer('deck');deck.hidden=false;setGameInert(true);deckAt=0;renderDeck(true)}
 function closeDeck(){if(deck)deck.hidden=true}
-const themeLabel=()=>(theme=='dark'?'☀️ ':'🌙 ')+t(theme=='dark'?'ui.light':'ui.dark');
+const themeLabel=()=>(theme=='dark'?ICONS.sun:ICONS.moon)+t(theme=='dark'?'ui.light':'ui.dark');
 function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${t('ui.back')}</button><button class="thm">${themeLabel()}</button><h2>${t('ui.levels')}</h2><div class="pile">${LEVELS.map(([k],i)=>`<article class="qcard c${i%4}${i<OPEN?'':' locked'}${deal?' deal':''}" data-i="${i}" style="--i:${i}">
  <header><span>${t('ui.level')} ${num(i+1)}</span></header><div class="pic"><canvas width="160" height="160" data-k="${k}"></canvas></div><h3>${t('level.'+(i+1)+'.title')}</h3><p>${t('level.'+(i+1)+'.desc')}</p>
- <button data-level="${i}" ${i<OPEN?'':'disabled'}>${i<OPEN?t('ui.startShort'):t('ui.soon')}</button></article>`).join('')}</div>
+ <button data-level="${i}" ${i<OPEN?'':'disabled'}>${i<OPEN?t('ui.startShort'):ICONS.lock+t('ui.soon')}</button></article>`).join('')}</div>
  <nav><button data-step="-1" aria-label="previous">‹</button><div class="dots">${LEVELS.map(()=>'<i></i>').join('')}</div><button data-step="1" aria-label="next">›</button></nav>`;
  for(const e of deck.querySelectorAll('[data-k]'))pic(e,e.dataset.k);place()}
 function place(){const mid=Math.round(deckAt);deck.querySelectorAll('.qcard').forEach((e,i)=>{const d=i-deckAt,a=Math.abs(d);e.style.zIndex=50-Math.round(a*5);
@@ -89,7 +90,7 @@ const swipeEnd=e=>{if(!swipe||e.pointerId!=swipe.id)return;const from=swipe.at;s
 
 
 
-function homeLabel(){$('homebtn').textContent=t('ui.home')}
+function homeLabel(){$('homebtn').innerHTML=ICONS.home+' '+t('ui.home')}
 
 function menuLang(){if(home&&!home.hidden)renderHome();if(deck&&!deck.hidden)renderDeck()}
 
