@@ -96,6 +96,11 @@ function sfxSell() {
   seq([79, 74, 69], { gap: .06, dur: .13, type: 'sine', gain: .045 });
   noise({ at: .12, dur: .06, gain: .012, from: 2400, type: 'highpass' });
 }
+function sfxRegion() {
+  seq([60, 67, 72, 76, 79], { gap: .07, dur: .22, type: 'sine', gain: .045 });
+  noise({ dur: .3, gain: .016, from: 600, to: 2400, q: .7 });
+  tone({ f: midi(48), dur: .34, type: 'triangle', gain: .035 });
+}
 function sfxDenied() {
   tone({ f: 220, to: 185, dur: .11, type: 'triangle', gain: .028, bend: .01 });
 }
@@ -241,6 +246,6 @@ function initSound(getMusicState) {
 
 export {
   initSound, setMuted, soundButtonHTML, syncSoundButtons,
-  sfxBuy, sfxCard, sfxClick, sfxCrash, sfxDenied, sfxError, sfxLose,
+  sfxBuy, sfxCard, sfxClick, sfxCrash, sfxDenied, sfxError, sfxLose, sfxRegion,
   sfxSell, sfxUnlock, sfxUpgrade, sfxWave, sfxWin,
 };

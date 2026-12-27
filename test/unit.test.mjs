@@ -20,6 +20,7 @@ globalThis.devicePixelRatio = 1;
 
 const { uslAt } = await import('../js/core.js');
 const { price, newState, U, setS } = await import('../js/data.js');
+const { wave } = await import('../js/sim.js');
 const { t, setLang, digits } = await import('../js/locale.js');
 const { computeStep } = await import('../js/engine.js');
 
@@ -80,6 +81,31 @@ test('engine: dt=0 refresh shows paused upgrades without advancing the game', ()
   assert.equal(s.served, 1000); assert.equal(s.failed, 50); assert.equal(s.queue, 120);
   for (const k of ['rps','lat','p95','cpu','udb','err','hit','conn'])
     assert.ok(Number.isFinite(s.m[k]), k + ' finite after dt=0');
+});
+
+test('region: price curve, and it lifts the load-balancer ceiling itself', () => {
+  assert.equal(U.rg.unlock, 15);
+  assert.equal(price('rg', 0), 1100);
+  assert.equal(price('rg', 1), 1760);
+  assert.ok(price('rg', 8) > price('rg', 7) * 1.5); // never caps, but each one bites more
+  const s = newState(2); setS(s);
+  Object.assign(s, { wave: 19, t: 10 });
+  Object.assign(s.L, { v: 5, h: 10, lb: 3, cache: 3, db: 5 });
+  const waveFn = () => wave(19);
+  computeStep(s, 0, waveFn);
+  assert.equal(s.m.lbCap, 700);            // the old hard ceiling
+  s.L.rg = 1; computeStep(s, 0, waveFn);   // paused buy refreshes immediately
+  assert.equal(s.m.lbCap, 1260);           // +80% of a full stack
+  assert.equal(s.m.regM, 1.8);
+  s.L.rg = 2; computeStep(s, 0, waveFn);
+  assert.equal(s.m.lbCap, 1820);
+});
+
+test('endless schedule: generated themes, traffic keeps growing past wave 14', () => {
+  const rps = n => wave(n).rps;
+  assert.ok(rps(14) > 300 && rps(14) < 420);       // wave 15 continues from the campaign, no reset
+  assert.ok(rps(20) > rps(14) && rps(30) > rps(20) && rps(40) > rps(30));
+  assert.ok(wave(14).ex && wave(14).name);          // themed wave with extra traffic kinds
 });
 
 test('engine: one step from fresh state keeps metrics finite', () => {

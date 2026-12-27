@@ -1,7 +1,7 @@
 import {$} from './core.js';
 import {rnd,rngSeed} from './rng.js';
 import {t} from './locale.js';
-import {BLOCK,S,U,W,setPaused,setS,setSel,setSelK,appN,nsh,price,newState} from './data.js';
+import {BLOCK,ENDLESS_BASE,ENDLESS_FROM,ENDLESS_GROWTH,S,U,W,WAVE_THEMES,setPaused,setS,setSel,setSelK,appN,nsh,price,newState} from './data.js';
 import {computeStep} from './engine.js';
 import {crashBanner,setShout,shout,waveBanner} from './draw.js';
 import {clearLog,clearOverlay,end,hud,news,panel,setAm,setOverRedraw,setPause} from './ui.js';
@@ -10,7 +10,16 @@ import {storyEnd,storyEvent,storyOn} from './story.js';
 import {sfxCrash,sfxError,sfxWave,sfxWin} from './sound.js';
 /* simulation: reset, waves, traffic model, map nodes, request spawning */
 function reset(mode){rngSeed((Math.random()*4294967296)>>>0);setAm(null);setS(newState(mode));setSel('app');setSelK('app');setPaused(false);setShout('');$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';clearLog();panel()}
-function wave(){const n=S.wave,w=W[n%W.length],k=1.12**Math.max(0,n-13);return{name:t(w.name),rps:w.rps*k,mix:w.mix.map(x=>x/10),q:w.q}}
+// wave(): waves 1-14 are the campaign table; from wave 15 on they are generated
+// (smooth growth, rotating themes) so endless never falls back to the easy early waves.
+function wave(n=S.wave){
+ if(n<ENDLESS_FROM){const w=W[n];return{name:t(w.name),rps:w.rps,mix:w.mix.map(x=>x/10),q:w.q}}
+ const no=n+1,rps=ENDLESS_BASE*ENDLESS_GROWTH**(n-13)*(no<17?.85:1);
+ const th=WAVE_THEMES[((n-ENDLESS_FROM)*3+1)%WAVE_THEMES.length];
+ // scripted trouble in normal endless waves: a server crash every other wave from 18,
+ // a database crash every third from 30
+ const ev=[];if(no>=18&&n%2==0)ev.push([8+n*7%13,'a']);if(no>=30&&n%3==0)ev.push([15,'db']);
+ return{name:t('theme.'+th.k+'.name'),tip:t('theme.'+th.k+'.tip'),rps,mix:th.mix.map(x=>x/10),q:th.q,ex:th.ex,ev}}
 const unlocked=k=>S.story?S.open.includes(k):S.wave+1>=U[k].unlock;
 function sim(dt){
  const hpBefore=S.hp;
@@ -31,7 +40,7 @@ function sim(dt){
 function refreshMetrics(){computeStep(S,0,S.story?storyWave:wave)}
 // layout
 // layout: one column per role, in the order a request travels
-const ZONES=[['Sources',/^(users|x)/],['Edge',/^(cdn|waf|rl)$/],['Routing',/^(lb|ws)$/],['Server cluster',/^a\d/],['Services',/^(cache|si|q|wk)$/],['Data layer',/^(db|sb|idx|r\d|s\d)$/]],MODS={ex:'Server cluster',gz:'Server cluster',cb:'Data layer',cp:'Data layer',hc:'Routing'};
+const ZONES=[['Sources',/^(users|x)/],['Edge',/^(cdn|waf|rl)$/],['Routing',/^(lb|ws)$/],['Server cluster',/^a\d/],['Services',/^(cache|si|q|wk)$/],['Data layer',/^(db|sb|idx|r\d|s\d)$/]],MODS={ex:'Server cluster',gz:'Server cluster',rg:'Server cluster',cb:'Data layer',cp:'Data layer',hc:'Routing'};
 let B={},hov=null,pick=null;
 
 function nodes(){const L=S.L,ks=['users'],o={};['xapi','xmob','xbot'].forEach((k,i)=>S.wave>=9+i&&ks.push(k));

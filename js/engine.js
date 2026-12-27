@@ -31,22 +31,23 @@ function trafficOf(S, w, L) {
 
   const [R, Wr, A, I, J] = w.mix.map(x => x * rps);
   const edge = L.cdn ? I * .9 : 0, img = I - edge;
-  const [Se, Lv, Bt] = (S.wave < 9 ? [0, 0, 0] : EX[Math.min(S.wave, 11) - 9]).map(x => x * rps);
-  const sc = tier([0, 50, 110, 220], L.si), wc = tier([0, 60, 140, 300], L.ws);
+  const regM = 1 + .8 * (L.rg || 0); // each region adds 80% of a full stack: balancer, cluster, database, cache, workers
+  const [Se, Lv, Bt] = (w.ex || (S.wave < 9 ? [0, 0, 0] : EX[Math.min(S.wave, 11) - 9])).slice(0, 3).map(x => x * rps);
+  const sc = tier([0, 50, 110, 220], L.si) * regM, wc = tier([0, 60, 140, 300], L.ws) * regM;
   const miss = Math.max(0, Se - sc), lo = Math.max(0, Lv - wc);
   const bp = Bt * (1 - BLOCK[L.waf]);
   const all = rps + Se + Lv, core = R + Wr + A + img + J + Se + Lv;
-  return { rps, R, Wr, A, I, J, img, Se, Lv, Bt, sc, wc, miss, lo, bp, all, core };
+  return { rps, R, Wr, A, I, J, img, Se, Lv, Bt, sc, wc, miss, lo, bp, all, core, regM };
 }
 
 // server cluster: finite sizes + USL
-function clusterOf(S, L, dt) {
+function clusterOf(S, L, dt, regM = 1) {
   const n = 1 + L.h;
   // shared session store (cache) lowers contention; pooling lowers coherence cost
   const alpha = USL_A * Math.pow(.72, Math.min(3, L.cache));
   const beta  = USL_B * Math.pow(.72, Math.min(3, L.cp));
   const usl = n / (1 + alpha * (n - 1) + beta * n * (n - 1));
-  const c = cap() * usl / n;          // effective capacity of one server
+  const c = cap() * usl / n * regM;   // effective capacity of one server (x regions)
   const hot = n == 1 ? 1 : L.lb ? 1 / n : .7;
 
   // auto-scaler: metric arrives late, the new instance cold-starts, scale-in is slow
@@ -58,9 +59,9 @@ function clusterOf(S, L, dt) {
 }
 
 // cache: finite memory, concave hit rate, cold start
-function cacheOf(S, L, w, rps, dt) {
+function cacheOf(S, L, w, rps, dt, regM = 1) {
   S.warm = Math.max(0, (S.warm || 0) - dt);
-  const csize = CACHE_SIZE[Math.min(L.cache, CACHE_SIZE.length - 1)];
+  const csize = CACHE_SIZE[Math.min(L.cache, CACHE_SIZE.length - 1)] * regM;
   const working = 2 + rps / 120;
   let hit = csize ? .9 * csize / (csize + working) : 0;
   hit *= Math.max(0, 1 - .45 * w.mix[1]);
@@ -69,9 +70,9 @@ function cacheOf(S, L, w, rps, dt) {
 }
 
 // how much of the offered load gets in: rate limiter + load balancer cap
-function admissionOf(L, tr, cl) {
+function admissionOf(L, tr, cl, regM = 1) {
   const load = tr.R + tr.Wr + 2 * tr.A + (L.gz ? 1.2 : 2) * tr.img + (L.q ? .2 : 5) * tr.J + tr.Se + 3 * tr.lo + .2 * (tr.Lv - tr.lo) + tr.bp;
-  const lbCap = LB_CAP[Math.min(L.lb, 3)] || 0;
+  const lbCap = (LB_CAP[Math.min(L.lb, 3)] || 0) * regM; // regions lift the balancer ceiling itself
   const lbLoad = tr.rps - tr.Lv + tr.Se + tr.bp;          // live uses the WS gateway, not the LB
   const lbAdmit = L.lb ? Math.min(1, lbCap / Math.max(1, lbLoad)) : 1;
   const rlCap = (cl.c / cl.hot) * (1 + cl.exF * .5);   // capacity the busiest server can absorb
@@ -81,8 +82,8 @@ function admissionOf(L, tr, cl) {
 }
 
 // scripted failures (waves 12/13), then age them out
-function failuresOf(S, L, dt, n, ev) {
-  for (const [at, what] of EV[S.wave % 14] || [])
+function failuresOf(S, L, w, dt, n, ev) {
+  for (const [at, what] of w.ev || (S.wave < 14 ? EV[S.wave] : []) || [])
     if (S.t < at && S.t + dt >= at) {
       if (what == 'db') S.dbDown = { age: 0 }; else S.down = { i: rndInt(n), age: 0 };
       ev.push({ type: 'crash', what });
@@ -106,12 +107,12 @@ function serversOf(S, L, cl, load, admit) {
   return { dx, cut, loads, done, aok, f, alive };
 }
 
-function queueOf(S, L, dt, f, J) {
+function queueOf(S, L, dt, f, J, regM = 1) {
   let jobs = 0, over = 0;
   if (L.q) {
     // dt=0 is a metrics refresh (paused buy/sell/upgrade): report the drain
     // rate the workers would sustain, without moving the queue itself
-    jobs = Math.min(S.dbDown ? 0 : drain(), dt ? S.queue / dt + f * J : drain());
+    jobs = Math.min(S.dbDown ? 0 : drain() * regM, dt ? S.queue / dt + f * J : drain() * regM);
     S.queue = Math.max(0, S.queue + (f * J - jobs) * dt);
     if (S.queue > 300) { over = dt ? (S.queue - 300) / dt : 0; S.queue = Math.min(S.queue, 300); }
   }
@@ -119,8 +120,8 @@ function queueOf(S, L, dt, f, J) {
 }
 
 // database: max_connections, one write primary, shard skew, replica lag
-function databaseOf(S, L, w, tr, hit, f, jobs, over, admit, aok) {
-  const maxConn = 60 + 40 * Math.min(L.db, DBCAP.length - 1);
+function databaseOf(S, L, w, tr, hit, f, jobs, over, admit, aok, regM = 1) {
+  const maxConn = (60 + 40 * Math.min(L.db, DBCAP.length - 1)) * regM;
   const perConn = 20 / (1 + .8 * L.cp);       // PgBouncer keeps fewer connections per server
   const conns = (1 + L.h) * perConn;
   const connFactor = Math.min(1, maxConn / Math.max(1, conns));
@@ -131,9 +132,9 @@ function databaseOf(S, L, w, tr, hit, f, jobs, over, admit, aok) {
   // index: heavy queries stop being full scans and reads get cheaper, but every write also updates it
   const qr = L.idx ? 1 + (w.q - 1) * .45 : w.q, ixR = L.idx ? .8 : 1, ixW = L.idx ? 1.15 : 1;
   const dbR = qr * ixR * f * (tr.R * (1 - hit) + .5 * tr.A + 3 * tr.miss + tr.bp);
-  const dbW = w.q * ixW * (2 * f * tr.Wr + (L.q ? jobs : 2 * f * tr.J));
-  const dbReadCap = dbcap() * shardEff * (1 + .8 * L.rep) * (1 + .15 * L.cp) * connFactor;
-  const dbWriteCap = dbcap() * shardEff * .6 * (1 + .15 * L.cp) * connFactor;
+  const dbW = w.q * ixW * (2 * f * tr.Wr + (L.q ? jobs : 2 * f * tr.J)) * (1 + .12 * (L.rg || 0)); // cross-region replication amplifies writes
+  const dbReadCap = dbcap() * shardEff * (1 + .8 * L.rep) * (1 + .15 * L.cp) * connFactor * regM;
+  const dbWriteCap = dbcap() * shardEff * .6 * (1 + .15 * L.cp) * connFactor * regM;
   const ur = dbR / Math.max(1, dbReadCap), uwr = dbW / Math.max(1, dbWriteCap);
   const udb = Math.max(ur, uwr);
   const dok = Math.min(1, 1 / udb);
@@ -144,16 +145,16 @@ function databaseOf(S, L, w, tr, hit, f, jobs, over, admit, aok) {
   const ok = Math.max(0, tr.all - failed - thr), bad = (failed + .3 * thr) / tr.all;
 
   // replicas lag more when writes are heavy; that lag shows up as stale reads
-  const lag = L.rep ? Math.min(2.5, L.rep * (.15 + .55 * Math.min(1, dbW / Math.max(1, dbWriteCap)))) : 0;
+  const lag = (L.rep ? Math.min(2.5, L.rep * (.15 + .55 * Math.min(1, dbW / Math.max(1, dbWriteCap)))) : 0) + .2 * (L.rg || 0); // regions lag behind each other
   const stale = Math.min(.6, L.cache * .015 + lag * .25 + (L.rep ? w.mix[1] * .1 : 0));
   return { maxConn, conns, shards, skew, shardEff, qr, ur, uwr, udb, dok, touch, bk, sh, failed, thr, ok, bad, lag, stale };
 }
 
 function latencyOf(S, L, tr, cl, db, load, admit, lbCap, lbLoad) {
-  const up = Object.keys(U).reduce((s, k) => s + L[k] * U[k].upkeep, 0);
+  const up = Object.keys(U).reduce((s, k) => s + L[k] * U[k].upkeep, 0) * (1 + .25 * (L.rg || 0)); // every region runs its own copy
   const ua = cl.hot * load * admit / Math.max(1, cl.c);
   const lat = (20 / (1 - .9 * Math.min(ua, .95)) + db.touch / Math.max(1, tr.core) * 15 * db.qr / (1 - .9 * Math.min(db.udb, .95)) + (L.q ? 0 : tr.J / tr.rps * 400) + Math.min(L.shard, 3) * 8
-    + Math.max(0, db.conns / db.maxConn - 1) * 30 + (L.lb ? Math.max(0, lbLoad / lbCap - 1) * 40 : 0) + db.lag * 8) * (1 - tr.I / tr.rps)
+    + (L.rg || 0) * 9 + Math.max(0, db.conns / db.maxConn - 1) * 30 + (L.lb ? Math.max(0, lbLoad / lbCap - 1) * 40 : 0) + db.lag * 8) * (1 - tr.I / tr.rps)
     + tr.I / tr.rps * (L.cdn ? 4 + Math.abs((S.pos?.cdn?.[0] ?? 200) - (S.pos?.users?.[0] ?? 55)) / 25 : 90);
 
   // latency is lognormal with mean `lat`; p50/p95/p99 are its exact quantiles. (They used to be random
@@ -198,7 +199,7 @@ function metricsOf(S, L, w, tr, cl, ca, ad, sv, db, la, allowed) {
     udb: db.udb, ur: db.ur, wdb: db.uwr, hit: ca.hit, up: la.up, loads: sv.loads, c: cl.c,
     aok: sv.alive ? sv.done / sv.alive : 0, cut: sv.cut ? sv.dx : null, dok: db.dok, admit: ad.admit,
     mix: w.mix, stale: db.stale, conn: db.conns / db.maxConn, conns: db.conns, maxConn: db.maxConn,
-    lb: ad.lbCap ? ad.lbLoad / ad.lbCap : 0, lbCap: ad.lbCap, lbLoad: ad.lbLoad,
+    lb: ad.lbCap ? ad.lbLoad / ad.lbCap : 0, lbCap: ad.lbCap, lbLoad: ad.lbLoad, rg: L.rg || 0, regM: tr.regM,
     lag: db.lag, ex: cl.exF, usl: cl.usl, alpha: cl.alpha, beta: cl.beta,
     shards: db.shards, shardEff: db.shardEff, skew: db.skew, cacheSize: ca.csize, workingSet: ca.working, warm: S.warm,
     slo: allowed, budget: S.hp, nines: uptime > 0 ? Math.floor(-Math.log10(Math.max(1e-9, 1 - uptime))) : 0
@@ -209,13 +210,13 @@ function computeStep(S, dt, waveFn){
   const ev = [];
   const w = waveFn(S.wave), L = S.L;
   const tr = trafficOf(S, w, L);
-  const cl = clusterOf(S, L, dt);
-  const ca = cacheOf(S, L, w, tr.rps, dt);
-  const ad = admissionOf(L, tr, cl);
-  failuresOf(S, L, dt, cl.n, ev);
+  const cl = clusterOf(S, L, dt, tr.regM);
+  const ca = cacheOf(S, L, w, tr.rps, dt, tr.regM);
+  const ad = admissionOf(L, tr, cl, tr.regM);
+  failuresOf(S, L, w, dt, cl.n, ev);
   const sv = serversOf(S, L, cl, ad.load, ad.admit);
-  const qu = queueOf(S, L, dt, sv.f, tr.J);
-  const db = databaseOf(S, L, w, tr, ca.hit, sv.f, qu.jobs, qu.over, ad.admit, sv.aok);
+  const qu = queueOf(S, L, dt, sv.f, tr.J, tr.regM);
+  const db = databaseOf(S, L, w, tr, ca.hit, sv.f, qu.jobs, qu.over, ad.admit, sv.aok, tr.regM);
   const la = latencyOf(S, L, tr, cl, db, ad.load, ad.admit, ad.lbCap, ad.lbLoad);
   const ec = economyOf(S, dt, tr, db, la);
   blameOf(S, dt, tr, db, ad.admit, sv.aok, qu.over, ec.slow);

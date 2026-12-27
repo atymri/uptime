@@ -9,8 +9,8 @@ const DBCAP=[60,110,180,280,420,600],LB_CAP=[0,120,300,700],CACHE_SIZE=[0,3,6,10
 const USL_A=.05,USL_B=.004; // contention / coherence; parts below bring these down
 const uslAt=(n,a=USL_A,b=USL_B)=>n/(1+a*(n-1)+b*n*(n-1));
 const tier=(a,n)=>n<a.length?a[n]:a[a.length-1]*G**(n-a.length+1),G=1.25;
-// only extra servers keep scaling; every other part has a finite catalog
-const INF={h:1};
+// only extra servers and regions keep scaling; every other part has a finite catalog
+const INF={h:1,rg:1};
 const fmt=n=>n<1e4?n|0:n<1e6?(n/1e3).toFixed(1)+'k':n<1e9?(n/1e6).toFixed(1)+'M':n<1e12?(n/1e9).toFixed(1)+'B':n.toExponential(1);
 
 export {$,CACHE_SIZE,DBCAP,G,INF,INST,LB_CAP,USL_A,USL_B,cv,fmt,g,tier,uslAt};

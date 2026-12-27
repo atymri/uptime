@@ -8,7 +8,7 @@ import {homeLabel,menuLang,themeLabel} from './menu.js';
 import {LEVEL1} from './levels.js';
 import {ICONS} from './icons.js';
 import {storyOn} from './story.js';
-import {sfxBuy,sfxDenied,sfxLose,sfxSell,sfxUnlock,sfxUpgrade,sfxWave,sfxWin,syncSoundButtons} from './sound.js';
+import {sfxBuy,sfxDenied,sfxLose,sfxRegion,sfxSell,sfxUnlock,sfxUpgrade,sfxWave,sfxWin,syncSoundButtons} from './sound.js';
 /* UI: panels, HUD, buy/remove, drag & drop, menus, resizable sidebar */
 function setLog(h){$('log').innerHTML=h+`<button class="logx" aria-label="${t('ui.close')}">✕</button>`}
 // no corner popup on buy or wave start (just clutter); the log only carries
@@ -54,17 +54,17 @@ function livePanel(m){
   app:t('live.appLine',t('size.'+Math.min(S.L.v,5)),cap(),t(appN()==1?'live.oneServer':'live.servers',appN()),(m.usl||1).toFixed(1),pc(m.cpu)),
   db:t('live.dbLine',pc(m.ur),pc(m.wdb),(m.conns|0),m.maxConn),
   q:t('live.waiting',S.queue|0),cache:t('live.cacheLine',pc(m.hit),(m.workingSet||0).toFixed(1),m.warm>0?t('live.cold'):t('live.warm')),
-  rl:t('live.rejecting',pc(m.thr)),lb:t('live.lbLine',pc(m.lb),LB_CAP[S.L.lb]||0),cdn:t('live.cdnDrag'),cb:t('live.dbAt',pc(m.udb)),
+  rl:t('live.rejecting',pc(m.thr)),lb:t('live.lbLine',pc(m.lb),Math.round(m.lbCap||LB_CAP[S.L.lb]||0)),cdn:t('live.cdnDrag'),cb:t('live.dbAt',pc(m.udb)),
   ex:t('live.exLine',Math.round((m.ex||0)*100),Math.min(100,S.L.ex*20)),cp:t('live.cpLine',20,(20/(1+.8*S.L.cp)).toFixed(1)),
   gz:t('live.imagesLess'),si:t('live.used',pc(m.us)),ws:t('live.used',pc(m.uw)),waf:t('live.blocking',pc(BLOCK[S.L.waf])),
   rep:t('live.repLine',(m.lag||0).toFixed(1),pc(m.stale)),shard:t('live.shardLine',m.shards||1,(m.shardEff||1).toFixed(1)),
-  idx:t('live.idxLine'),sb:S.dbDown?t('status.takingOver'):t('status.inSync'),hc:t('status.checking'),
+  idx:t('live.idxLine'),rg:t('live.rgLine',S.L.rg,(m.regM||1).toFixed(1)),sb:S.dbDown?t('status.takingOver'):t('status.inSync'),hc:t('status.checking'),
   xapi:t('live.xapiLine',pc(m.xs[0])),xmob:t('live.xmobLine',pc(m.xs[1])),xbot:t('live.xbotLine',pc(m.xs[2]),pc(BLOCK[S.L.waf]||0))}[sel]||'';
 }
 function hud(){const m=S.m;if(!m.c)return;
  hudChips();statsBar(m);livePanel(m);
  for(const b of $('dock').querySelectorAll('[data-buy]'))b.disabled=!can(b.dataset.buy)}
-function buy(k,p,upgrade){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;clearLog();refreshMetrics();if(upgrade||k=='v'||k=='db')sfxUpgrade();else sfxBuy();panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
+function buy(k,p,upgrade){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;clearLog();refreshMetrics();if(k=='rg')sfxRegion();else if(upgrade||k=='v'||k=='db')sfxUpgrade();else sfxBuy();panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-view.x)/view.s,(e.clientY-r.top-view.y)/view.s]},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gh=$('ghost'),bin=$('trash'),drop=()=>{setDrag(null);gh.style.display=bin.style.display='none'};
 
 

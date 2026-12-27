@@ -35,9 +35,24 @@ cb:{name:"part.cb.name",unlock:6,prices:[110],upkeep:.1,x:550,y:220,desc:"part.c
 ex:{name:"part.ex.name",unlock:4,prices:[90,150,240],upkeep:.2,x:320,y:70,desc:"part.ex.desc"},
 cp:{name:"part.cp.name",unlock:6,prices:[100,170,300,500],upkeep:.15,x:775,y:300,desc:"part.cp.desc"},
 gz:{name:"part.gz.name",unlock:9,prices:[150],upkeep:.15,x:320,y:390,desc:"part.gz.desc"},
-idx:{name:"part.idx.name",unlock:6,prices:[140],upkeep:.12,x:0,y:0,desc:"part.idx.desc"}};
-const GROUP={app:['v','h'],db:['db','rep','shard','idx'],idx:['idx'],q:['q','wk'],lb:['lb'],cache:['cache'],cdn:['cdn'],rl:['rl'],cb:['cb'],ex:['ex'],cp:['cp'],gz:['gz']};
+idx:{name:"part.idx.name",unlock:6,prices:[140],upkeep:.12,x:0,y:0,desc:"part.idx.desc"},
+rg:{name:"part.rg.name",unlock:15,prices:[1100],upkeep:1.2,x:0,y:0,desc:"part.rg.desc"}};
+const GROUP={app:['v','h'],db:['db','rep','shard','idx'],idx:['idx'],q:['q','wk'],lb:['lb'],cache:['cache'],cdn:['cdn'],rl:['rl'],cb:['cb'],ex:['ex'],cp:['cp'],gz:['gz'],rg:['rg']};
 const COL=['#0969da','#bf3989','#d4a72c','#8250df','#bc4c00','#39c5cf','#2ea04f','#d1242f','#f778ba'],TYPE=['type.read','type.write','type.signin','type.image','type.job','type.search','type.live','type.bot','type.analytics'];
+// ---- endless era (waves 15+): a generated schedule instead of replaying the campaign ----
+// Campaign waves are W[0..13]. From wave 15 on, waves are built from these themes and a
+// smooth traffic curve (no more dropping back to wave 1). mix = read/write/sign-in/image/job
+// (sums to 10), q = db query weight, ex = search/live/bot/analytics as a fraction of rps.
+const ENDLESS_FROM=14,ENDLESS_BASE=380,ENDLESS_GROWTH=1.075;
+const WAVE_THEMES=[
+ {k:'rush',  mix:[6.2,1,.8,1.5,.5], q:1,   ex:[.15,.1,.1,.1]},
+ {k:'storm', mix:[2.6,4.8,.8,1,.8], q:1.2, ex:[.1,.1,.1,.1]},
+ {k:'login', mix:[3.4,1,4.2,.9,.5], q:1.1, ex:[.1,.1,.2,.1]},
+ {k:'media', mix:[3,1,.5,5,.5],     q:1,   ex:[.1,.1,.1,.1]},
+ {k:'batch', mix:[3,1.4,.5,1,4.1],  q:1.1, ex:[.1,.1,.1,.2]},
+ {k:'search',mix:[5,1,1,2,1],       q:1.1, ex:[.5,.1,.1,.1]},
+ {k:'live',  mix:[4.5,1.5,1.5,1.5,1],q:1,  ex:[.1,.6,.1,.1]},
+ {k:'bots',  mix:[5,2,1,2,0],       q:1,   ex:[.1,.1,.5,.1]}];
 let S,sel='app',selK='app',speed=1,paused=true,clock=0,last=0;
 // The one shape of game state S. reset() replaces S wholesale with newState(mode);
 // every field any module reads is initialized here (no undefined-by-accident).
@@ -73,7 +88,8 @@ cb:{name:'info.cb.name',text:'info.cb.text'},
 ex:{name:'info.ex.name',text:'info.ex.text'},
 cp:{name:'info.cp.name',text:'info.cp.text'},
 gz:{name:'info.gz.name',text:'info.gz.text'},
-idx:{name:'info.idx.name',text:'info.idx.text'}};
+idx:{name:'info.idx.name',text:'info.idx.text'},
+rg:{name:'info.rg.name',text:'info.rg.text'}};
 const kind=n=>n[0]=='a'?'app':/^r\d/.test(n)?'rep':/^s\d/.test(n)?'shard':n;
 const CATS=[{name:'cat.compute',color:'#5fed83',parts:['v','h','ex','lb']},{name:'cat.data',color:'#79c0ff',parts:['db','cache','rep','cp','shard','si','sb','idx']},{name:'cat.traffic',color:'#f2cc60',parts:['cdn','rl','cb','gz']},{name:'cat.async',color:'#ffa657',parts:['q','wk']}];
 // waves 10-12: new sources, new request types, new parts.
@@ -88,11 +104,11 @@ Object.assign(INFO,{sb:{name:'info.sb.name',text:'info.sb.text'},hc:{name:'info.
 si:{name:'info.si.name',text:'info.si.text'},
 ws:{name:'info.ws.name',text:'info.ws.text'},waf:{name:'info.waf.name',text:'info.waf.text'},
 xapi:{name:'info.xapi.name',text:'info.xapi.text'},xmob:{name:'info.xmob.name',text:'info.xmob.text'},xbot:{name:'info.xbot.name',text:'info.xbot.text'},xana:{name:'info.xana.name',text:'info.xana.text'}});
-Object.assign(GROUP,{sb:['sb'],hc:['hc'],si:['si'],ws:['ws'],waf:['waf']});CATS[0].parts.push('ws','hc');CATS[2].parts.push('waf');
+Object.assign(GROUP,{sb:['sb'],hc:['hc'],si:['si'],ws:['ws'],waf:['waf']});CATS[0].parts.push('ws','hc');CATS[2].parts.push('waf','rg');
 const refund=k=>Math.round(price(k,S.L[k]-1)/2),upg=n=>n[0]=='a'?'h':/^r\d/.test(n)?'rep':/^s\d/.test(n)?'shard':n;
 const partName=k=>t(U[k].name),partDesc=k=>t(U[k].desc),infoName=k=>t(INFO[k].name),infoText=k=>t(INFO[k].text);
 
-export {newState,BLOCK,CATS,COL,EV,EX,GROUP,INFO,S,T,THEMES,TYPE,U,W,appN,cap,clock,dbcap,drain,infoName,infoText,kind,last,nsh,partDesc,partName,paused,price,refund,sel,selK,speed,theme,upg};
+export {newState,BLOCK,CATS,COL,ENDLESS_BASE,ENDLESS_FROM,ENDLESS_GROWTH,EV,EX,GROUP,INFO,S,T,THEMES,TYPE,U,W,WAVE_THEMES,appN,cap,clock,dbcap,drain,infoName,infoText,kind,last,nsh,partDesc,partName,paused,price,refund,sel,selK,speed,theme,upg};
 
 // cross-module writes go through setters (imported bindings are read-only)
 export function setS(v){return S=v}
@@ -114,5 +130,6 @@ const nsh=()=>[1,2,4,8][Math.min(S.L.shard,3)];
 const price=(k,i)=>{
  if(k=='v')return INST[i+1]&&INST[i+1].p;
  if(k=='lb')return [70,180,420][i];
+ if(k=='rg')return Math.round(1100*1.6**i); // each region costs 60% more than the last (tuned: first region ~42% of a good player's wave-15 cash)
  const b=U[k].prices;return i<b.length?b[i]:INF[k]?Math.round(b[b.length-1]*G**(i-b.length+1)):undefined;
 };
