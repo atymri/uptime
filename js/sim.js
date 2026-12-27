@@ -5,7 +5,7 @@ const unlocked=k=>S.story?S.open.includes(k):S.wave+1>=U[k][1];
 function sim(dt){
  const ev=computeStep(S,dt,S.story?storyWave:wave);
  for(const e of ev){
-  if(e.type=='crash'){shout=e.what=='db'?'Database down!':'Server crashed!';crashBanner(shout)}
+  if(e.type=='crash'){shout=t(e.what=='db'?'story.databaseDown':'story.serverCrashed');crashBanner(shout)}
   else if(e.type=='lose')return storyOn?storyEnd(false):end(false);
   else if(e.type=='win'){if(S.mode==0)endlessUnlocked();else return end(true)}
   else if(e.type=='wave-start'){brief();panel();shout='';news();waveBanner()}

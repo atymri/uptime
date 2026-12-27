@@ -5,7 +5,7 @@ function reply(x,y,code){const f=code>202?'#ff7b72':code?'#f2cc60':'#5fed83';c.b
 let c=g,drag,view={s:1,x:0,y:0},shout='';const ink='#0b0f0c';
 function box(x,y,w,h,f,r=8,lw=3){c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,r);c.fillStyle=f;c.fill();c.lineWidth=lw;c.strokeStyle=ink;c.stroke()}
 const dot=(x,y,r,f)=>box(x,y,r*2,r*2,f,r);
-function text(s,x,y,n=12,f=T.fg,st=T.halo){s=tr(String(s));c.direction=/[\u0600-\u06ff]/.test(s)?'rtl':'ltr';c.font=lang=='fa'&&n>40?`${n}px Lz`:`600 ${n}px 'Mona Sans',Vz,system-ui`;c.textAlign='center';c.lineWidth=4;c.lineJoin='round';c.strokeStyle=st;c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y)}
+function text(s,x,y,n=12,f=T.fg,st=T.halo){s=digits(String(s));c.direction=/[\u0600-\u06ff]/.test(s)?'rtl':'ltr';c.font=lang=='fa'&&n>40?`${n}px Lz`:`600 ${n}px 'Mona Sans',Vz,system-ui`;c.textAlign='center';c.lineWidth=4;c.lineJoin='round';c.strokeStyle=st;c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y)}
 function face(x,y,u,k=1){c.save();c.translate(x,y);c.scale(k,k);box(0,0,30,22,'#0d1117',6);c.fillStyle=c.strokeStyle='#5fed83';const h=c==g&&clock%3<.12?2:7;c.fillRect(-9,-6,5,h);c.fillRect(4,-6,5,h);c.beginPath();c.arc(0,1,5,.4,Math.PI-.4);c.lineWidth=2;c.stroke();c.restore()}
 function smile(x,y){const blink=c==g&&(clock+20+x*.07)%3.6<.12;c.save();c.translate(x,y);c.lineCap='round';
  c.globalAlpha=.75;c.fillStyle='#ff8a80';for(const s of[-1,1]){c.beginPath();c.arc(s*6.5,2.8,2,0,7);c.fill()}c.globalAlpha=1;
@@ -107,4 +107,4 @@ const wnum=n=>lang=='fa'?_d(''+n):''+n;
 function flash(html,bad){const e=$('wb');if(e)e.innerHTML=`<div class="wbx${bad?' bad':''}">${html}</div>`}
 function waveBanner(n=S.wave+1,tries=0){if(storyOn&&LEVEL1.waves<2)return;const o=$('over');if(o&&o.style.display=='grid'&&tries<240)return void setTimeout(()=>waveBanner(n,tries+1),250);
  flash(`<span class="wb-t"><span dir="auto">${t('ui.wave')} <em>${wnum(n)}</em>!</span></span>`)}
-function crashBanner(txt){flash(`<span class="wb-t">${tr(txt)}</span>`,1)}
+function crashBanner(txt){flash(`<span class="wb-t">${txt}</span>`,1)}

@@ -42,7 +42,7 @@ const sandbox = {
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 
-for (const f of ['core.js','rng.js','locales/en.js','locales/fa.js','locale.js','data.js','i18n.js','engine.js','sim.js']) {
+for (const f of ['core.js','rng.js','locales/en.js','locales/fa.js','locale.js','data.js','engine.js','sim.js']) {
   const code = fs.readFileSync(path.join(ROOT, 'js', f), 'utf8');
   try { vm.runInContext(code, sandbox, { filename: f }); }
   catch (e) { console.error('LOAD FAIL', f, e.message); process.exit(1); }

@@ -5,7 +5,7 @@ const fs=require('fs'),vm=require('vm');const noop=()=>{};
 const fakeEl=()=>new Proxy({style:{},dataset:{},classList:{toggle:noop,add:noop,remove:noop},getContext:()=>new Proxy({},{get:()=>noop}),addEventListener:noop,querySelector:()=>fakeEl(),querySelectorAll:()=>[],getBoundingClientRect:()=>({width:1000,height:600}),appendChild:noop,remove:noop,focus:noop,closest:()=>null,textContent:'',innerHTML:'',value:'',offsetWidth:240},{get:(t,k)=>k in t?t[k]:noop,set:(t,k,v)=>(t[k]=v,true)});
 const sb={console,Math,Date,JSON,Object,Array,Number,String,Boolean,Set,Map,Proxy,isNaN,parseFloat,parseInt,setTimeout:noop,clearTimeout:noop,requestAnimationFrame:noop,devicePixelRatio:1,localStorage:{getItem:()=>null,setItem:noop,removeItem:noop},matchMedia:()=>({matches:false}),document:{getElementById:()=>fakeEl(),querySelector:()=>fakeEl(),querySelectorAll:()=>[],addEventListener:noop,documentElement:{dataset:{theme:'dark'},classList:{toggle:noop},lang:'en'},body:{appendChild:noop},createElement:()=>fakeEl()},MutationObserver:class{observe(){}disconnect(){}}};
 sb.window=sb;vm.createContext(sb);
-for(const f of['core.js','rng.js','locales/en.js','locales/fa.js','locale.js','data.js','i18n.js','engine.js','sim.js'])vm.runInContext(fs.readFileSync('js/'+f,'utf8'),sb,{filename:f});
+for(const f of['core.js','rng.js','locales/en.js','locales/fa.js','locale.js','data.js','engine.js','sim.js'])vm.runInContext(fs.readFileSync('js/'+f,'utf8'),sb,{filename:f});
 const run=c=>vm.runInContext(c,sb);
 const args=process.argv.slice(2),seed=Number(args[0]||12345);
 run(`rngSeed(${seed});S={mode:0,wave:0,t:0,money:90,hp:100,served:0,failed:0,queue:0,latS:[],L:Object.fromEntries(Object.keys(U).map(k=>[k,0])),P:[],pop:{},m:{},spawn:0,ex:0,warm:0};`);

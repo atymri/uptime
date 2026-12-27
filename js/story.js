@@ -13,9 +13,9 @@ function renderTalk(){const e=storyLayer(),[fa,en,at,wait]=talk.lines[talk.i];
  const box=e.querySelector('.dlg');
  // measured before follow() can move the box to the top
  e.classList.remove('up');talk.bottom=parseFloat(getComputedStyle(box).bottom);
- e.querySelector('.who').textContent=L2('بیت','Bit');e.querySelector('p').innerHTML=L2(fa,en);
+ e.querySelector('.who').textContent=t('story.bit');e.querySelector('p').innerHTML=pairText([fa,en]);
  const go=e.querySelector('.go'),end=talk.i==talk.lines.length-1;
- go.textContent=talk.info||talk.i>0?L2('فهمیدم','Got it'):end?L2('بزن بریم','Let’s go'):L2('بعدی','Next');e.querySelector('.foot').hidden=!!wait;
+ go.textContent=talk.info||talk.i>0?t('story.gotIt'):end?t('ui.play'):t('story.next');e.querySelector('.foot').hidden=!!wait;
  e.querySelector('.guide').innerHTML=botSVG('guide');e.classList.toggle('act',!!wait)}
 function next(){if(!talk)return;talk.lines[talk.i][4]?.();if(++talk.i<talk.lines.length)return renderTalk();const d=talk.done;hideTalk();if(d)d()}
 function hideTalk(){talk=null;cancelAnimationFrame(talkRaf);const e=$('story');if(e)e.hidden=true}
@@ -35,9 +35,9 @@ function storyStart(){closeDeck();setGameInert(false);storyOn=true;entered=false
 function storyStop(){storyOn=false;hideTalk()}
 function storyResume(){paused=false;setPause()}
 // after a new problem the game waits, so the player can think and shop
-function storyHold(){paused=true;setPause();$('start').style.display='block';$('start').textContent=L2('ادامه ▶','Continue ▶')}
+function storyHold(){paused=true;setPause();$('start').style.display='block';$('start').textContent=t('story.continue')}
 function storyEvent(e){
- if(e.type=='crash')return crashBanner(shout=L2('سرور سوخت!','Server crashed!'));
+ if(e.type=='crash')return crashBanner(shout=t('story.serverCrashed'));
  if(e.type=='talk'){panel();return say(e.beat.say,storyHold)}
  if(e.type=='react')return say([storyReact(e.beat.id)],storyResume,true);
  if(e.type=='hint')return say([storyHint()],storyHold,true);

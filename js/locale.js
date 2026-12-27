@@ -36,6 +36,12 @@ function t(key, ...args) {
 
 function tLang() { return lang; }
 
+// Persian digits for numbers formatted outside t() (money, stats, canvas codes)
+function digits(s) { return lang === 'fa' ? _d('' + s) : '' + s; }
+
+// dialogue content ships as [persian, english] pairs in the level data
+function pairText(pair) { return lang === 'fa' ? pair[0] : pair[1]; }
+
 function setLang(l) {
   if (!window.LOCALES || !window.LOCALES[l]) l = 'en';
   lang = l;
