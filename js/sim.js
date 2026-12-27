@@ -59,7 +59,7 @@ function nodes(){const L=S.L,ks=['users'],o={};['xapi','xmob','xbot'].forEach((k
  for(const k of['cache','si','q'])if(L[k])ks.push(k);if(L.q)ks.push('wk');ks.push('db');if(L.sb)ks.push('sb');if(L.idx)ks.push('idx');for(let i=0;i<L.rep;i++)ks.push('r'+i);for(let i=1;i<nsh();i++)ks.push('s'+i);
  const Z=ZONES.map(([n,re])=>[n,ks.filter(k=>re.test(k)),n=='Server cluster'?5:4]).filter(z=>z[1].length),rows=Math.max(3,...Z.map(z=>z[0]=='Services'?0:Math.min(z[2],z[1].length))),y0=Math.min(250-(rows-1)*56,L.si?10:L.cache?122:250),y1=Math.max(250+(rows-1)*56,L.q?490:250),top=y0-50,lh=y1+72-top;
  let x=0,mods=false;Z.forEach(([n,l,per])=>{const w=Math.ceil(l.length/per)*108+16;l.forEach((k,i)=>{const cl=i/per|0,m=Math.min(per,l.length-cl*per);o[k]=[x+62+cl*108,n=='Services'?{cache:122,si:10,q:378,wk:490}[k]:250+(i%per-(m-1)/2)*112]});
-  Object.keys(MODS).filter(k=>MODS[k]==n&&L[k]).forEach((k,i)=>{o[k]=[x+w/2+(i?40:-40),top+lh+30];mods=true});x+=w+44});
+  const mk=Object.keys(MODS).filter(k=>MODS[k]==n&&L[k]);mk.forEach((k,i)=>{o[k]=[x+w/2+(i-(mk.length-1)/2)*80,top+lh+30];mods=true});x+=w+44});
  const H=lh+(mods?70:0);B={w:x-44,h:H,top,lh,cy:top+H/2};for(const k in o)o[k]=S.pos?.[k]||o[k];return o}
 const via=p=>p.flatMap((n,i)=>/^a\d/.test(n)?['CL',n,...(i<p.length-1?['CR']:[])]:[n]);
 function spawn(){const m=S.m,L=S.L,mx=[...m.mix,...m.xs];if(!mx.length||!m.loads)return;let r=rnd()*mx.reduce((a,b)=>a+b,0),t=0;while(t<7&&(r-=mx[t])>0)t++;
