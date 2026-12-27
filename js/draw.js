@@ -84,9 +84,16 @@ const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 const reach=(k,r)=>k=='rl'?(r?-18:30):/^a\d/.test(k)?(r?29:27):{cdn:36,lb:29,q:30,wk:20,xmob:18,waf:31,xbot:30}[k]??28;
 function along(p,t){const l=p.slice(1).map((q,i)=>dist(p[i],q));let d=t*l.reduce((a,b)=>a+b,0),i=0;while(i<l.length-1&&d>l[i])d-=l[i++];const f=l[i]?d/l[i]:0;return[0,1].map(j=>p[i][j]+(p[i+1][j]-p[i][j])*f)}
 function draw(dt){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(cv.width!=(w*d|0)||cv.height!=(h*d|0)){cv.width=w*d;cv.height=h*d}
- g.setTransform(d,0,0,d,0,0);g.fillStyle=T.bg;g.fillRect(0,0,w,h);const N=nodes(),free=w-(sel&&w>560?$('side').offsetWidth+20:0),pad=h<360?20:70,s=Math.min(1.3,free/(B.w+20),(h-pad)/(B.h+20))*cam.z;
+ g.setTransform(d,0,0,d,0,0);g.fillStyle=T.bg;g.fillRect(0,0,w,h);const N=nodes(),free=w-(sel&&w>560?$('side').offsetWidth+20:0),pad=h<360?16:44,s=Math.min(1.95,free/(B.w+20),(h-pad)/(B.h+20))*cam.z;
  view={s,x:free/2+cam.x-B.w/2*s,y:(h+pad)/2+cam.y-B.cy*s,cx:B.w/2,cy:B.cy};
- const gs=32*s;g.fillStyle=T.grid;for(let x=(view.x%gs+gs)%gs;x<w;x+=gs)g.fillRect(x,0,1,h);for(let y=(view.y%gs+gs)%gs;y<h;y+=gs)g.fillRect(0,y,w,1);g.translate(view.x,view.y);g.scale(s,s);
+ const gs=32*s;g.fillStyle=T.grid;for(let x=(view.x%gs+gs)%gs;x<w;x+=gs)g.fillRect(x,0,1,h);for(let y=(view.y%gs+gs)%gs;y<h;y+=gs)g.fillRect(0,y,w,1);
+ g.globalAlpha=.5;for(let x=(view.x%gs+gs)%gs;x<w;x+=gs)for(let y=(view.y%gs+gs)%gs;y<h;y+=gs){g.beginPath();g.arc(x,y,1.6,0,7);g.fill()}g.globalAlpha=1;
+ g.translate(view.x,view.y);g.scale(s,s);
+ // the scene is one comic panel: ink frame + hard offset shadow around the map
+ {const xs=Object.values(N).map(p=>p[0]),ys=Object.values(N).map(p=>p[1]),x0=Math.min(...xs)-88,y0=Math.min(...ys)-84,x1=Math.max(...xs)+88,y1=Math.max(...ys)+104;
+  g.fillStyle=ink;g.beginPath();g.roundRect(x0+7,y0+9,x1-x0,y1-y0,18);g.fill();
+  g.globalAlpha=.45;g.fillStyle=T.pipeIn;g.beginPath();g.roundRect(x0,y0,x1-x0,y1-y0,18);g.fill();g.globalAlpha=1;
+  g.strokeStyle=T.pipe;g.lineWidth=3;g.beginPath();g.roundRect(x0,y0,x1-x0,y1-y0,18);g.stroke()}
  const A=Object.keys(N).filter(k=>/^a\d/.test(k)).map(k=>N[k]),xs=A.map(p=>p[0]),my=A.reduce((a,p)=>a+p[1],0)/A.length,Q={...N,CL:[Math.min(...xs)-64,my],CR:[Math.max(...xs)+64,my]},E=edges(N);
  let f=hov||(sel?pick:null);if(!N[f]||MODS[f])f=null;
  const isA=n=>/^a\d/.test(n),port=n=>n=='CL'||n=='CR',F0=E.filter(e=>e[0]==f||e[1]==f).flat(),via1=(p,o)=>port(p)&&F0.includes(p)&&(isA(f)?!isA(o):isA(o)),hot=([a,b])=>!f||a==f||b==f||via1(a,b)||via1(b,a),near=new Set([f,...E.filter(hot).flat()]);

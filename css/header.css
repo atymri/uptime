@@ -1,7 +1,7 @@
 /* header: brand - live HUD chips - primary actions - grouped overflow menu */
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px}
 .brand{display:flex;align-items:baseline;gap:8px;margin-inline-end:auto;min-width:0}
-.brand strong{font-size:18px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+.brand strong{font-size:23px;font-weight:800;letter-spacing:.2px;white-space:nowrap;rotate:-2deg;text-shadow:2px 2px 0 var(--drop);border-bottom:4px solid var(--ok);border-radius:3px;line-height:1.15}
 .hactions{display:flex;gap:8px;align-items:center;margin-inline-start:auto;flex:none}
 /* one overflow menu for game / settings actions */
 .menu-wrap{position:relative;display:flex}
