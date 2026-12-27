@@ -1,7 +1,7 @@
 import {CACHE_SIZE,DBCAP,LB_CAP,USL_A,USL_B,tier} from './core.js';
 import {rndInt,rndPick,rndRange} from './rng.js';
 import {ATK_GAP,ATK_WIN,BLOCK,BOSS_CEIL,BOSS_K,EV,EX,PH_LEN,U,nsh,cap,dbcap,drain,speed} from './data.js';
-import {LEVEL1} from './levels.js';
+import {LEVEL1,LEVEL7} from './levels.js';
 // engine.js: pure simulation step. It mutates the given state object S
 // (money, hp, queue, metrics...) and returns the events the UI should react to.
 // It never touches the DOM, the canvas, or the clock — so it can run headless in Node.
@@ -196,7 +196,7 @@ function latencyOf(S, L, tr, cl, db, load, admit, lbCap, lbLoad) {
 // money, served/failed counters, and the SLO error budget (the HP bar)
 function economyOf(S, dt, tr, db, la) {
   // stale reads (lagging replicas / cache) annoy users, so they pay less
-  S.money = Math.max(0, S.money + (db.ok * .13 * (S.story ? LEVEL1.pay : 1) * (1 - .5 * db.stale) - la.up) * dt);
+  S.money = Math.max(0, S.money + (db.ok * .13 * (S.story ? (S.level == 6 ? LEVEL7.pay : LEVEL1.pay) : 1) * (1 - .5 * db.stale) - la.up) * dt);
   S.served += db.ok * dt;
   S.failed = (S.failed || 0) + Math.max(0, tr.all - db.ok) * dt;
 

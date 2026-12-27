@@ -68,13 +68,13 @@ const LEVELS=[
  ['cb'],
  ['rl'],
  ['shard']];
-const OPEN=1;
+const OPEN=[0,6]; // level 1 and the final boss level; 2-6 are still coming soon
 function openDeck(){deck=layer('deck');deck.hidden=false;setGameInert(true);deckAt=0;renderDeck(true)}
 function closeDeck(){if(deck)deck.hidden=true}
 const themeLabel=()=>(theme=='dark'?ICONS.sun:ICONS.moon)+t(theme=='dark'?'ui.light':'ui.dark');
-function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${t('ui.back')}</button><button class="thm">${themeLabel()}</button><button class="lang" data-lang>${ICONS.globe} ${t('ui.lang')}</button><button class="sound" data-sound>${soundButtonHTML()}</button><h2>${t('ui.levels')}</h2><div class="pile">${LEVELS.map(([k],i)=>`<article class="qcard c${i%4}${i<OPEN?'':' locked'}${deal?' deal':''}" data-i="${i}" style="--i:${i}">
+function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${t('ui.back')}</button><button class="thm">${themeLabel()}</button><button class="lang" data-lang>${ICONS.globe} ${t('ui.lang')}</button><button class="sound" data-sound>${soundButtonHTML()}</button><h2>${t('ui.levels')}</h2><div class="pile">${LEVELS.map(([k],i)=>`<article class="qcard c${i%4}${OPEN.includes(i)?'':' locked'}${deal?' deal':''}" data-i="${i}" style="--i:${i}">
  <header><span>${t('ui.level')} ${num(i+1)}</span></header><div class="pic"><canvas width="160" height="160" data-k="${k}"></canvas></div><h3>${t('level.'+(i+1)+'.title')}</h3><p>${t('level.'+(i+1)+'.desc')}</p>
- <button data-level="${i}" ${i<OPEN?'':'disabled'}>${i<OPEN?t('ui.startShort'):ICONS.lock+t('ui.soon')}</button></article>`).join('')}</div>
+ <button data-level="${i}" ${OPEN.includes(i)?'':'disabled'}>${OPEN.includes(i)?t('ui.startShort'):ICONS.lock+t('ui.soon')}</button></article>`).join('')}</div>
  <nav><button data-step="-1" aria-label="previous">‹</button><div class="dots">${LEVELS.map(()=>'<i></i>').join('')}</div><button data-step="1" aria-label="next">›</button></nav>`;
  for(const e of deck.querySelectorAll('[data-k]'))pic(e,e.dataset.k);syncSoundButtons();place()}
 function place(){const mid=Math.round(deckAt);deck.querySelectorAll('.qcard').forEach((e,i)=>{const d=i-deckAt,a=Math.abs(d);e.style.zIndex=50-Math.round(a*5);

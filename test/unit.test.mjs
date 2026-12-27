@@ -21,6 +21,7 @@ globalThis.devicePixelRatio = 1;
 const { uslAt } = await import('../js/core.js');
 const { price, newState, U, setS } = await import('../js/data.js');
 const { wave } = await import('../js/sim.js');
+const { LEVEL7, storySetup, storyWave, storyTick } = await import('../js/levels.js');
 const { t, setLang, digits } = await import('../js/locale.js');
 const { computeStep, defend, resolveChoice } = await import('../js/engine.js');
 
@@ -176,6 +177,37 @@ test('regions + bosses: max build passes wave 27, ceiling is far later', () => {
   }
   assert.ok(passed27, 'max build with regions gets past wave 27');
   assert.ok(lostWave && lostWave > 40 && lostWave <= 75, 'new ceiling wave: ' + lostWave);
+});
+
+test('story final level: the whole level is a boss fight with dialogue', () => {
+  const s = newState(0); setS(s); storySetup(6);
+  assert.equal(s.level, 6);
+  assert.ok(s.L.rg >= 1 && s.L.shard >= 1);          // grown-up stack, region running
+  const w = storyWave();
+  assert.ok(w.boss, 'level 7 wave is a boss, not a normal wave');
+  assert.equal(w.boss.id, 'db7');
+  assert.equal(w.boss.len, 60);                       // 5 phases x 12 s
+  assert.equal(w.boss.qs, 4);                         // 4 incident questions
+  assert.deepEqual(w.boss.ph.map(p => p.fx.join('+')),
+    ['', 'stampede', 'rowlock', 'hotkey+rowlock', 'dbdown+hotkey']);
+  assert.ok(LEVEL7.intro.length >= 3);                // Bit still talks
+  let choices = 0;
+  for (let i = 0; i < 30 * 70 && !s.bossDone; i++) {
+    const ev = computeStep(s, 1 / 30, storyWave);
+    for (const e of ev) {
+      if (e.type == 'choice') { choices++; resolveChoice(s, 0); }
+      if (e.type == 'atk') defend(s, e.k);
+      assert.notEqual(e.type, 'lose');
+    }
+    s.P.length = 0;
+  }
+  assert.equal(choices, 4);
+  assert.ok(s.bossDone);
+  assert.equal(s.bosses, 1);
+  assert.equal(storyTick().type, 'done');
+  // level 1 is untouched: still a normal story wave
+  const s1 = newState(0); setS(s1); storySetup(0);
+  assert.equal(storyWave().boss, undefined);
 });
 
 test('engine: one step from fresh state keeps metrics finite', () => {
