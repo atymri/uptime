@@ -94,7 +94,7 @@ function ready(){am=null;cam={z:1,x:0,y:0};setPaused(true);setSel(null);S.P=[];$
 
 
 let overRedraw=null;
-let overDismiss=null;function show(h,cls='',redraw=null){overDismiss=null;overRedraw=redraw;setPaused(true);$('start').style.display='none';$('over').style.display='grid';const b=(m,k)=>`<button${S.mode==m?' class="go"':''} data-m="${m}">${t(k)}</button>`;$('over').innerHTML=`<div class="${cls}">${h}<div class="mbtns">${b(0,'ui.modeCampaign')}${b(1,'ui.modeChallenge')}${b(2,'ui.modeEndless')}</div></div>`;for(const el of $('over').querySelectorAll('button[data-m]'))el.style.setProperty('--tilt',(Math.random()*3.4-1.7).toFixed(2)+'deg')}
+let overDismiss=null;function show(h,cls='',redraw=null){overDismiss=null;overRedraw=redraw;setPaused(true);$('start').style.display='none';$('over').classList.remove('incident-bg');$('over').style.display='grid';const b=(m,k)=>`<button${S.mode==m?' class="go"':''} data-m="${m}">${t(k)}</button>`;$('over').innerHTML=`<div class="${cls}">${h}<div class="mbtns">${b(0,'ui.modeCampaign')}${b(1,'ui.modeChallenge')}${b(2,'ui.modeEndless')}</div></div>`;for(const el of $('over').querySelectorAll('button[data-m]'))el.style.setProperty('--tilt',(Math.random()*3.4-1.7).toFixed(2)+'deg')}
 const mascot=(el,u)=>{setC(el.getContext('2d'));c.clearRect(0,0,160,160);c.save();c.translate(80,90);c.scale(1.7,1.7);art('a0',u);c.restore();setC(g)};
 function end(win){const fresh=!$('over').querySelector('.end'),m=S.m,why=S.cause||'app',E=win?[200,'end.keptIt','end.keptItBubble','']:
 // blame the thing that really ate the error budget (S.cause, tracked by the engine), not just the last frame
@@ -125,11 +125,25 @@ const newsGo=d=>{newsPage+=d;newsDir=d;newsDraw()};
 function bossIntro(){const b=bossNow();if(!b)return;overRedraw=bossIntro;setPaused(true);setPause();$('start').style.display='none';$('over').style.display='grid';sfxBoss();
  $('over').innerHTML=`<div class="news boss"><div class="nh"><span class="burst"><i>!</i></span><h2 class="nt">${b.name}</h2></div><div class="nps"><div class="np"><canvas width="160" height="160" data-k="boss"></canvas><div><strong>${t('boss.'+b.id+'.epithet')}${b.lap?' · '+t('boss.lap',b.lap+1):''}</strong><p>${b.tip}</p><p class="tip">${b.prep}</p><p class="tip">${t('boss.qs',b.qs)}</p><p class="tip">${t('boss.reward',fmt(b.reward))}</p></div></div></div><div class="nf"><button class="go" data-ok="1">${t('boss.go')}</button></div></div>`;
  for(const e of $('over').querySelectorAll('[data-k]'))pic(e,e.dataset.k);bossBar();bossBanner(b.name)}
-function choiceOverlay(){const p=S.pend;if(!p)return;overRedraw=choiceOverlay;setPaused(true);setPause();$('start').style.display='none';$('over').style.display='grid';
- const q=p.bi,N=bossNow()?.qs||q,lv=q-1;if(!p.ord)p.ord=[0,1,2].sort(()=>Math.random()-.5);
- $('over').innerHTML=`<div class="news boss choice"><div class="nh"><span class="burst"><i>!</i></span><h2 class="nt">${t('choice.title')}</h2></div><div class="qmeta"><span>${t('choice.progress',q,N)}</span><b class="lv lv${lv}">${t('choice.lvl.'+lv)}</b></div><p class="clr">${t('boss.'+p.id+'.q'+q)}</p><div class="opts">${p.ord.map(i=>`<button data-ch="${i}">${t('boss.'+p.id+'.q'+q+'.'+i)}</button>`).join('')}</div></div>`}
-function choiceResult(r,p){const q=p.bi,k=['good','ok','bad'][r];overRedraw=null;sfxChoice(r);
- $('over').innerHTML=`<div class="news boss choice ${k}"><div class="nh"><span class="burst"><i>${['✓','~','✖'][r]}</i></span><h2 class="nt">${t('choice.'+k)}</h2></div><p class="clr">${t('choice.'+k+'.d')}</p>${r?`<p class="clr tip">${t('choice.best')} <b>${t('boss.'+p.id+'.q'+q+'.0')}</b></p>`:''}<div class="nf"><button class="go" data-ok="1">${t('boss.go')}</button></div></div>`}
+// incident answers as newspaper cards: icon + short title + one consequence
+// line (the .h/.d locale keys). Icon and chip colour follow the action and
+// the display position, never the answer rank, so the card gives no hint.
+const CHOICE_ICONS={viral:[['cache','server','stop'],['cache','server','restart'],['copy','move','split']],
+ ddos:[['shield','scale','ban'],['gauge','rules','power'],['challenge','pin','gauge']],
+ sale:[['queue','server','stop'],['queue','replica','server'],['promote','switch','timer'],['key','button','trash']],
+ chaos:[['health','timer','restart'],['route','timer','deploy'],['gauge','server','restart']],
+ slash:[['dashboard','scale','stop'],['breaker','timer','retry'],['degrade','server','retry'],['backoff','timer','queue']],
+ db7:[['cache','server','restart'],['queue','replica','server'],['copy','move','split'],['promote','switch','timer']]};
+function choiceCard(p,r=-1){const q=p.bi,b=bossNow(),N=b?.qs||q,lv=q-1,k=r<0?'':['good','ok','bad'][r],base='boss.'+p.id+'.q'+q;
+ if(!p.ord)p.ord=[0,1,2].sort(()=>Math.random()-.5);
+ const opts=p.ord.map((i,pos)=>{const picked=r===i,best=r>=0&&i===0;
+  return `<button data-ch="${i}" class="opt tone${pos}${picked?' selected':''}${best?' correct':''}"${r>=0?' disabled':''} aria-pressed="${picked}" aria-label="${t(base+'.'+i)} — ${t(base+'.'+i+'.d')}" title="${t(base+'.'+i)}"><span class="oic">${ICONS[CHOICE_ICONS[p.id][q-1][i]]}</span><span class="otx"><strong>${t(base+'.'+i+'.h')}</strong><small>${t(base+'.'+i+'.d')}</small></span>${best&&r?`<span class="besttag">${t('choice.bestTag')}</span>`:''}</button>`}).join('');
+ const result=r<0?'':`<div class="verdict"><div><h3>${t('choice.'+k)}</h3><p class="why"><b>${t('choice.why')}</b> ${t(base+'.'+r+'.d')}</p><p class="effect">${t('choice.'+k+'.d')}</p>${r?`<p class="bestline">${t('choice.best')} <b>${t(base+'.0.h')}</b></p>`:''}</div><button class="go" data-ok="1">${t('boss.go')}</button></div><span class="stamp stamp-${k}" aria-hidden="true">${t('choice.stamp.'+k)}</span>`;
+ return `<div class="news boss choice incident${k?' result '+k:''}"><div class="paper-top"><span class="paper-name">${t('choice.paper')}</span><span class="breaking">${t('choice.breaking')}</span></div><div class="qmeta"><span>${t('boss.'+p.id+'.epithet')}${b?.lap?' · '+t('boss.lap',b.lap+1):''}</span><span>${t('boss.phase',q+1,N+1)}</span><span>${t('choice.progress',q,N)}</span><b class="lv lv${lv}">${t('choice.lvl.'+lv)}</b></div><h2 class="headline">${b?b.name:t('choice.title')}</h2><p class="incident-q">${t(base)}</p><div class="opts">${opts}</div>${result}</div>`}
+function choiceOverlay(){const p=S.pend;if(!p)return;overRedraw=choiceOverlay;setPaused(true);setPause();$('start').style.display='none';const over=$('over');over.style.display='grid';over.classList.add('incident-bg');
+ over.innerHTML=choiceCard(p);over.querySelector('[data-ch]')?.focus({preventScroll:true})}
+function choiceResult(r,p){overRedraw=null;sfxChoice(r);const over=$('over');over.classList.add('incident-bg');
+ over.innerHTML=choiceCard(p,r);over.querySelector('[data-ok]')?.focus({preventScroll:true})}
 let bossNote='';
 function bossClear(bonus){bossNote=t('boss.cleared');sfxBossClear();setLog('<strong>'+bossNote+'</strong> '+t('boss.reward',fmt(bonus)));bossFlash()}
 function bossFlash(tries=0){const o=$('over');if(o&&o.style.display=='grid'&&tries<240)return void setTimeout(()=>bossFlash(tries+1),250);
@@ -250,7 +264,7 @@ document.addEventListener('keydown',e=>{if(!$('over').querySelector('.news [data
 {let sx=null;$('over').addEventListener('pointerdown',e=>{sx=e.target.closest('.nps')?e.clientX:null});
  $('over').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)<50)return;const fwd=dx<0,N=$('over').querySelectorAll('.dots i').length;
   if(fwd&&newsPage<N-1)newsGo(1);else if(!fwd&&newsPage>0)newsGo(-1)})}
-$('over').onclick=e=>{if(e.target===$('over')&&overDismiss)return overDismiss();if(e.target.dataset.m){askPrev=null;overDismiss=null;overRedraw=null;reset(+e.target.dataset.m);sim(.001);ready()}else if(e.target.dataset.ok){overRedraw=null;$('over').style.display='none';if(pendingBoss){setPendingBoss(false);bossIntro();return}setPaused(false);setPause()}};
+$('over').onclick=e=>{if(e.target===$('over')&&overDismiss)return overDismiss();if(e.target.dataset.m){askPrev=null;overDismiss=null;overRedraw=null;reset(+e.target.dataset.m);sim(.001);ready()}else if(e.target.dataset.ok){overRedraw=null;$('over').classList.remove('incident-bg');$('over').style.display='none';if(pendingBoss){setPendingBoss(false);bossIntro();return}setPaused(false);setPause()}};
 paint(theme);
 $('theme').onclick=()=>{const th=theme=='dark'?'light':'dark';paint(th);try{localStorage.setItem('uptime-theme',th)}catch{}const b=document.querySelector('#deck .thm');if(b)b.innerHTML=themeLabel()};
 matchMedia('(prefers-color-scheme:light)').addEventListener?.('change',e=>{try{if(localStorage.getItem('uptime-theme'))return}catch{}paint(e.matches?'light':'dark');const b=document.querySelector('#deck .thm');if(b)b.innerHTML=themeLabel()});

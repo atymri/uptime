@@ -119,6 +119,20 @@ test('boss schedule: five bosses on waves 20-40, then the cycle repeats harder',
   assert.equal(wave(29).boss.len, 60);        // flash sale: 5 phases
 });
 
+test('incident cards: every answer has a short title and consequence in both languages', () => {
+  const bosses = [19, 24, 29, 34, 39].map(w => wave(w).boss);
+  const s = newState(0); setS(s); storySetup(6);
+  bosses.push(storyWave().boss); s.story = false;
+  for (const lang of ['fa', 'en']) {
+    setLang(lang);
+    for (const b of bosses) for (let q = 1; q <= b.qs; q++) for (let r = 0; r < 3; r++)
+      for (const suffix of ['h', 'd']) {
+        const key = `boss.${b.id}.q${q}.${r}.${suffix}`;
+        assert.ok(t(key) && t(key) !== key, `missing ${lang} ${key}`);
+      }
+  }
+});
+
 test('boss fight: incident answers, defence taps, reward on clear', () => {
   const s = newState(2); setS(s);
   Object.assign(s, { wave: 19, t: 0, money: 3000, hp: 80, ceilPrev: 700 });
