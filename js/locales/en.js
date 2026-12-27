@@ -91,9 +91,6 @@ export const en = {
   "ui.arrangedDesc": "New parts will join the layout. Drag any part to place it yourself.",
 
   "log.removed": "<strong>{0} removed.</strong> +{1} credits back.",
-  "log.deployed": "<strong>{0} deployed.</strong> {1}",
-  "log.unlocked": "Unlocked:",
-  "log.wave": "<strong>Wave {0}: {1}.</strong>",
 
   "end.keptIt": "You kept it up!",
   "end.keptItBubble": "We stayed up! 🎉",
