@@ -109,9 +109,11 @@ function serversOf(S, L, cl, load, admit) {
 function queueOf(S, L, dt, f, J) {
   let jobs = 0, over = 0;
   if (L.q) {
-    jobs = Math.min(S.dbDown ? 0 : drain(), S.queue / dt + f * J);
+    // dt=0 is a metrics refresh (paused buy/sell/upgrade): report the drain
+    // rate the workers would sustain, without moving the queue itself
+    jobs = Math.min(S.dbDown ? 0 : drain(), dt ? S.queue / dt + f * J : drain());
     S.queue = Math.max(0, S.queue + (f * J - jobs) * dt);
-    if (S.queue > 300) { over = (S.queue - 300) / dt; S.queue = 300; }
+    if (S.queue > 300) { over = dt ? (S.queue - 300) / dt : 0; S.queue = Math.min(S.queue, 300); }
   }
   return { jobs, over };
 }
@@ -220,8 +222,10 @@ function computeStep(S, dt, waveFn){
   S.m = metricsOf(S, L, w, tr, cl, ca, ad, sv, db, la, ec.allowed);
 
   S.t += dt;
-  if (S.hp <= 0) { ev.push({ type: 'lose' }); return ev; }
-  if (S.t >= 30 && !S.story) { // story levels run on their own clock (levels.js)
+  // dt=0 only refreshes S.m for the paused display: it must never end the
+  // game or advance the wave, however close either was
+  if (dt > 0 && S.hp <= 0) { ev.push({ type: 'lose' }); return ev; }
+  if (dt > 0 && S.t >= 30 && !S.story) { // story levels run on their own clock (levels.js)
     if (S.wave == 13 && S.mode < 2) { ev.push({ type: 'win' }); return ev; }
     S.wave++; S.t = 0; S.money += 45; S.warm = Math.max(S.warm, .6);
     ev.push({ type: 'wave-start', n: S.wave });

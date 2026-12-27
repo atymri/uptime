@@ -55,6 +55,33 @@ test('i18n: keys resolve in both languages, args and digits localize', () => {
   assert.equal(digits('wave 12'), 'wave 12');
 });
 
+test('engine: dt=0 refresh shows paused upgrades without advancing the game', () => {
+  const s = newState(0); setS(s);
+  Object.assign(s, { wave: 7, t: 29.9, money: 500, hp: 64, served: 1000, failed: 50, queue: 120 });
+  Object.assign(s.L, { lb: 1, cache: 1, q: 1, wk: 1 });
+  const waveFn = () => ({ name: 'x', rps: 220, mix: [.5, .2, .1, .2, .1], q: 1, tip: '' });
+  computeStep(s, 0, waveFn);
+  // upgrade each kind of part the way a paused player would, one at a time
+  // (all at once would confound it: a bigger balancer admits more traffic)
+  const util = () => s.m.loads[0] / s.m.c;
+  let before = util(); s.L.v++; computeStep(s, 0, waveFn);
+  assert.ok(util() < before, 'server cools immediately');
+  before = s.m.udb; s.L.db++; computeStep(s, 0, waveFn);
+  assert.ok(s.m.udb < before, 'database load drops immediately');
+  before = s.m.hit; s.L.cache++; computeStep(s, 0, waveFn);
+  assert.ok(s.m.hit > before, 'cache hit rate rises immediately');
+  before = s.m.lb; s.L.lb++; computeStep(s, 0, waveFn);
+  assert.ok(s.m.lb < before, 'balancer load drops immediately');
+  s.L.wk++;
+  const ev = computeStep(s, 0, waveFn);
+  assert.deepEqual(ev, []);
+  assert.equal(s.t, 29.9); assert.equal(s.wave, 7);
+  assert.equal(s.money, 500); assert.equal(s.hp, 64);
+  assert.equal(s.served, 1000); assert.equal(s.failed, 50); assert.equal(s.queue, 120);
+  for (const k of ['rps','lat','p95','cpu','udb','err','hit','conn'])
+    assert.ok(Number.isFinite(s.m[k]), k + ' finite after dt=0');
+});
+
 test('engine: one step from fresh state keeps metrics finite', () => {
   const s = newState(0); setS(s); // cap()/dbcap() read the module state
   const waveFn = () => ({ name: 'x', rps: 20, mix: [.7, .1, .1, .1, 0], q: 1, tip: '' });

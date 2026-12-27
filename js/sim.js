@@ -25,6 +25,10 @@ function sim(dt){
  if(S.hp<hpBefore-.001&&(S.m.err||0)>.02)sfxError();
  if(S.story){const e=storyTick();if(e)storyEvent(e)}
 }
+/* Recompute metrics for the current parts without advancing time, so a
+   buy/sell/upgrade made while paused (manually or by the story) shows its
+   effect on the scene and stats immediately instead of after unpausing. */
+function refreshMetrics(){computeStep(S,0,S.story?storyWave:wave)}
 // layout
 // layout: one column per role, in the order a request travels
 const ZONES=[['Sources',/^(users|x)/],['Edge',/^(cdn|waf|rl)$/],['Routing',/^(lb|ws)$/],['Server cluster',/^a\d/],['Services',/^(cache|si|q|wk)$/],['Data layer',/^(db|sb|idx|r\d|s\d)$/]],MODS={ex:'Server cluster',gz:'Server cluster',cb:'Data layer',cp:'Data layer',hc:'Routing'};
@@ -57,7 +61,7 @@ function endlessUnlocked(){const fresh=!$('over').querySelector('.cleared');S.mo
  setOverRedraw(endlessUnlocked);setPaused(true);setPause();$('over').style.display='grid';
  $('over').innerHTML=`<div class="news cleared"><div class="nh"><span class="burst"><i>#1</i></span><h2 class="nt">${t('ui.cleared')}</h2></div><p class="clr">${t('ui.clearedDesc')}</p><button class="go" data-ok="1">${t('ui.letsGo')}</button></div>`}
 
-export {B,MODS,ZONES,endlessUnlocked,hov,nodes,pick,reset,sim,spawn,unlocked,via,wave,can};
+export {B,MODS,ZONES,endlessUnlocked,hov,nodes,pick,refreshMetrics,reset,sim,spawn,unlocked,via,wave,can};
 
 // cross-module writes go through setters (imported bindings are read-only)
 export function setHov(v){return hov=v}

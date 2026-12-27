@@ -1,7 +1,7 @@
 import {$,LB_CAP,USL_A,USL_B,cv,fmt,g,uslAt} from './core.js';
 import {_d,lang,setOnLangChanged,t,tLang} from './locale.js';
 import {BLOCK,CATS,COL,GROUP,INFO,S,T,THEMES,TYPE,U,infoName,infoText,kind,partDesc,partName,paused,refund,sel,selK,setCanvasTheme,setPaused,setSel,setSelK,setSpeed,setTheme,speed,theme,upg,price,appN,nsh,cap} from './data.js';
-import {B,nodes,reset,setHov,setPick,sim,unlocked,can} from './sim.js';
+import {B,nodes,refreshMetrics,reset,setHov,setPick,sim,unlocked,can} from './sim.js';
 import {art,c,drag,group,icon,setC,setDrag,setView,view,waveBanner} from './draw.js';
 import {startTour,tourI,tourSeen} from './tour.js';
 import {homeLabel,menuLang,themeLabel} from './menu.js';
@@ -33,7 +33,7 @@ function uslChart(){const a=USL_A*Math.pow(.72,Math.min(3,S.L.cache)),b=USL_B*Ma
  return `<svg class="usl" viewBox="0 0 220 88" role="img" aria-label="${t('live.uslChart')}"><line x1="12" y1="70" x2="208" y2="70" stroke="${T.grid}"/><polyline points="${pts}" fill="none" stroke="${T.ok}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${cx.toFixed(1)}" cy="${Y(eff).toFixed(1)}" r="4" fill="${T.warn}" stroke="${T.halo}" stroke-width="1.5"/><circle cx="${X(Math.min(peak,maxN)).toFixed(1)}" cy="${Y(pv).toFixed(1)}" r="3" fill="${T.bad}"/><text x="12" y="84" fill="${T.fg}" font-size="9">1</text><text x="208" y="84" fill="${T.fg}" font-size="9" text-anchor="end">${maxN}</text><text x="${X(Math.min(peak,maxN)).toFixed(1)}" y="${(Y(pv)-6).toFixed(1)}" fill="${T.bad}" font-size="9" text-anchor="middle">${peak}</text></svg><p class="tip">${t('live.uslLine',n,eff.toFixed(1),peak)}</p>`}
 function remove(k,node){if(!S.L[k])return;am=null;let gain=refund(k);if(k=='lb')while(S.L.hc){gain+=refund('hc');S.L.hc--}if(k=='q'){while(S.L.wk){gain+=refund('wk');S.L.wk--}S.queue=0}
  const pre={h:'a',rep:'r'}[k];if(pre&&node){const n=S.L[k]+(k=='h'),p=[...Array(n)].map((_,i)=>S.pos?.[pre+i]);p.splice(+node.slice(1),1);p.push(undefined);p.forEach((v,i)=>S.pos={...S.pos,[pre+i]:v})}
- S.L[k]--;S.money+=gain;S.spent-=gain;const key={h:'a'+(S.L.h+1),rep:'r'+S.L.rep}[k]||k;delete S.pop[key];delete S.pos?.[key];setLog(t('log.removed',partName(k),gain));sfxSell();panel();if(S.auto)arrange()}
+ S.L[k]--;S.money+=gain;S.spent-=gain;const key={h:'a'+(S.L.h+1),rep:'r'+S.L.rep}[k]||k;delete S.pop[key];delete S.pos?.[key];setLog(t('log.removed',partName(k),gain));refreshMetrics();sfxSell();panel();if(S.auto)arrange()}
 function sell(n){const k=upg(n);if(S.L[k])return remove(k,n);
  const why={users:t('ui.whyUsers'),app:t('ui.whyApp'),db:t('ui.whyDb'),wk:t('ui.whyWk')}[kind(n)]||'';
  sfxDenied();setLog(t('ui.cannotRemove',infoName(kind(n)))+' '+why)}
@@ -64,7 +64,7 @@ function livePanel(m){
 function hud(){const m=S.m;if(!m.c)return;
  hudChips();statsBar(m);livePanel(m);
  for(const b of $('dock').querySelectorAll('[data-buy]'))b.disabled=!can(b.dataset.buy)}
-function buy(k,p,upgrade){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;clearLog();if(upgrade||k=='v'||k=='db')sfxUpgrade();else sfxBuy();panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
+function buy(k,p,upgrade){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;clearLog();refreshMetrics();if(upgrade||k=='v'||k=='db')sfxUpgrade();else sfxBuy();panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-view.x)/view.s,(e.clientY-r.top-view.y)/view.s]},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gh=$('ghost'),bin=$('trash'),drop=()=>{setDrag(null);gh.style.display=bin.style.display='none'};
 
 
