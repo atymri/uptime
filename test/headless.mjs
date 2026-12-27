@@ -32,7 +32,7 @@ const { rngSeed } = await import('../js/rng.js');
 const data = await import('../js/data.js');
 const { computeStep } = await import('../js/engine.js');
 const { unlocked, wave } = await import('../js/sim.js');
-const { U, price, setS } = data;
+const { price, setS, newState } = data;
 const S = () => data.S;
 
 let fails = 0;
@@ -46,8 +46,7 @@ check(U_[4] > 3 && U_[4] < 4 && U_[8] < 8 && U_[8] > U_[4], `USL: sublinear (4 s
 check(U_[16] >= peakE - .05 && U_[16] > U_[32] && U_[32] > U_[64] && U_[64] > U_[128] && U_[128] > U_[400],
   `USL: peaks near 16 and bends down (16 ${U_[16]}x, 32 ${U_[32]}x, 64 ${U_[64]}x, 400 ${U_[400]}x)`);
 
-const fresh = () => { rngSeed(seed); setS({ mode:0, wave:0, t:0, money:90, hp:100, served:0, failed:0, queue:0, latS:[],
-  L:Object.fromEntries(Object.keys(U).map(k=>[k,0])), P:[], pop:{}, m:{}, spawn:0, ex:0, warm:0 }); };
+const fresh = () => { rngSeed(seed); setS(newState(0)); };
 const METRICS = ['lat','p50','p95','p99','rps','err','thr','cpu','udb','hit','conn','lb','usl'];
 
 // A "player" that watches the panels: every few seconds it buys what the metrics call for,

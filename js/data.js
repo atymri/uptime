@@ -39,6 +39,23 @@ idx:["part.idx.name",6,[140],.12,0,0,"part.idx.desc"]};
 const GROUP={app:['v','h'],db:['db','rep','shard','idx'],idx:['idx'],q:['q','wk'],lb:['lb'],cache:['cache'],cdn:['cdn'],rl:['rl'],cb:['cb'],ex:['ex'],cp:['cp'],gz:['gz']};
 const COL=['#0969da','#bf3989','#d4a72c','#8250df','#bc4c00','#39c5cf','#2ea04f','#d1242f','#f778ba'],TYPE=['type.read','type.write','type.signin','type.image','type.job','type.search','type.live','type.bot','type.analytics'];
 let S,sel='app',selK='app',speed=1,paused=true,clock=0,last=0;
+// The one shape of game state S. reset() replaces S wholesale with newState(mode);
+// every field any module reads is initialized here (no undefined-by-accident).
+function newState(mode){return{
+ mode,            // 0 endless, 1 campaign, 2 story level
+ wave:0,t:0,      // current wave index, seconds into the wave
+ money:90,spent:0,hp:100,served:0,failed:0,queue:0,
+ L:Object.fromEntries(Object.keys(U).map(k=>[k,mode==1&&k=='v'?1:0])), // part levels
+ P:[],            // in-flight request particles
+ pop:{},pos:{},   // node pop-in timestamps, manual node positions
+ m:{},            // latest engine metrics (filled by computeStep)
+ spawn:0,ex:0,warm:0,latS:[], // particle spawn accumulator, extra load, cache warmth, latency samples
+ auto:false,      // auto-arrange layout
+ down:null,dbDown:null,       // crashed server {i,age} / crashed database {age}
+ blame:{db:0,app:0,thr:0,queue:0,slow:0,conn:0},cause:null, // lose-cause attribution
+ flash:0,         // cache-hit flash until this clock time
+ story:false,open:[],next:0,reacted:0,crashed:false,hinted:false, // story-mode progress
+}}
 
 // what each part does, in plain words (shown when you click it on the map)
 const INFO={users:['info.users.name','info.users.text'],
@@ -75,7 +92,7 @@ Object.assign(GROUP,{sb:['sb'],hc:['hc'],si:['si'],ws:['ws'],waf:['waf']});CATS[
 const refund=k=>Math.round(price(k,S.L[k]-1)/2),upg=n=>n[0]=='a'?'h':/^r\d/.test(n)?'rep':/^s\d/.test(n)?'shard':n;
 const partName=k=>t(U[k][0]),partDesc=k=>t(U[k][6]),infoName=k=>t(INFO[k][0]),infoText=k=>t(INFO[k][1]);
 
-export {BLOCK,CATS,COL,EV,EX,GROUP,INFO,S,T,THEMES,TYPE,U,W,appN,cap,clock,dbcap,drain,infoName,infoText,kind,last,nsh,partDesc,partName,paused,price,refund,sel,selK,speed,theme,upg};
+export {newState,BLOCK,CATS,COL,EV,EX,GROUP,INFO,S,T,THEMES,TYPE,U,W,appN,cap,clock,dbcap,drain,infoName,infoText,kind,last,nsh,partDesc,partName,paused,price,refund,sel,selK,speed,theme,upg};
 
 // cross-module writes go through setters (imported bindings are read-only)
 export function setS(v){return S=v}

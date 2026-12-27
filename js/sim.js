@@ -1,14 +1,14 @@
 import {$} from './core.js';
 import {rnd,rngSeed} from './rng.js';
 import {t} from './locale.js';
-import {BLOCK,S,U,W,setPaused,setS,setSel,setSelK,appN,nsh,price} from './data.js';
+import {BLOCK,S,U,W,setPaused,setS,setSel,setSelK,appN,nsh,price,newState} from './data.js';
 import {computeStep} from './engine.js';
 import {crashBanner,setShout,shout,waveBanner} from './draw.js';
 import {brief,clearOverlay,end,hud,news,panel,setAm,setOverRedraw,setPause} from './ui.js';
 import {storyTick,storyWave} from './levels.js';
 import {storyEnd,storyEvent,storyOn} from './story.js';
 /* simulation: reset, waves, traffic model, map nodes, request spawning */
-function reset(mode){rngSeed((Math.random()*4294967296)>>>0);setAm(null);setS({mode,wave:0,t:0,money:90,spent:0,hp:100,served:0,failed:0,queue:0,L:Object.fromEntries(Object.keys(U).map(k=>[k,mode==1&&k=='v'?1:0])),P:[],pop:{},m:{},spawn:0,ex:0,warm:0,latS:[]});setSel('app');setSelK('app');setPaused(false);setShout('');$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';brief();panel()}
+function reset(mode){rngSeed((Math.random()*4294967296)>>>0);setAm(null);setS(newState(mode));setSel('app');setSelK('app');setPaused(false);setShout('');$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';brief();panel()}
 function wave(){const n=S.wave,w=W[n%W.length],k=1.12**Math.max(0,n-13);return{name:t(w[0]),rps:w[1]*k,mix:w[2].map(x=>x/10),q:w[3],tip:t(w[4])}}
 const unlocked=k=>S.story?S.open.includes(k):S.wave+1>=U[k][1];
 function sim(dt){

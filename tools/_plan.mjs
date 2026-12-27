@@ -13,9 +13,9 @@ const {rngSeed}=await import('../js/rng.js');
 const data=await import('../js/data.js');
 const {computeStep}=await import('../js/engine.js');
 const {unlocked,wave}=await import('../js/sim.js');
-const {U,price,setS}=data;const S=()=>data.S;
+const {price,setS,newState}=data;const S=()=>data.S;
 const args=process.argv.slice(2),seed=Number(args[0]||12345);
-rngSeed(seed);setS({mode:0,wave:0,t:0,money:90,hp:100,served:0,failed:0,queue:0,latS:[],L:Object.fromEntries(Object.keys(U).map(k=>[k,0])),P:[],pop:{},m:{},spawn:0,ex:0,warm:0});
+rngSeed(seed);setS(newState(0));
 let PLAN=args[1]?JSON.parse(fs.readFileSync(args[1],'utf8')):null;
 if(!PLAN)PLAN=[
  // before wave 1 (index 0)
