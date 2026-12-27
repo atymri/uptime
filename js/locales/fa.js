@@ -1,8 +1,7 @@
 // Persian strings. Same keys as en.js.
 // Style: friendly colloquial Persian. Persian names for parts; the English
 // term is shown in parentheses the first time a concept is explained.
-window.LOCALES = window.LOCALES || {};
-window.LOCALES.fa = {
+export const fa = {
   "ui.pause": "توقف",
   "ui.resume": "ادامه",
   "ui.restart": "شروع دوباره",

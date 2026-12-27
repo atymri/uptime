@@ -1,3 +1,7 @@
+import {CACHE_SIZE,DBCAP,LB_CAP,USL_A,USL_B,tier} from './core.js';
+import {rndInt} from './rng.js';
+import {BLOCK,EV,EX,U,nsh,cap,dbcap,drain} from './data.js';
+import {LEVEL1} from './levels.js';
 // engine.js: pure simulation step. It mutates the given state object S
 // (money, hp, queue, metrics...) and returns the events the UI should react to.
 // It never touches the DOM, the canvas, or the clock — so it can run headless in Node.
@@ -170,3 +174,5 @@ function computeStep(S, dt, waveFn){
   }
   return ev;
 }
+
+export {computeStep};

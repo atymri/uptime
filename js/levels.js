@@ -1,7 +1,11 @@
+import {S,paused,sel,setSel} from './data.js';
+import {setPick} from './sim.js';
+import {panel,setAm} from './ui.js';
+import {elRect,nodeRect} from './story.js';
 /* levels.js: story scenarios. The traffic and timing logic is pure (no DOM), so it can run headless.
    A dialogue line is [persian, english, target, wait-until, cleanup]; targets are only called in the browser. */
 const onStat=i=>()=>elRect(`#stats>:nth-child(${i})`),onNode=k=>()=>nodeRect(k),onPart=k=>()=>elRect(`#dock [data-buy="${k}"]`);
-const closeInfo=()=>{sel=am=pick=null;panel()};
+const closeInfo=()=>{setSel(setAm(setPick(null)));panel()};
 
 const LEVEL1={
  waves:1, // the wave counter is only shown when a level has more than one
@@ -86,3 +90,5 @@ function storyResult(){const lost=S.failed/Math.max(1,S.served+S.failed),stars=1
   [`حراج تموم شد! ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>سلامت ${fa(Math.ceil(S.hp))}، درخواستِ ازدست‌رفته ${fa(pct)}٪، خرج ${fa(S.spent)} سکه.`,`The sale is over! ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>Health ${Math.ceil(S.hp)}, requests lost ${pct}%, ${S.spent} coins spent.`],
   two?['چه شد و چرا: کار رو بین دو سرور پخش کردی، برای همین سوختنِ یکی سایت رو نخوابوند.','What happened: you split the work across two servers, so losing one didn’t take the site down.']
      :['چه شد و چرا: همه‌چیز روی یه سرور بود، برای همین وقتی سوخت سایت خوابید. دفعه‌ی بعد دو تا + load balancer رو امتحان کن.','What happened: everything ran on one server, so when it died the site did too. Next time try two and a load balancer.']]}}
+
+export {LEVEL1,closeInfo,onNode,onPart,onStat,storyHint,storyReact,storyResult,storySetup,storyTick,storyWave};

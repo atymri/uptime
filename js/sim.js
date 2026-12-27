@@ -1,14 +1,23 @@
+import {$} from './core.js';
+import {rnd,rngSeed} from './rng.js';
+import {t} from './locale.js';
+import {BLOCK,S,U,W,setPaused,setS,setSel,setSelK,appN,nsh,price} from './data.js';
+import {computeStep} from './engine.js';
+import {crashBanner,setShout,shout,waveBanner} from './draw.js';
+import {brief,clearOverlay,end,hud,news,panel,setAm,setOverRedraw,setPause} from './ui.js';
+import {storyTick,storyWave} from './levels.js';
+import {storyEnd,storyEvent,storyOn} from './story.js';
 /* simulation: reset, waves, traffic model, map nodes, request spawning */
-function reset(mode){rngSeed((Math.random()*4294967296)>>>0);am=null;S={mode,wave:0,t:0,money:90,spent:0,hp:100,served:0,failed:0,queue:0,L:Object.fromEntries(Object.keys(U).map(k=>[k,mode==1&&k=='v'?1:0])),P:[],pop:{},m:{},spawn:0,ex:0,warm:0,latS:[]};sel='app';selK='app';paused=false;shout='';$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';brief();panel()}
+function reset(mode){rngSeed((Math.random()*4294967296)>>>0);setAm(null);setS({mode,wave:0,t:0,money:90,spent:0,hp:100,served:0,failed:0,queue:0,L:Object.fromEntries(Object.keys(U).map(k=>[k,mode==1&&k=='v'?1:0])),P:[],pop:{},m:{},spawn:0,ex:0,warm:0,latS:[]});setSel('app');setSelK('app');setPaused(false);setShout('');$('over').style.display='none';if(typeof clearOverlay==='function')clearOverlay();$('pause').textContent='Pause';brief();panel()}
 function wave(){const n=S.wave,w=W[n%W.length],k=1.12**Math.max(0,n-13);return{name:t(w[0]),rps:w[1]*k,mix:w[2].map(x=>x/10),q:w[3],tip:t(w[4])}}
 const unlocked=k=>S.story?S.open.includes(k):S.wave+1>=U[k][1];
 function sim(dt){
  const ev=computeStep(S,dt,S.story?storyWave:wave);
  for(const e of ev){
-  if(e.type=='crash'){shout=t(e.what=='db'?'story.databaseDown':'story.serverCrashed');crashBanner(shout)}
+  if(e.type=='crash'){setShout(t(e.what=='db'?'story.databaseDown':'story.serverCrashed'));crashBanner(shout)}
   else if(e.type=='lose')return storyOn?storyEnd(false):end(false);
   else if(e.type=='win'){if(S.mode==0)endlessUnlocked();else return end(true)}
-  else if(e.type=='wave-start'){brief();panel();shout='';news();waveBanner()}
+  else if(e.type=='wave-start'){brief();panel();setShout('');news();waveBanner()}
  }
  if(S.story){const e=storyTick();if(e)storyEvent(e)}
 }
@@ -41,5 +50,13 @@ function spawn(){const m=S.m,L=S.L,mx=[...m.mix,...m.xs];if(!mx.length||!m.loads
 
 // beating all 14 campaign waves keeps the same system and rolls straight into Endless
 function endlessUnlocked(){S.mode=2;S.wave++;S.t=0;S.money+=45;S.warm=Math.max(S.warm,.6);brief();panel();hud();
- overRedraw=endlessUnlocked;paused=true;setPause();$('over').style.display='grid';
+ setOverRedraw(endlessUnlocked);setPaused(true);setPause();$('over').style.display='grid';
  $('over').innerHTML=`<div class="news cleared"><div class="nh"><span class="burst"><i>#1</i></span><h2 class="nt">${t('ui.cleared')}</h2></div><p class="clr">${t('ui.clearedDesc')}</p><button class="go" data-ok="1">${t('ui.letsGo')}</button></div>`}
+
+export {B,MODS,ZONES,endlessUnlocked,hov,nodes,pick,reset,sim,spawn,unlocked,via,wave,can};
+
+// cross-module writes go through setters (imported bindings are read-only)
+export function setHov(v){return hov=v}
+export function setPick(v){return pick=v}
+
+const can=k=>unlocked(k)&&!(S.mode==1&&k=='v')&&(k!='wk'||S.L.q>0)&&(k!='hc'||S.L.lb>0)&&S.money>=price(k,S.L[k]);

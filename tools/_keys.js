@@ -2,9 +2,8 @@
 // Looks at t('key') calls AND bare key string literals (e.g. error codes kept in tables),
 // for every known key namespace.
 const fs=require('fs'),path=require('path');
-const vm=require('vm');const sb={window:{},document:{documentElement:{dataset:{},classList:{toggle(){}},lang:'en'}},localStorage:{getItem:()=>null,setItem(){}},console};sb.window=sb;vm.createContext(sb);
-for(const f of['locales/en.js','locales/fa.js'])vm.runInContext(fs.readFileSync('js/'+f,'utf8'),sb);
-const en=sb.LOCALES.en,fa=sb.LOCALES.fa;
+const keysOf=f=>new Set([...fs.readFileSync('js/locales/'+f,'utf8').matchAll(/^\s*"([^"]+)":/gm)].map(m=>m[1]));
+const en=Object.fromEntries([...keysOf('en.js')].map(k=>[k,1])),fa=Object.fromEntries([...keysOf('fa.js')].map(k=>[k,1]));
 const files=[];const walk=d=>fs.readdirSync(d).forEach(f=>{const p=path.join(d,f);fs.statSync(p).isDirectory()?walk(p):p.endsWith('.js')&&files.push(p)});walk('js');
 const used=new Set(), NS='ui|end|live|status|part|info|wave|size|cat|type|zone|log|story|level';
 const re=new RegExp(`['"\`]((?:${NS})\\.[A-Za-z0-9_]+)['"\`]`,'g');

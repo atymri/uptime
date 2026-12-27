@@ -16,8 +16,7 @@
 
 
 // English strings. Keys are flat; {0}, {1} are positional params filled by t().
-window.LOCALES = window.LOCALES || {};
-window.LOCALES.en = {
+export const en = {
   "ui.pause": "Pause",
   "ui.resume": "Resume",
   "ui.restart": "Restart",

@@ -1,3 +1,9 @@
+import {$} from './core.js';
+import {_d,lang,t} from './locale.js';
+import {setPaused,theme} from './data.js';
+import {reset,sim} from './sim.js';
+import {clamp,closeMenu,pic,ready} from './ui.js';
+import {storyStart,storyStop} from './story.js';
 /* menu.js: home screen (story / endless) and the story level deck */
 const num=n=>lang=='fa'?_d(''+n):''+n;
 
@@ -26,7 +32,7 @@ let home=null,deck=null,focusMode=null,deckAt=0,homeBusy=false;
 function layer(id){let e=$(id);if(!e){e=document.createElement('div');e.id=id;e.className='nofix';document.body.appendChild(e)}return e}
 
 function setGameInert(v){document.querySelector('.game').inert=v}
-function openHome(){closeDeck();setGameInert(true);if(typeof storyStop=='function')storyStop();paused=true;$('over').style.display='none';
+function openHome(){closeDeck();setGameInert(true);if(typeof storyStop=='function')storyStop();setPaused(true);$('over').style.display='none';
  focusMode=null;homeBusy=false;home=layer('home');home.hidden=false;renderHome()}
 function renderHome(){
  const half=(m,title,text)=>`<section class="half ${m}" data-pick="${m}">${city()}<div class="rays"></div></section>`;
@@ -70,21 +76,38 @@ const step=d=>{deckAt=clamp(Math.round(deckAt)+d,0,LEVELS.length-1);place()};
 // drag anywhere on the deck (mouse or finger): the fan follows, then snaps to the nearest card
 let swipe=null,swiped=false,wheelSum=0,wheelAt=0;
 const dragging=on=>deck.querySelectorAll('.qcard').forEach(e=>e.classList.toggle('drag',on));
+
+
+const swipeEnd=e=>{if(!swipe||e.pointerId!=swipe.id)return;const from=swipe.at;swipe=null;if(!swiped)return;
+ let to=Math.round(deckAt);if(to==Math.round(from)&&Math.abs(deckAt-from)>.2)to+=Math.sign(deckAt-from); // a short flick still moves one card
+ dragging(false);deckAt=clamp(to,0,LEVELS.length-1);place()};
+
+// the click that ends a drag must not press anything
+
+
+
+
+
+
+function homeLabel(){$('homebtn').textContent=t('ui.home')}
+
+function menuLang(){if(home&&!home.hidden)renderHome();if(deck&&!deck.hidden)renderDeck()}
+
+export {LEVELS,OPEN,botSVG,city,closeDeck,deck,deckAt,dragging,focusMode,home,homeBusy,homeLabel,layer,menuLang,num,openDeck,openHome,place,renderDeck,renderHome,setFocus,setGameInert,startMode,step,swipe,swipeEnd,swiped,themeLabel,wheelAt,wheelSum};
+
+// side effects (listeners, DOM inserts) run once from main, in original script order
+export function initMenu(){
 document.addEventListener('pointerdown',e=>{swiped=false;if(!deck||deck.hidden||e.button||!e.target.closest('#deck')||e.target.closest('nav,.back,.thm'))return;
  const c=deck.querySelector('.qcard');swipe={x:e.clientX,at:deckAt,unit:c.offsetWidth*.78,id:e.pointerId}});
 document.addEventListener('pointermove',e=>{if(!swipe||e.pointerId!=swipe.id)return;const dx=e.clientX-swipe.x;
  if(!swiped){if(Math.abs(dx)<8)return;swiped=true;dragging(true)}
  deckAt=clamp(swipe.at-dx/swipe.unit,-.3,LEVELS.length-.7);place()});
-const swipeEnd=e=>{if(!swipe||e.pointerId!=swipe.id)return;const from=swipe.at;swipe=null;if(!swiped)return;
- let to=Math.round(deckAt);if(to==Math.round(from)&&Math.abs(deckAt-from)>.2)to+=Math.sign(deckAt-from); // a short flick still moves one card
- dragging(false);deckAt=clamp(to,0,LEVELS.length-1);place()};
-document.addEventListener('pointerup',swipeEnd);document.addEventListener('pointercancel',swipeEnd);
-// the click that ends a drag must not press anything
+document.addEventListener('pointerup',swipeEnd);
+document.addEventListener('pointercancel',swipeEnd);
 window.addEventListener('click',e=>{if(swiped&&e.target.closest&&e.target.closest('#deck')){swiped=false;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('wheel',e=>{if(!deck||deck.hidden||e.ctrlKey||!e.target.closest('#deck'))return;e.preventDefault();
  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,now=performance.now();if(now-wheelAt>250)wheelSum=0;
  wheelSum+=d*(e.deltaMode?40:1);if(Math.abs(wheelSum)>=50){step(Math.sign(wheelSum));wheelSum=0}wheelAt=now},{passive:false});
-
 document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.closest(s);
  if(q('#home')){if(q('[data-lang]'))return;const go=q('.play'),p=q('[data-pick]');
   if(go)return startMode(go.dataset.go);
@@ -93,7 +116,5 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.clos
 document.addEventListener('keydown',e=>{
  if(home&&!home.hidden){if(e.key=='ArrowLeft')setFocus('endless');else if(e.key=='ArrowRight')setFocus('story');else if(e.key=='Escape')setFocus(null);else if(e.key=='Enter'&&focusMode){e.preventDefault();startMode(focusMode)}}
  else if(deck&&!deck.hidden){if(e.key=='ArrowLeft')step(-1);else if(e.key=='ArrowRight')step(1);else if(e.key=='Escape')openHome()}});
-
-function homeLabel(){$('homebtn').textContent=t('ui.home')}
 $('homebtn').onclick=()=>{closeMenu();openHome()};
-function menuLang(){if(home&&!home.hidden)renderHome();if(deck&&!deck.hidden)renderDeck()}
+}

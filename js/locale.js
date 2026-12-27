@@ -1,3 +1,6 @@
+import {en} from './locales/en.js';
+import {fa} from './locales/fa.js';
+const LOCALES={en,fa};
 
 
 
@@ -19,13 +22,13 @@
 // English, then to the key itself. {0}, {1} placeholders. fa digits in fa mode.
 let lang = 'fa';
 try { lang = localStorage.getItem('uptime-lang') || 'fa'; } catch {}
-if (!window.LOCALES || !window.LOCALES[lang]) lang = 'en';
+if (!LOCALES || !LOCALES[lang]) lang = 'en';
 
 const _FA = '۰۱۲۳۴۵۶۷۸۹';
 function _d(s) { return s.replace(/\d/g, c => _FA[c]); }
 
 function t(key, ...args) {
-  const T = window.LOCALES;
+  const T = LOCALES;
   let s = T && T[lang] && T[lang][key];
   if (s == null) s = T && T.en && T.en[key];
   if (s == null) s = key;
@@ -43,7 +46,7 @@ function digits(s) { return lang === 'fa' ? _d('' + s) : '' + s; }
 function pairText(pair) { return lang === 'fa' ? pair[0] : pair[1]; }
 
 function setLang(l) {
-  if (!window.LOCALES || !window.LOCALES[l]) l = 'en';
+  if (!LOCALES || !LOCALES[l]) l = 'en';
   lang = l;
   try { localStorage.setItem('uptime-lang', l); } catch {}
   const fa = l === 'fa';
@@ -54,3 +57,8 @@ function setLang(l) {
 }
 
 let onLangChanged = null;
+
+export {_FA,_d,digits,lang,onLangChanged,pairText,setLang,t,tLang};
+
+// cross-module writes go through setters (imported bindings are read-only)
+export function setOnLangChanged(v){return onLangChanged=v}
