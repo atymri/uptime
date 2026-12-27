@@ -32,3 +32,7 @@
 @keyframes wbShake{25%{translate:-6px 0}75%{translate:6px 0}}
 @media (max-height:520px){#wb{top:14%}.wb-t{font-size:38px;-webkit-text-stroke-width:7px;text-shadow:3px 4px 0 var(--ink)}.fa .wb-t{font-size:46px}.wbx.bad .wb-t{font-size:30px}.fa .wbx.bad .wb-t{font-size:36px}}
 @media (prefers-reduced-motion:reduce){.wbx,.wb-t{animation:none}.wbx{animation:wbOutR 1.6s forwards}@keyframes wbOutR{0%,80%{opacity:1}100%{opacity:0}}}
+
+#start{animation:startWig 3.4s ease-in-out infinite}
+@keyframes startWig{0%,86%,100%{rotate:-1.5deg}90%{rotate:-4deg;scale:1.04}94%{rotate:1deg}97%{rotate:-2.5deg}}
+@media (prefers-reduced-motion:reduce){#start{animation:none}}

@@ -44,3 +44,7 @@
 .game:has(#dock.off) #dock-tg{inset-inline-start:8px;top:56px;color:var(--ok);border-color:var(--ok)}
 .game:has(#dock.off) #dock-rs{display:none}
 }
+
+.card{animation:cardIn .38s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes cardIn{from{opacity:0;translate:0 16px;rotate:-3deg}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
