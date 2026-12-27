@@ -3,9 +3,10 @@
   "private": true,
   "description": "Uptime: a system design tower defense (vanilla, no build step; dev tools only)",
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/*.test.js test/*.test.mjs",
     "lint": "eslint js test tools",
-    "format:check": "prettier --check \"js/**/*.js\" \"css/*.css\" index.html"
+    "format:check": "prettier --check \"js/**/*.js\" \"css/*.css\" index.html",
+    "test:smoke": "node test/smoke.mjs"
   },
   "devDependencies": {
     "eslint": "^9.0.0",
