@@ -58,9 +58,11 @@ function setLang(l) {
   if (typeof onLangChanged === 'function') onLangChanged();
 }
 
+function toggleLang() { setLang(lang === 'fa' ? 'en' : 'fa'); }
+
 let onLangChanged = null;
 
-export {_FA,_d,digits,lang,onLangChanged,pairText,setLang,t,tLang};
+export {_FA,_d,digits,lang,onLangChanged,pairText,setLang,t,tLang,toggleLang};
 
 // cross-module writes go through setters (imported bindings are read-only)
 export function setOnLangChanged(v){return onLangChanged=v}

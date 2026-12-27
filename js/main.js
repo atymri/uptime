@@ -1,5 +1,5 @@
 import {$} from './core.js';
-import {lang,setLang} from './locale.js';
+import {lang,setLang,toggleLang} from './locale.js';
 import {S,clock,last,paused,setClock,setLast,speed} from './data.js';
 import {reset,sim,spawn} from './sim.js';
 import {draw} from './draw.js';
@@ -17,6 +17,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);setLast(now);setCl
  draw(dt);act();if((frame.n=(frame.n||0)+1)%12==0)hud();requestAnimationFrame(frame)}
 
 initUi();initTour();initMenu();initStory();
+document.addEventListener('click',e=>{if(e.target.closest('[data-lang]'))toggleLang()});
 reset(0);sim(.001);ready();
 
 openHome();

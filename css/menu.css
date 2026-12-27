@@ -14,7 +14,7 @@
 .half.endless{--cloud:#b30d1b;background:linear-gradient(160deg,#f01d27,#8d0a12 70%,#63070d);clip-path:polygon(0 0,calc(var(--cut) + var(--s)) 0,calc(var(--cut) - var(--s)) 100%,0 100%)}
 .half.story{--cloud:#0a7a34;background:linear-gradient(200deg,#1fae4b,#0c6a2f 70%,#08451f);clip-path:polygon(calc(var(--cut) + var(--s)) 0,100% 0,100% 100%,calc(var(--cut) - var(--s)) 100%)}
 .seam{position:absolute;inset:0;pointer-events:none;background:#fff;clip-path:polygon(calc(var(--cut) + var(--s) - 4px) 0,calc(var(--cut) + var(--s) + 4px) 0,calc(var(--cut) - var(--s) + 4px) 100%,calc(var(--cut) - var(--s) - 4px) 100%)}
-.rays{position:absolute;left:50%;top:38%;width:220vmax;height:220vmax;translate:-50% -50%;background:repeating-conic-gradient(#ffffff1c 0 7deg,transparent 7deg 18deg);mask:radial-gradient(#000 5%,transparent 45%);opacity:0;transition:opacity .5s;animation:spin 40s linear infinite}
+.rays{position:absolute;left:50%;top:38%;width:220vmax;height:220vmax;translate:-50% -50%;background:repeating-conic-gradient(#ffffff1c 0 7deg,transparent 7deg 18deg);mask:radial-gradient(#000 5%,transparent 45%);opacity:0;transition:opacity .5s,left .65s cubic-bezier(.3,1.35,.45,1),top .65s cubic-bezier(.3,1.35,.45,1);animation:spin 40s linear infinite}
 [data-focus=endless] .half.endless .rays,[data-focus=story] .half.story .rays{opacity:1}
 [data-focus=endless] .half.story,[data-focus=story] .half.endless{filter:grayscale(1) brightness(.32)}
 .info{position:absolute;top:0;bottom:0;width:44%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqh;padding:11cqh 0 9cqh;text-align:center;translate:-50% 0;cursor:pointer;outline:0;transition:scale .5s cubic-bezier(.3,1.6,.5,1),filter .4s,opacity .3s}
@@ -53,6 +53,7 @@
 #deck .back{position:absolute;top:12px;inset-inline-start:12px;z-index:60}
 #deck .back::before{content:'\2190  '}[dir=rtl] #deck .back::before{content:'\2192  '}
 #deck .thm{position:absolute;top:12px;inset-inline-end:12px;z-index:60;display:inline-flex;align-items:center;gap:6px}
+#deck .lang{position:absolute;top:64px;inset-inline-end:12px;z-index:60;display:inline-flex;align-items:center;gap:6px}
 #deck button{font-family:inherit;border:3px solid #0b0f0c;border-radius:12px;background:#fff;color:#0b0f0c;font-weight:700;box-shadow:0 4px 0 #0b0f0c;cursor:pointer;padding:6px 16px}
 #deck button:disabled{opacity:.55;cursor:default}
 .pile{position:relative;--h:min(68cqh,390px);height:var(--h);width:calc(var(--h) * .7);touch-action:none}
@@ -64,7 +65,7 @@
 @keyframes deal{from{translate:0 -120vh;rotate:25deg}}
 @keyframes fade{from{opacity:0}}
 /* level number: a starburst sticker on the corner */
-.qcard header{position:absolute;z-index:3;top:-6cqh;inset-inline-end:-7cqw;width:27cqh;height:27cqh;display:grid;place-items:center;padding:0;border:0;background:none;rotate:11deg;font:400 6cqh/1 Lz,sans-serif;color:#0b0f0c;filter:drop-shadow(3px 4px 0 #0b0f0c)}
+.qcard header{position:absolute;z-index:3;top:-6cqh;right:-7cqw;width:27cqh;height:27cqh;display:grid;place-items:center;padding:0;border:0;background:none;rotate:11deg;font:400 6cqh/1 Lz,sans-serif;color:#0b0f0c;filter:drop-shadow(3px 4px 0 #0b0f0c)}
 .qcard header::before,.qcard header::after{content:'';position:absolute;inset:0;background:#0b0f0c;clip-path:polygon(50% 0,61% 14%,78% 6%,80% 24%,98% 25%,89% 41%,100% 55%,84% 62%,88% 80%,70% 78%,62% 96%,50% 84%,38% 96%,30% 78%,12% 80%,16% 62%,0 55%,11% 41%,2% 25%,20% 24%,22% 6%,39% 14%)}
 .qcard header::after{inset:5px;background:#ffe934}
 .qcard header span{position:relative;z-index:1;width:min-content;text-align:center}
@@ -79,9 +80,8 @@
 #deck .qcard button{align-self:stretch;background:var(--tone);color:#0b0f0c;border:4px solid #0b0f0c;border-radius:10px;font:400 6.4cqh/1.5 Lz,sans-serif;box-shadow:4px 5px 0 #0b0f0c;padding:0}
 #deck .qcard button:disabled{background:repeating-linear-gradient(-45deg,#ffe934 0 12px,#f2c200 12px 24px);color:#0b0f0c;border-color:#0b0f0c;opacity:.85}
 .qcard.locked .pic{filter:grayscale(1) brightness(.75)}
-#deck nav{position:relative;z-index:60;display:flex;align-items:center;gap:18px;margin-top:6vh}
+#deck nav{position:relative;z-index:60;display:flex;align-items:center;gap:18px;margin-top:6vh;direction:ltr}
 #deck nav button{font-family:Arial,sans-serif;font-size:22px;line-height:24px;min-width:46px}
-[dir=rtl] #deck nav button{scale:-1 1}
 #deck .dots{display:flex;gap:7px}#deck .dots i{width:10px;height:10px;border-radius:9px;background:#fff5;transition:.3s}#deck .dots i.on{width:26px;background:#fff}
 
 
