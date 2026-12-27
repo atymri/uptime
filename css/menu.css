@@ -1,5 +1,6 @@
 /* home screen, level deck, story dialogue */
-#home,#deck{position:fixed;inset:0;z-index:20;overflow:hidden;background:#0b0f0c;color:#fff;font-family:'Mona Sans',Vz,system-ui,sans-serif;user-select:none;direction:ltr}
+#home,#deck{position:fixed;inset:0;z-index:20;overflow:hidden;background:#0b0f0c;color:#fff;font-family:'Mona Sans',Vz,system-ui,sans-serif;user-select:none}
+#home{direction:ltr}
 #home[hidden],#deck[hidden],#story[hidden]{display:none}
 .fa #home h2,.fa #deck :is(h2,h3),.fa #story .who{font-family:Lz,sans-serif;font-weight:400}
 .city{position:absolute;inset:0;pointer-events:none}
@@ -45,32 +46,44 @@
 @keyframes drip{0%{translate:0 -3px;opacity:0}20%{opacity:1}100%{translate:0 12px;opacity:0}}
 @keyframes spin{to{rotate:360deg}}
 
-/* ---- deck ---- */
-#deck{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;background:linear-gradient(200deg,#159a43,#0a5a29 60%,#063418);--cloud:#08471f;container-type:size;animation:fade .3s both}
-#deck>h2{position:relative;margin:0;font-size:min(8cqh,40px);line-height:1.2;-webkit-text-stroke:7px #0b0f0c;paint-order:stroke fill;direction:rtl}
-#deck .back{position:absolute;top:12px;left:12px;z-index:60}
+/* ---- deck: trading cards on a comic-green stage, same identity in both themes ---- */
+#deck{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;background:radial-gradient(#00000026 1.6px,transparent 2.2px) 0 0/14px 14px,linear-gradient(200deg,#159a43,#0a5a29 60%,#063418);--cloud:#08471f;container-type:size;animation:fade .3s both;touch-action:none}
+:root[data-theme=dark] #deck{background:radial-gradient(#ffffff14 1.6px,transparent 2.2px) 0 0/14px 14px,linear-gradient(200deg,#0d6e31,#07401d 60%,#04240f)}
+#deck>h2{position:relative;margin:0;font-size:min(8cqh,40px);line-height:1.2;-webkit-text-stroke:7px #0b0f0c;paint-order:stroke fill}
+#deck .back{position:absolute;top:12px;inset-inline-start:12px;z-index:60}
+#deck .back::before{content:'\2190  '}[dir=rtl] #deck .back::before{content:'\2192  '}
+#deck .thm{position:absolute;top:12px;inset-inline-end:12px;z-index:60;display:inline-flex;align-items:center;gap:6px}
 #deck button{font-family:inherit;border:3px solid #0b0f0c;border-radius:12px;background:#fff;color:#0b0f0c;font-weight:700;box-shadow:0 4px 0 #0b0f0c;cursor:pointer;padding:6px 16px}
 #deck button:disabled{opacity:.55;cursor:default}
-#deck{touch-action:none}
 .pile{position:relative;--h:min(68cqh,390px);height:var(--h);width:calc(var(--h) * .7);touch-action:none}
-.qcard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--h) * .025);padding:calc(var(--h) * .035);text-align:center;border:5px solid #0b0f0c;border-radius:22px;background:#fffdf4;color:#0b0f0c;box-shadow:0 8px 0 #0b0f0c,0 18px 30px #0006;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.3,1.35,.45,1),opacity .35s;cursor:grab;container-type:size}
+.qcard{--paper:#fffdf4;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:calc(var(--h)*.03);text-align:center;background:var(--paper);color:#0b0f0c;border:4px solid #0b0f0c;border-radius:14px;box-shadow:7px 8px 0 #0b0f0c;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.3,1.35,.45,1),opacity .35s;cursor:grab;container-type:size}
+.qcard.c0{--tone:#55ee84}.qcard.c1{--tone:#d8b9ff}.qcard.c2{--tone:#ffcf3f}.qcard.c3{--tone:#8fd0ff}
 .qcard.drag{transition:none;cursor:grabbing}
 .qcard:not(.top){cursor:pointer}.qcard:not(.top) button{pointer-events:none}
-.qcard::after{content:'';position:absolute;inset:6px;border:2px solid #0b0f0c33;border-radius:16px;pointer-events:none}
 .qcard.deal{animation:deal .6s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:calc((6 - var(--i)) * 70ms)}
 @keyframes deal{from{translate:0 -120vh;rotate:25deg}}
 @keyframes fade{from{opacity:0}}
-.qcard header{align-self:stretch;justify-content:center;text-align:center;border:3px solid #0b0f0c;border-radius:12px;padding:2px;font-weight:800;font-size:4cqh;background:var(--tone);direction:rtl}
-.qcard.c0{--tone:#55ee84}.qcard.c1{--tone:#d8b9ff}.qcard.c2{--tone:#ffcf3f}.qcard.c3{--tone:#8fd0ff}
-.qcard .pic{flex:1;min-height:0;align-self:stretch;display:grid;place-items:center;border:3px solid #0b0f0c;border-radius:14px;background:repeating-conic-gradient(#ffffff55 0 8deg,transparent 8deg 20deg),var(--tone)}
-.qcard .pic{position:relative}.qcard canvas{position:absolute;inset:0;margin:auto;height:92%;width:auto;aspect-ratio:1;max-width:100%}
-.qcard h3{margin:0;font-size:6.6cqh;line-height:1.25;direction:rtl}
-.qcard p{margin:0;font-size:max(11px,3.7cqh);line-height:1.6;min-height:3.2em;direction:rtl}
-#deck .qcard button{align-self:stretch;background:var(--tone);font-size:max(13px,4.6cqh)}
-.qcard.locked .pic{filter:grayscale(1) brightness(.8)}
+/* level number: a starburst sticker on the corner */
+.qcard header{position:absolute;z-index:3;top:-6cqh;inset-inline-end:-7cqw;width:27cqh;height:27cqh;display:grid;place-items:center;padding:0;border:0;background:none;rotate:11deg;font:400 6cqh/1 Lz,sans-serif;color:#0b0f0c;filter:drop-shadow(3px 4px 0 #0b0f0c)}
+.qcard header::before,.qcard header::after{content:'';position:absolute;inset:0;background:#0b0f0c;clip-path:polygon(50% 0,61% 14%,78% 6%,80% 24%,98% 25%,89% 41%,100% 55%,84% 62%,88% 80%,70% 78%,62% 96%,50% 84%,38% 96%,30% 78%,12% 80%,16% 62%,0 55%,11% 41%,2% 25%,20% 24%,22% 6%,39% 14%)}
+.qcard header::after{inset:5px;background:#ffe934}
+.qcard header span{position:relative;z-index:1;width:min-content;text-align:center}
+/* art panel: slanted comic frame, rays over halftone (the card paper itself stays plain) */
+.qcard .pic{position:relative;flex:1;min-height:0;align-self:stretch;display:grid;place-items:center;border:0;border-radius:6px;background:#0b0f0c;isolation:isolate;clip-path:polygon(0 0,100% 0,100% 91%,0 100%)}
+.qcard .pic::before{content:'';position:absolute;inset:4px;z-index:-1;clip-path:polygon(0 0,100% 0,100% 90.8%,0 100%);background:radial-gradient(#0b0f0c40 2px,transparent 2.6px) 0 0/10px 10px,repeating-conic-gradient(from 4deg at 50% 62%,#ffffff70 0 6deg,transparent 6deg 15deg),var(--tone)}
+.qcard canvas{position:absolute;inset:0;margin:auto;height:92%;width:auto;aspect-ratio:1;max-width:100%}
+/* title: tilted caption over the panel edge */
+.qcard h3{position:relative;z-index:2;margin:-4cqh -1cqw 0;padding:1.2cqh 3cqw;rotate:-2.5deg;font-size:7cqh;line-height:1.3;color:#fff;-webkit-text-stroke:6px #0b0f0c;paint-order:stroke fill;text-shadow:3px 4px 0 #0b0f0c}
+/* description: a plain comic caption box */
+.qcard p{position:relative;align-self:stretch;margin:2.5cqh 0 3cqh;padding:1.6cqh 3cqw;background:#fff;color:#0b0f0c;border:3px solid #0b0f0c;border-radius:5px;font-size:max(12px,3.7cqh);line-height:1.6;min-height:3.2em;font-weight:700;box-shadow:3px 4px 0 #0b0f0c}
+#deck .qcard button{align-self:stretch;background:var(--tone);color:#0b0f0c;border:4px solid #0b0f0c;border-radius:10px;font:400 6.4cqh/1.5 Lz,sans-serif;box-shadow:4px 5px 0 #0b0f0c;padding:0}
+#deck .qcard button:disabled{background:repeating-linear-gradient(-45deg,#ffe934 0 12px,#f2c200 12px 24px);color:#0b0f0c;border-color:#0b0f0c;opacity:.85}
+.qcard.locked .pic{filter:grayscale(1) brightness(.75)}
 #deck nav{position:relative;z-index:60;display:flex;align-items:center;gap:18px;margin-top:6vh}
-#deck nav button{font-size:22px;line-height:24px;min-width:46px}
+#deck nav button{font-family:Arial,sans-serif;font-size:22px;line-height:24px;min-width:46px}
+[dir=rtl] #deck nav button{scale:-1 1}
 .dots{display:flex;gap:7px}.dots i{width:10px;height:10px;border-radius:9px;background:#fff5;transition:.3s}.dots i.on{width:26px;background:#fff}
+
 
 /* ---- story dialogue ---- */
 #story{position:fixed;inset:0;z-index:25;pointer-events:none;font-family:'Mona Sans',Vz,system-ui,sans-serif;direction:ltr}
@@ -97,43 +110,7 @@ html:not(.fa) .guide{left:auto;right:calc(50% + var(--w) / 2)}
 #story.up .dlg{bottom:auto;top:30px}#story.up .guide{bottom:auto;top:6px}
 @media (max-height:520px){#home .langbtn{left:auto;right:10px;bottom:auto;top:10px;translate:none}.info{padding:14cqh 0 3cqh}.dlg{bottom:44px;padding:18px 16px 10px}.guide{bottom:44px}.dlg p{font-size:13px;line-height:1.75}.dlg .who{font-size:22px;line-height:30px;top:-18px}.dlg .foot{min-height:34px;margin-top:4px}.dlg .go{font-size:15px;line-height:20px;padding:4px 22px}#story{--gw:104px}.info p{line-height:1.5}#deck>h2{display:none}.pile{--h:70cqh}#deck nav{margin-top:6vh}}
 @media (prefers-reduced-motion:reduce){#home,#home *,#deck *,#story *{animation:none!important;transition-duration:.01s!important}}
-html:not(.fa) :is(#home .info p,#deck h2,.qcard header,.qcard h3,.qcard p){direction:ltr}
-#deck nav button{font-family:Arial,sans-serif!important}
+html:not(.fa) #home .info p{direction:ltr}
 #story.aside .dlg{left:12px;width:var(--aw)}#story.aside .guide{left:calc(12px + var(--aw))}
 html:not(.fa) #story.aside .dlg{left:calc(12px + var(--gw))}html:not(.fa) #story.aside .guide{left:12px;right:auto}
 
-/* deck: theme button and dark mode (light is the default look) */
-#deck .thm{position:absolute;top:12px;right:12px;z-index:60}
-:root[data-theme=dark] #deck{background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/42px 42px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/42px 42px,var(--bg)}
-:root[data-theme=dark] #deck :is(.city,.clouds){display:none}
-:root[data-theme=dark] #deck>h2{-webkit-text-stroke-color:var(--ink)}
-:root[data-theme=dark] #deck>.back,:root[data-theme=dark] #deck>.thm,:root[data-theme=dark] #deck nav button{background:var(--btn);color:var(--fg);border:2px solid var(--edge);box-shadow:0 3px 0 var(--drop)}
-:root[data-theme=dark] .qcard{background:radial-gradient(circle,var(--grid) 1.5px,transparent 2px) 0 0/11px 11px,var(--panel);color:var(--fg);border:3px solid var(--line);box-shadow:0 6px 0 var(--drop)}
-:root[data-theme=dark] .qcard.top{border-color:var(--ok)}
-:root[data-theme=dark] .qcard::after{display:none}
-:root[data-theme=dark] .qcard header{color:var(--ink)}
-:root[data-theme=dark] .qcard .pic{border-color:var(--line);background:var(--card)}
-:root[data-theme=dark] .qcard.locked .pic{filter:grayscale(1) brightness(.55)}
-:root[data-theme=dark] #deck .qcard button{background:var(--go);color:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--drop)}
-:root[data-theme=dark] #deck .qcard button:disabled{background:var(--btn);color:var(--mute);border-color:var(--line);opacity:1}
-:root[data-theme=dark] #deck .dots i.on{background:var(--ok)}
-
-/* ---- comic level cards ---- */
-.qcard{--paper:#fffdf4;--txt:#0b0f0c;gap:0;padding:calc(var(--h)*.03);background:radial-gradient(#0b0f0c1f 1.3px,transparent 1.8px) 0 0/9px 9px,var(--paper);border:4px solid #0b0f0c;border-radius:14px;box-shadow:7px 8px 0 #0b0f0c}
-:root[data-theme=dark] .qcard,:root[data-theme=dark] .qcard.top{--paper:#141b16;--txt:#fff;background:radial-gradient(#ffffff17 1.3px,transparent 1.8px) 0 0/9px 9px,var(--paper);color:var(--txt);border:4px solid var(--tone);box-shadow:0 0 0 4px #0b0f0c,8px 10px 0 4px #000}
-.qcard::after,:root[data-theme=dark] .qcard::after{display:none}
-/* level number: a starburst sticker on the corner */
-.qcard header{position:absolute;z-index:3;top:-6cqh;right:-7cqw;width:27cqh;height:27cqh;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:none;rotate:11deg;font:400 6cqh/1 Lz,sans-serif;color:#0b0f0c;filter:drop-shadow(3px 4px 0 #0b0f0c)}
-.qcard header::before,.qcard header::after{content:'';position:absolute;inset:0;background:#0b0f0c;clip-path:polygon(50% 0,61% 14%,78% 6%,80% 24%,98% 25%,89% 41%,100% 55%,84% 62%,88% 80%,70% 78%,62% 96%,50% 84%,38% 96%,30% 78%,12% 80%,16% 62%,0 55%,11% 41%,2% 25%,20% 24%,22% 6%,39% 14%)}
-.qcard header::after{inset:5px;background:#ffe934}
-.qcard header span{position:relative;z-index:1;width:min-content;text-align:center}
-/* art panel: slanted comic frame with rays and halftone */
-.qcard .pic,:root[data-theme=dark] .qcard .pic{border:0;border-radius:6px;background:#0b0f0c;isolation:isolate;clip-path:polygon(0 0,100% 0,100% 91%,0 100%)}
-.qcard .pic::before{content:'';position:absolute;inset:4px;z-index:-1;clip-path:polygon(0 0,100% 0,100% 90.8%,0 100%);background:radial-gradient(#0b0f0c40 2px,transparent 2.6px) 0 0/10px 10px,repeating-conic-gradient(from 4deg at 50% 62%,#ffffff70 0 6deg,transparent 6deg 15deg),var(--tone)}
-/* title: tilted caption over the panel edge */
-.qcard h3{position:relative;z-index:2;margin:-4cqh -1cqw 0;padding:1.2cqh 3cqw;rotate:-2.5deg;font-size:7cqh;line-height:1.3;color:#fff;-webkit-text-stroke:6px #0b0f0c;paint-order:stroke fill;text-shadow:3px 4px 0 #0b0f0c}
-/* description: a plain comic caption box */
-.qcard p{position:relative;align-self:stretch;margin:2.5cqh 0 3cqh;padding:1.6cqh 3cqw;background:#fff;color:#0b0f0c;border:3px solid #0b0f0c;border-radius:5px;font-weight:700;box-shadow:3px 4px 0 #0b0f0c}
-#deck .qcard button,:root[data-theme=dark] #deck .qcard button{background:var(--tone);color:#0b0f0c;border:4px solid #0b0f0c;border-radius:10px;font:400 6.4cqh/1.5 Lz,sans-serif;box-shadow:4px 5px 0 #0b0f0c;padding:0}
-.qcard.locked .pic,:root[data-theme=dark] .qcard.locked .pic{filter:grayscale(1) brightness(.75)}
-#deck .qcard button:disabled,:root[data-theme=dark] #deck .qcard button:disabled{background:repeating-linear-gradient(-45deg,#ffe934 0 12px,#f2c200 12px 24px);color:#0b0f0c;border-color:#0b0f0c;opacity:.85}

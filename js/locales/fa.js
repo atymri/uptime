@@ -388,7 +388,7 @@ export const fa = {
   "ui.endlessDesc": "ترافیک هی بیشتر می‌شه.<br>چقدر دووم میاری؟",
   "ui.storyMode": "داستانی",
   "ui.storyDesc": "از یه سرور ساده شروع کن<br>و قدم‌به‌قدم یاد بگیر.",
-  "ui.back": "← برگشت",
+  "ui.back": "برگشت",
   "ui.levels": "مرحله‌ها",
   "ui.level": "مرحله",
   "ui.soon": "🔒 به‌زودی",

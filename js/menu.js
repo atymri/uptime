@@ -66,7 +66,7 @@ function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${t('ui.ba
  <nav><button data-step="-1" aria-label="previous">‹</button><div class="dots">${LEVELS.map(()=>'<i></i>').join('')}</div><button data-step="1" aria-label="next">›</button></nav>`;
  for(const e of deck.querySelectorAll('[data-k]'))pic(e,e.dataset.k);place()}
 function place(){const mid=Math.round(deckAt);deck.querySelectorAll('.qcard').forEach((e,i)=>{const d=i-deckAt,a=Math.abs(d);e.style.zIndex=50-Math.round(a*5);
-  e.style.transform=`translate(${d*78}%,${a*a*10}px) rotate(${d*6}deg) scale(${1-a*.08})`;
+  const sg=lang=='fa'?-1:1;e.style.transform=`translate(${d*62*sg}%,${a*a*8}px) rotate(${d*4*sg}deg) scale(${1-a*.06})`;
   e.style.opacity=clamp(3-a,0,1);e.style.pointerEvents=a>2.5?'none':'';e.inert=a>2.5;
   e.classList.toggle('top',i==mid)});
  deck.querySelectorAll('.dots i').forEach((e,i)=>e.classList.toggle('on',i==mid));
@@ -98,10 +98,10 @@ export {LEVELS,OPEN,botSVG,city,closeDeck,deck,deckAt,dragging,focusMode,home,ho
 // side effects (listeners, DOM inserts) run once from main, in original script order
 export function initMenu(){
 document.addEventListener('pointerdown',e=>{swiped=false;if(!deck||deck.hidden||e.button||!e.target.closest('#deck')||e.target.closest('nav,.back,.thm'))return;
- const c=deck.querySelector('.qcard');swipe={x:e.clientX,at:deckAt,unit:c.offsetWidth*.78,id:e.pointerId}});
+ const c=deck.querySelector('.qcard');swipe={x:e.clientX,at:deckAt,unit:c.offsetWidth*.62,id:e.pointerId}});
 document.addEventListener('pointermove',e=>{if(!swipe||e.pointerId!=swipe.id)return;const dx=e.clientX-swipe.x;
  if(!swiped){if(Math.abs(dx)<8)return;swiped=true;dragging(true)}
- deckAt=clamp(swipe.at-dx/swipe.unit,-.3,LEVELS.length-.7);place()});
+ deckAt=clamp(swipe.at-(lang=='fa'?-1:1)*dx/swipe.unit,-.3,LEVELS.length-.7);place()});
 document.addEventListener('pointerup',swipeEnd);
 document.addEventListener('pointercancel',swipeEnd);
 window.addEventListener('click',e=>{if(swiped&&e.target.closest&&e.target.closest('#deck')){swiped=false;e.stopPropagation();e.preventDefault()}},true);
@@ -115,6 +115,6 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.clos
  else if(q('#deck')){if(q('.back'))return openHome();if(q('.thm')){$('theme').click();return}const s=q('[data-step]'),l=q('[data-level]'),c=q('.qcard:not(.top)');if(c){deckAt=+c.dataset.i;place()}else if(s)step(+s.dataset.step);else if(l)storyStart(+l.dataset.level)}});
 document.addEventListener('keydown',e=>{
  if(home&&!home.hidden){if(e.key=='ArrowLeft')setFocus('endless');else if(e.key=='ArrowRight')setFocus('story');else if(e.key=='Escape')setFocus(null);else if(e.key=='Enter'&&focusMode){e.preventDefault();startMode(focusMode)}}
- else if(deck&&!deck.hidden){if(e.key=='ArrowLeft')step(-1);else if(e.key=='ArrowRight')step(1);else if(e.key=='Escape')openHome()}});
+ else if(deck&&!deck.hidden){const sg=lang=='fa'?-1:1;if(e.key=='ArrowLeft')step(-sg);else if(e.key=='ArrowRight')step(sg);else if(e.key=='Escape')openHome()}});
 $('homebtn').onclick=()=>{closeMenu();openHome()};
 }

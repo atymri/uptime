@@ -403,7 +403,7 @@ export const en = {
   "ui.endlessDesc": "Traffic keeps growing.<br>How long can you last?",
   "ui.storyMode": "Story",
   "ui.storyDesc": "Start with one server<br>and learn step by step.",
-  "ui.back": "← Back",
+  "ui.back": "Back",
   "ui.levels": "Levels",
   "ui.level": "Level",
   "ui.soon": "🔒 Soon",
