@@ -25,7 +25,7 @@
 @media (hover:hover) and (pointer:fine) and (min-height:521px){
 .game{flex-direction:row}
 .game #dock{order:-1;width:var(--dock-w,176px);flex-direction:column;overflow:hidden auto;gap:18px;padding:18px 6px 10px;border:0;border-inline-end:3px solid var(--ok)}.game #dock.off{display:none}
-.cat{padding:12px 4px 4px;border-radius:12px}.cat>div{display:grid;grid-template-columns:1fr 1fr;gap:4px}.cat>div:has(>:only-child){grid-template-columns:1fr}.cat>div:has(>:only-child) .card canvas{width:68px;height:68px}.cat>div:has(>:only-child) .card{font-size:12px;line-height:15px;padding:6px 4px}
+.cat{padding:12px 4px 4px;border-radius:12px}.cat>div{display:grid;grid-template-columns:1fr 1fr;gap:4px}.cat>div:has(>:only-child){grid-template-columns:1fr}.cat>div:has(>:only-child) .card{display:grid;grid-template-columns:58px 1fr;column-gap:8px;align-items:center;text-align:start;font-size:12px;line-height:15px;padding:6px 8px}.cat>div:has(>:only-child) .card canvas{width:58px;height:58px;grid-row:span 2}.cat>div:has(>:only-child) .card b{justify-self:start}
 .card{padding:3px 2px 4px;gap:2px;font-size:11px;line-height:13px}.card canvas{width:48px;height:48px}.card b{font-size:10px;line-height:12px;padding:0 4px}
 }
 

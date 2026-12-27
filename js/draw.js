@@ -90,9 +90,12 @@ function draw(dt){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio
  g.globalAlpha=.5;for(let x=(view.x%gs+gs)%gs;x<w;x+=gs)for(let y=(view.y%gs+gs)%gs;y<h;y+=gs){g.beginPath();g.arc(x,y,1.6,0,7);g.fill()}g.globalAlpha=1;
  g.translate(view.x,view.y);g.scale(s,s);
  // the scene is one comic panel: ink frame + hard offset shadow around the map
- {const xs=Object.values(N).map(p=>p[0]),ys=Object.values(N).map(p=>p[1]),x0=Math.min(...xs)-88,y0=Math.min(...ys)-84,x1=Math.max(...xs)+88,y1=Math.max(...ys)+104;
-  g.fillStyle=ink;g.beginPath();g.roundRect(x0+7,y0+9,x1-x0,y1-y0,18);g.fill();
-  g.globalAlpha=.45;g.fillStyle=T.pipeIn;g.beginPath();g.roundRect(x0,y0,x1-x0,y1-y0,18);g.fill();g.globalAlpha=1;
+ {const xs=Object.values(N).map(p=>p[0]),ys=Object.values(N).map(p=>p[1]),x0=Math.min(...xs)-82,y0=Math.min(...ys)-72,x1=Math.max(...xs)+82,y1=Math.max(...ys)+90;
+  g.save();g.shadowColor=ink;g.shadowOffsetX=6;g.shadowOffsetY=8;g.fillStyle=T.pipeIn;
+  g.beginPath();g.roundRect(x0,y0,x1-x0,y1-y0,18);g.fill();g.restore();
+  g.save();g.beginPath();g.roundRect(x0,y0,x1-x0,y1-y0,18);g.clip();g.fillStyle=T.grid;
+  for(let x=Math.ceil(x0/32)*32;x<x1;x+=32)g.fillRect(x,y0,1,y1-y0);
+  for(let y=Math.ceil(y0/32)*32;y<y1;y+=32)g.fillRect(x0,y,x1-x0,1);g.restore();
   g.strokeStyle=T.pipe;g.lineWidth=3;g.beginPath();g.roundRect(x0,y0,x1-x0,y1-y0,18);g.stroke()}
  const A=Object.keys(N).filter(k=>/^a\d/.test(k)).map(k=>N[k]),xs=A.map(p=>p[0]),my=A.reduce((a,p)=>a+p[1],0)/A.length,Q={...N,CL:[Math.min(...xs)-64,my],CR:[Math.max(...xs)+64,my]},E=edges(N);
  let f=hov||(sel?pick:null);if(!N[f]||MODS[f])f=null;

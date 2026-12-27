@@ -129,7 +129,7 @@
 #rotate{position:fixed;inset:0;z-index:30;display:none;place-items:center;overflow:auto;padding:24px;text-align:center;background:radial-gradient(circle,var(--grid) 1.5px,transparent 2px) 0 0/11px 11px,var(--bg)}
 @media (orientation:portrait) and (pointer:coarse) and (max-width:700px){#rotate{display:grid}}
 .intro{position:relative;width:min(340px,92vw);margin:auto;text-align:center}
-.intro .burst{position:absolute;top:-4px;inset-inline-start:-4px;z-index:2}
+.intro .burst{position:absolute;top:2px;inset-inline-end:14px;z-index:2}
 .intro .burst i{width:58px;height:58px;font-size:15px}
 .intro .strip{gap:10px;margin-bottom:12px}
 .intro .pn{padding:8px 10px}
