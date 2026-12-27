@@ -12,7 +12,11 @@ import {storyOn} from './story.js';
 function setLog(h){$('log').innerHTML=h+`<button class="logx" aria-label="${t('ui.close')}">✕</button>`}
 function brief(){const w=wave(),n=Object.keys(U).filter(k=>U[k].unlock===S.wave+1).map(k=>partName(k));setLog(t('log.wave',S.wave+1,w.name)+(n.length?`<br><b>${t('log.unlocked')}</b> ${n.join(', ')}`:''))}
 
-function panel(){const card=(k,i)=>{const cost=price(k,S.L[k]),sizeLock=S.mode==1&&k=='v',lock=!unlocked(k)||sizeLock,max=!lock&&cost==null,badge=k=='v'?t('size.'+Math.min(S.L.v,5)):S.L[k]?'lvl'+nd(S.L[k]):'';return`<button class="card${lock?' lock':''}${max?' max':''}" style="--i:${i}" data-buy="${k}" title="${partDesc(k)}">${badge?`<span class="lv">${badge}</span>`:''}<canvas width="80" height="80"></canvas><span>${partName(k)}</span><b>${sizeLock?ICONS.lock+t('ui.locked'):lock?ICONS.lock+t('ui.lockedWave',U[k].unlock):max?'MAX':ICONS.coin+nd(fmt(cost))}</b></button>`};
+// cards already shown in the dock: only a card not in here (first entry, or a
+// part that just unlocked) gets the spawn animation; panel() rebuilds the dock
+// on every click/buy, so without this the entrance replayed each time
+const seenCards=new Set();
+function panel(){const card=(k,i)=>{const cost=price(k,S.L[k]),sizeLock=S.mode==1&&k=='v',lock=!unlocked(k)||sizeLock,max=!lock&&cost==null,badge=k=='v'?t('size.'+Math.min(S.L.v,5)):S.L[k]?'lvl'+nd(S.L[k]):'',fresh=!seenCards.has(k);seenCards.add(k);return`<button class="card${lock?' lock':''}${max?' max':''}${fresh?' in':''}" style="--i:${i}" data-buy="${k}" title="${partDesc(k)}">${badge?`<span class="lv">${badge}</span>`:''}<canvas width="80" height="80"></canvas><span>${partName(k)}</span><b>${sizeLock?ICONS.lock+t('ui.locked'):lock?ICONS.lock+t('ui.lockedWave',U[k].unlock):max?'MAX':ICONS.coin+nd(fmt(cost))}</b></button>`};
  $('dock').innerHTML=CATS.map(c=>({...c,parts:c.parts.filter(unlocked)})).filter(c=>c.parts.length).map(({name:n,color:col,parts:ks})=>`<div class="cat" style="flex:${ks.length} 0 auto;--c:${col}"><span>${t(n)}</span><div>${ks.map((k,i)=>card(k,i)).join('')}</div></div>`).join('');
  for(const b of $('dock').querySelectorAll('[data-buy]'))icon(b.querySelector('canvas'),b.dataset.buy);
  $('side').style.display=sel?'block':'none';if(sel)$('side').innerHTML=`<strong>${infoName(selK)}</strong><p class="what">${infoText(selK)}</p><p id="live"></p>${sel=='app'?uslChart():''}`+(GROUP[sel]||[]).map(k=>S.L[k]?`<button data-rm="${k}">${ICONS.trash} ${t('ui.remove',partName(k),fmt(refund(k)))}</button>`:'').join('')+(sel=='users'||sel[0]=='x'?'':`<p class="tip">${sel=='app'||sel=='db'?t('ui.whyFirst'):''}${t('ui.whyRightClick')}</p>`);hud()}
@@ -73,7 +77,7 @@ const hitAt=p=>Object.entries(nodes()).find(([,q])=>Math.hypot(q[0]-p[0],q[1]-p[
 
 
 
-function ready(){am=null;cam={z:1,x:0,y:0};setPaused(true);setSel(null);S.P=[];$('start').style.display='block';$('start').textContent=t('ui.start');setPause();panel()}
+function ready(){am=null;cam={z:1,x:0,y:0};setPaused(true);setSel(null);S.P=[];$('start').style.display='block';$('start').textContent=t('ui.start');setPause();seenCards.clear();panel()}
 
 
 
