@@ -10,7 +10,7 @@ import {ICONS} from './icons.js';
 import {storyOn} from './story.js';
 /* UI: panels, HUD, buy/remove, drag & drop, menus, resizable sidebar */
 function setLog(h){$('log').innerHTML=h+`<button class="logx" aria-label="${t('ui.close')}">✕</button>`}
-function brief(){const w=wave(),n=Object.keys(U).filter(k=>U[k].unlock===S.wave+1).map(k=>partName(k));setLog(t('log.wave',S.wave+1,w.name,w.tip)+(n.length?`<br><b>${t('log.unlocked')}</b> ${n.join(', ')}`:''))}
+function brief(){const w=wave(),n=Object.keys(U).filter(k=>U[k].unlock===S.wave+1).map(k=>partName(k));setLog(t('log.wave',S.wave+1,w.name)+(n.length?`<br><b>${t('log.unlocked')}</b> ${n.join(', ')}`:''))}
 
 function panel(){const card=(k,i)=>{const cost=price(k,S.L[k]),sizeLock=S.mode==1&&k=='v',lock=!unlocked(k)||sizeLock,max=!lock&&cost==null,badge=k=='v'?t('size.'+Math.min(S.L.v,5)):S.L[k]?'lvl'+nd(S.L[k]):'';return`<button class="card${lock?' lock':''}${max?' max':''}" style="--i:${i}" data-buy="${k}" title="${partDesc(k)}">${badge?`<span class="lv">${badge}</span>`:''}<canvas width="80" height="80"></canvas><span>${partName(k)}</span><b>${sizeLock?ICONS.lock+t('ui.locked'):lock?ICONS.lock+t('ui.lockedWave',U[k].unlock):max?'MAX':ICONS.coin+nd(fmt(cost))}</b></button>`};
  $('dock').innerHTML=CATS.map(c=>({...c,parts:c.parts.filter(unlocked)})).filter(c=>c.parts.length).map(({name:n,color:col,parts:ks})=>`<div class="cat" style="flex:${ks.length} 0 auto;--c:${col}"><span>${t(n)}</span><div>${ks.map((k,i)=>card(k,i)).join('')}</div></div>`).join('');

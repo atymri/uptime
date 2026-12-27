@@ -5,20 +5,20 @@ const THEMES={dark:{bg:'#000',grid:'#191f1b',pipe:'#353d37',wire:['#3f6a4e','#7a
  light:{bg:'#f6f8fa',grid:'#e1e6eb',pipe:'#c9d1d9',wire:['#8fbf9d','#d9bd6c','#dfa47e','#8ab2e4'],pipeIn:'#fff',pad:'#dde8df',padHot:'#ffd7d5',fg:'#1f2328',halo:'#fff',ok:'#1a7f37',bad:'#cf222e',warn:'#bf8700',kind:['#1a7f37','#bf8700','#bc4c00','#0969da']}};
 let theme=document.documentElement.dataset.theme=='light'?'light':'dark',T=THEMES[theme];
 
-const W=[{name:"wave.1.name",rps:20,mix:[7,1,1,1,0],q:1,tip:"wave.1.tip"},
-{name:"wave.2.name",rps:45,mix:[6,1.5,1,1.5,0],q:1,tip:"wave.2.tip"},
-{name:"wave.3.name",rps:50,mix:[6,1.5,1,1.5,0],q:1,tip:"wave.3.tip"},
-{name:"wave.4.name",rps:100,mix:[7.5,.5,1,1,0],q:1,tip:"wave.4.tip"},
-{name:"wave.5.name",rps:100,mix:[3,4.5,.5,2,0],q:1,tip:"wave.5.tip"},
-{name:"wave.6.name",rps:110,mix:[6,1.5,1,1.5,0],q:2,tip:"wave.6.tip"},
-{name:"wave.7.name",rps:130,mix:[4,1.5,.5,1,3],q:1,tip:"wave.7.tip"},
-{name:"wave.8.name",rps:220,mix:[5,2,1,2,.5],q:1,tip:"wave.8.tip"},
-{name:"wave.9.name",rps:300,mix:[4,2,1,2,1],q:1.2,tip:"wave.9.tip"},
-{name:"wave.10.name",rps:320,mix:[4,2,1,2,1],q:1.2,tip:"wave.10.tip"},
-{name:"wave.11.name",rps:340,mix:[4,1.5,1,1.5,2],q:1.25,tip:"wave.11.tip"},
-{name:"wave.12.name",rps:360,mix:[4,2,1,1,2],q:1.25,tip:"wave.12.tip"},
-{name:"wave.13.name",rps:380,mix:[5,2,1,1,1],q:1.3,tip:"wave.13.tip"},
-{name:"wave.14.name",rps:420,mix:[4,2,1.5,1,1.5],q:1.4,tip:"wave.14.tip"}];
+const W=[{name:"wave.1.name",rps:20,mix:[7,1,1,1,0],q:1},
+{name:"wave.2.name",rps:45,mix:[6,1.5,1,1.5,0],q:1},
+{name:"wave.3.name",rps:50,mix:[6,1.5,1,1.5,0],q:1},
+{name:"wave.4.name",rps:100,mix:[7.5,.5,1,1,0],q:1},
+{name:"wave.5.name",rps:100,mix:[3,4.5,.5,2,0],q:1},
+{name:"wave.6.name",rps:110,mix:[6,1.5,1,1.5,0],q:2},
+{name:"wave.7.name",rps:130,mix:[4,1.5,.5,1,3],q:1},
+{name:"wave.8.name",rps:220,mix:[5,2,1,2,.5],q:1},
+{name:"wave.9.name",rps:300,mix:[4,2,1,2,1],q:1.2},
+{name:"wave.10.name",rps:320,mix:[4,2,1,2,1],q:1.2},
+{name:"wave.11.name",rps:340,mix:[4,1.5,1,1.5,2],q:1.25},
+{name:"wave.12.name",rps:360,mix:[4,2,1,1,2],q:1.25},
+{name:"wave.13.name",rps:380,mix:[5,2,1,1,1],q:1.3},
+{name:"wave.14.name",rps:420,mix:[4,2,1.5,1,1.5],q:1.4}];
 // part catalog: name/desc are i18n keys, unlock = wave, prices per level, upkeep per level, x/y = map anchor
 const U={v:{name:"part.v.name",unlock:1,prices:[40,90,200,420,800],upkeep:.15,x:0,y:0,desc:"part.v.desc"},
 h:{name:"part.h.name",unlock:2,prices:[90,140,210,300],upkeep:.25,x:0,y:0,desc:"part.h.desc"},
