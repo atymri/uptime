@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Uptime offline">
+  <!-- Mascot face, offline: grey, crossed eyes, flat mouth. -->
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14" fill="#0d1117" stroke="#0b0f0c" stroke-width="5"/>
+  <path d="M18 22l10 11M28 22L18 33M36 22l10 11M46 22L36 33" stroke="#8b949e" stroke-width="4.6" stroke-linecap="round" fill="none"/>
+  <path d="M25 46h14" stroke="#8b949e" stroke-width="4.2" stroke-linecap="round"/>
+</svg>
