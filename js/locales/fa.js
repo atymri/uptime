@@ -124,6 +124,7 @@ window.LOCALES.fa = {
   "type.search": "جستجو",
   "type.live": "زنده",
   "type.bot": "ربات",
+  "type.analytics": "آنالیتیکس",
 
   "zone.sources": "منبع ترافیک",
   "zone.edge": "ورودی",
