@@ -13,7 +13,7 @@ for(const f of files.filter(f=>!/locales/.test(f))){
 }
 // dynamic families built from prefixes
 for(let i=0;i<=5;i++)used.add('size.'+i);
-for(const w of [1,2,3,4,5,6,7,8,9,10,11,12,13,14]){used.add('wave.'+w+'.name');used.add('wave.'+w+'.tip');}
+for(const w of [1,2,3,4,5,6,7,8,9,10,11,12,13,14]){used.add('wave.'+w+'.name');}
 for(let i=1;i<=7;i++){used.add('level.'+i+'.title');used.add('level.'+i+'.desc')}
 for(const k of ['v','h','lb','cache','db','rep','shard','cdn','q','wk','rl','cb','ex','cp','gz','sb','hc','si','ws','waf']){used.add('part.'+k+'.name');used.add('part.'+k+'.desc');}
 const missEn=[...used].filter(k=>!(k in en)).sort(),missFa=[...used].filter(k=>!(k in fa)).sort();
