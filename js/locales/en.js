@@ -397,6 +397,7 @@ export const en = {
   "ui.clearedDesc": "Your system stays exactly as it is. From here it's Endless mode: traffic never stops. How long can you hold?",
   "ui.prev": "Previous",
   "ui.next": "Next",
+  "ui.close": "Close",
   "ui.play": "Play",
   "ui.startShort": "Start",
   "ui.endless": "Endless",

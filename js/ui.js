@@ -9,7 +9,8 @@ import {LEVEL1} from './levels.js';
 import {ICONS} from './icons.js';
 import {storyOn} from './story.js';
 /* UI: panels, HUD, buy/remove, drag & drop, menus, resizable sidebar */
-function brief(){const w=wave(),n=Object.keys(U).filter(k=>U[k].unlock===S.wave+1).map(k=>partName(k));$('log').innerHTML=t('log.wave',S.wave+1,w.name,w.tip)+(n.length?`<br><b>${t('log.unlocked')}</b> ${n.join(', ')}`:'')}
+function setLog(h){$('log').innerHTML=h+`<button class="logx" aria-label="${t('ui.close')}">✕</button>`}
+function brief(){const w=wave(),n=Object.keys(U).filter(k=>U[k].unlock===S.wave+1).map(k=>partName(k));setLog(t('log.wave',S.wave+1,w.name,w.tip)+(n.length?`<br><b>${t('log.unlocked')}</b> ${n.join(', ')}`:''))}
 
 function panel(){const card=(k,i)=>{const cost=price(k,S.L[k]),sizeLock=S.mode==1&&k=='v',lock=!unlocked(k)||sizeLock,max=!lock&&cost==null,badge=k=='v'?t('size.'+Math.min(S.L.v,5)):S.L[k]?'lvl'+nd(S.L[k]):'';return`<button class="card${lock?' lock':''}${max?' max':''}" style="--i:${i}" data-buy="${k}" title="${partDesc(k)}">${badge?`<span class="lv">${badge}</span>`:''}<canvas width="80" height="80"></canvas><span>${partName(k)}</span><b>${sizeLock?ICONS.lock+t('ui.locked'):lock?ICONS.lock+t('ui.lockedWave',U[k].unlock):max?'MAX':ICONS.coin+nd(fmt(cost))}</b></button>`};
  $('dock').innerHTML=CATS.map(c=>({...c,parts:c.parts.filter(unlocked)})).filter(c=>c.parts.length).map(({name:n,color:col,parts:ks})=>`<div class="cat" style="flex:${ks.length} 0 auto;--c:${col}"><span>${t(n)}</span><div>${ks.map((k,i)=>card(k,i)).join('')}</div></div>`).join('');
@@ -25,10 +26,10 @@ function uslChart(){const a=USL_A*Math.pow(.72,Math.min(3,S.L.cache)),b=USL_B*Ma
  return `<svg class="usl" viewBox="0 0 220 88" role="img" aria-label="${t('live.uslChart')}"><line x1="12" y1="70" x2="208" y2="70" stroke="${T.grid}"/><polyline points="${pts}" fill="none" stroke="${T.ok}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${cx.toFixed(1)}" cy="${Y(eff).toFixed(1)}" r="4" fill="${T.warn}" stroke="${T.halo}" stroke-width="1.5"/><circle cx="${X(Math.min(peak,maxN)).toFixed(1)}" cy="${Y(pv).toFixed(1)}" r="3" fill="${T.bad}"/><text x="12" y="84" fill="${T.fg}" font-size="9">1</text><text x="208" y="84" fill="${T.fg}" font-size="9" text-anchor="end">${maxN}</text><text x="${X(Math.min(peak,maxN)).toFixed(1)}" y="${(Y(pv)-6).toFixed(1)}" fill="${T.bad}" font-size="9" text-anchor="middle">${peak}</text></svg><p class="tip">${t('live.uslLine',n,eff.toFixed(1),peak)}</p>`}
 function remove(k,node){if(!S.L[k])return;am=null;let gain=refund(k);if(k=='lb')while(S.L.hc){gain+=refund('hc');S.L.hc--}if(k=='q'){while(S.L.wk){gain+=refund('wk');S.L.wk--}S.queue=0}
  const pre={h:'a',rep:'r'}[k];if(pre&&node){const n=S.L[k]+(k=='h'),p=[...Array(n)].map((_,i)=>S.pos?.[pre+i]);p.splice(+node.slice(1),1);p.push(undefined);p.forEach((v,i)=>S.pos={...S.pos,[pre+i]:v})}
- S.L[k]--;S.money+=gain;S.spent-=gain;const key={h:'a'+(S.L.h+1),rep:'r'+S.L.rep}[k]||k;delete S.pop[key];delete S.pos?.[key];$('log').innerHTML=t('log.removed',partName(k),gain);panel();if(S.auto)arrange()}
+ S.L[k]--;S.money+=gain;S.spent-=gain;const key={h:'a'+(S.L.h+1),rep:'r'+S.L.rep}[k]||k;delete S.pop[key];delete S.pos?.[key];setLog(t('log.removed',partName(k),gain));panel();if(S.auto)arrange()}
 function sell(n){const k=upg(n);if(S.L[k])return remove(k,n);
  const why={users:t('ui.whyUsers'),app:t('ui.whyApp'),db:t('ui.whyDb'),wk:t('ui.whyWk')}[kind(n)]||'';
- $('log').innerHTML=t('ui.cannotRemove',infoName(kind(n)))+' '+why}
+ setLog(t('ui.cannotRemove',infoName(kind(n)))+' '+why)}
 
 // tidy layout: drop manual positions and go back to the columns
 function arrange(){S.pos={};cam={z:1,x:0,y:0}}
@@ -56,7 +57,7 @@ function livePanel(m){
 function hud(){const m=S.m;if(!m.c)return;
  hudChips();statsBar(m);livePanel(m);
  for(const b of $('dock').querySelectorAll('[data-buy]'))b.disabled=!can(b.dataset.buy)}
-function buy(k,p){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;$('log').innerHTML=t('log.deployed',partName(k),partDesc(k));panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'});$('log').animate([{scale:.92},{scale:1}],{duration:260,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
+function buy(k,p){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;setLog(t('log.deployed',partName(k),partDesc(k)));panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'});$('log').animate([{scale:.92},{scale:1}],{duration:260,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-view.x)/view.s,(e.clientY-r.top-view.y)/view.s]},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gh=$('ghost'),bin=$('trash'),drop=()=>{setDrag(null);gh.style.display=bin.style.display='none'};
 
 
@@ -135,7 +136,18 @@ function act(){const el=$('act'),q=am&&nodes()[am],k=q&&upg(am),u=q&&(am[0]=='a'
  const lv=S.L[u],cost=price(u,lv),[b,x]=el.children,
  txt=t('ui.upgrade',lv,cost==null?t('ui.max'):t('ui.coins',fmt(cost))),t2=t('ui.removeShort');
  el.hidden=false;if(b.textContent!=txt)b.textContent=txt;if(x.textContent!=t2)x.textContent=t2;b.disabled=!can(u);x.disabled=!S.L[k];
- const half=el.offsetWidth/2+4;el.style.left=clamp(view.x+q[0]*view.s,half,cv.clientWidth-half)+'px';el.style.top=Math.max(4,view.y+(q[1]-46)*view.s-el.offsetHeight)+'px'}
+ const half=el.offsetWidth/2+4,W=cv.clientWidth,H=cv.clientHeight,nx=view.x+q[0]*view.s;
+ const above=Math.max(4,view.y+(q[1]-46)*view.s-el.offsetHeight),below=Math.min(H-el.offsetHeight-4,view.y+(q[1]+52)*view.s);
+ // keep the upgrade popup off the info panel and the wave log: try above/below
+ // the node, shifted clear of either box, nearest clean spot wins
+ const stage=cv.parentNode.getBoundingClientRect(),boxes=['side','log'].map(id=>$(id)).filter(e=>e.offsetParent&&e.textContent.trim()).map(e=>{const r=e.getBoundingClientRect();return{x:r.left-stage.left,y:r.top-stage.top,w:r.width,h:r.height}});
+ const hit=(cx,y)=>boxes.some(b=>cx-half<b.x+b.w+6&&cx+half>b.x-6&&y<b.y+b.h+6&&y+el.offsetHeight>b.y-6);
+ const cands=[];
+ for(const y of[above,below])for(const cx of[nx,...boxes.flatMap(b=>[b.x-half-8,b.x+b.w+half+8])]){
+  const c=clamp(cx,half,W-half);if(!hit(c,y))cands.push([Math.abs(c-nx)+Math.abs(y-above),c,y])}
+ cands.sort((a,b)=>a[0]-b[0]);
+ const[,cx,top]=cands[0]||[0,clamp(nx,half,W-half),above];
+ el.style.left=cx+'px';el.style.top=top+'px'}
 
 
 /* ---- desktop: drag the handle between the parts dock and the map to resize it ---- */
@@ -182,10 +194,11 @@ export function setOverRedraw(v){return overRedraw=v}
 // side effects (listeners, DOM inserts) run once from main, in original script order
 export function initUi(){
 $('side').onclick=e=>{const b=e.target.closest('[data-rm]');if(b)remove(b.dataset.rm)};
+$('log').onclick=e=>{if(e.target.closest('.logx'))$('log').innerHTML=''};
 $('dock').onpointerdown=e=>{const b=e.target.closest('[data-buy]');if(b&&!b.disabled){setDrag({k:b.dataset.buy,x:e.clientX,y:e.clientY});e.target.releasePointerCapture(e.pointerId)}};
 $('dock').onclick=e=>{const b=e.target.closest('[data-buy]');if(b&&!e.detail)buy(b.dataset.buy)};
 $('log').parentNode.insertAdjacentHTML('beforeend',`<div id="zoom"><button data-z="1.25" aria-label="${t('ui.zoomIn')}">＋</button><button data-z="0.8" aria-label="${t('ui.zoomOut')}">－</button><button data-z="0">${t('ui.center')}</button><button data-z="arrange" title="${t('ui.arrange')}">${t('ui.arrange')}</button></div>`);
-$('zoom').onclick=e=>{const a=e.target.dataset.z;if(!a)return;if(a=='arrange'){S.auto=true;arrange();$('log').innerHTML='<strong>'+t('ui.arranged')+'</strong> '+t('ui.arrangedDesc');return}if(a==0)cam={z:1,x:0,y:0};else zoom(+a,cv.clientWidth/2,cv.clientHeight/2)};
+$('zoom').onclick=e=>{const a=e.target.dataset.z;if(!a)return;if(a=='arrange'){S.auto=true;arrange();setLog('<strong>'+t('ui.arranged')+'</strong> '+t('ui.arrangedDesc'));return}if(a==0)cam={z:1,x:0,y:0};else zoom(+a,cv.clientWidth/2,cv.clientHeight/2)};
 cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),...local(e))};
 cv.oncontextmenu=e=>{e.preventDefault();drop();if(ptype=='touch')return;const hit=hitAt(pt(e));if(hit)sell(hit[0])};
 cv.onpointerdown=e=>{ptype=e.pointerType;if(e.button)return;ptr.set(e.pointerId,local(e));if(ptr.size>1){drop();return}const p=pt(e),hit=hitAt(p);setDrag({node:hit?.[0],pan:!hit,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY})};
