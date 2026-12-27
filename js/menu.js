@@ -77,7 +77,7 @@ function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${t('ui.ba
  <nav><button data-step="-1" aria-label="previous">‹</button><div class="dots">${LEVELS.map(()=>'<i></i>').join('')}</div><button data-step="1" aria-label="next">›</button></nav>`;
  for(const e of deck.querySelectorAll('[data-k]'))pic(e,e.dataset.k);place()}
 function place(){const mid=Math.round(deckAt);deck.querySelectorAll('.qcard').forEach((e,i)=>{const d=i-deckAt,a=Math.abs(d);e.style.zIndex=50-Math.round(a*5);
-  e.style.transform=`rotate(${d*8}deg) scale(${1-a*.01})`; // gentle arc: big-radius pivot far below the pile, levels always left-to-right, centre never moves
+  e.style.transform=`rotate(${d*6.5}deg) scale(${1-a*.01})`; // gentler arc: bigger-radius pivot farther below the pile keeps the same card spacing, levels always left-to-right, centre never moves
   e.style.opacity=clamp((4-a)*1.5,0,1);e.style.pointerEvents=a>3.5?'none':'';e.inert=a>3.5;
   e.classList.toggle('top',i==mid)});
  deck.querySelectorAll('.dots i').forEach((e,i)=>e.classList.toggle('on',i==mid));
