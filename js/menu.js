@@ -26,20 +26,21 @@ const city=()=>`<div class="city">${[[2,46],[17,72],[36,55],[55,66],[72,48],[87,
 let home=null,deck=null,focusMode=null,deckAt=0,homeBusy=false;
 function layer(id){let e=$(id);if(!e){e=document.createElement('div');e.id=id;e.className='nofix';document.body.appendChild(e)}return e}
 
-function openHome(){closeDeck();if(typeof storyStop=='function')storyStop();paused=true;$('over').style.display='none';
+function setGameInert(v){document.querySelector('.game').inert=v}
+function openHome(){closeDeck();setGameInert(true);if(typeof storyStop=='function')storyStop();paused=true;$('over').style.display='none';
  focusMode=null;homeBusy=false;home=layer('home');home.hidden=false;renderHome()}
 function renderHome(){
  const half=(m,title,text)=>`<section class="half ${m}" data-pick="${m}">${city()}<div class="rays"></div></section>`;
- const info=(m,title,text)=>`<div class="info ${m}" data-pick="${m}" tabindex="0" role="button" aria-label="${title}">${botSVG(m)}<h2>${title}</h2><p>${text}</p><button class="play" data-go="${m}">${L2('بزن بریم','Play')}</button></div>`;
+ const info=(m,title,text)=>`<div class="info ${m}" data-pick="${m}">${botSVG(m)}<h2>${title}</h2><p>${text}</p><button class="play" data-go="${m}">${L2('بزن بریم','Play')}</button></div>`;
  home.className='nofix';
  home.innerHTML=half('endless')+half('story')+'<div class="seam"></div>'
  +info('endless',L2('بی‌پایان','Endless'),L2('ترافیک هی بیشتر می‌شه.<br>چقدر دووم میاری؟','Traffic keeps growing.<br>How long can you last?'))
  +info('story',L2('داستانی','Story'),L2('از یه سرور ساده شروع کن<br>و قدم‌به‌قدم یاد بگیر.','Start with one server<br>and learn step by step.'))
  +`<div class="logo2"><svg viewBox="0 0 64 56"><g fill="#fff" stroke="#0b0f0c" stroke-width="4"><rect x="3" y="4" width="40" height="14" rx="4"/><rect x="3" y="21" width="40" height="14" rx="4"/><rect x="3" y="38" width="40" height="14" rx="4"/><path d="M46 14 62 32H53V52H40V32H31Z" fill="#55ee84"/></g></svg><b>Uptime</b></div><button class="langbtn" data-lang>${t('ui.lang')}</button>`;
  setFocus(focusMode)}
-function setFocus(m){focusMode=m;home.dataset.focus=m||'';for(const b of home.querySelectorAll('.play'))b.tabIndex=b.dataset.go==m?0:-1}
+function setFocus(m){focusMode=m;home.dataset.focus=m||'';for(const b of home.querySelectorAll('.play'))b.tabIndex=0}
 function startMode(m){if(homeBusy)return;homeBusy=true;home.classList.add('leaving',m);
- setTimeout(()=>{if(m=='story'){openDeck();home.hidden=true}else{home.hidden=true;reset(2);sim(.001);ready()}homeBusy=false},520)}
+ setTimeout(()=>{if(m=='story'){openDeck();home.hidden=true}else{home.hidden=true;setGameInert(false);reset(2);sim(.001);ready()}homeBusy=false},520)}
 
 /* ---- story deck ---- */
 const LEVELS=[
@@ -51,7 +52,7 @@ const LEVELS=[
  ['rl','لشکر ربات‌های بیکار','ربات‌ها ریختن سر سایت.','Bots with nothing to do','An army of bots hits your site.'],
  ['shard','دیتابیس جان، نفس بکش','داده‌ها دیگه توی یه دیتابیس جا نمی‌شن.','Breathe, database, breathe','The data no longer fits in one database.']];
 const OPEN=1;
-function openDeck(){deck=layer('deck');deck.hidden=false;deckAt=0;renderDeck(true)}
+function openDeck(){deck=layer('deck');deck.hidden=false;setGameInert(true);deckAt=0;renderDeck(true)}
 function closeDeck(){if(deck)deck.hidden=true}
 const themeLabel=()=>(theme=='dark'?'☀️ ':'🌙 ')+t(theme=='dark'?'ui.light':'ui.dark');
 function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${L2('← برگشت','← Back')}</button><button class="thm">${themeLabel()}</button><h2>${L2('مرحله‌ها','Levels')}</h2><div class="pile">${LEVELS.map(([k,fa,fd,en,ed],i)=>`<article class="qcard c${i%4}${i<OPEN?'':' locked'}${deal?' deal':''}" data-i="${i}" style="--i:${i}">
@@ -87,7 +88,7 @@ document.addEventListener('wheel',e=>{if(!deck||deck.hidden||e.ctrlKey||!e.targe
 
 document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.closest(s);
  if(q('#home')){if(q('[data-lang]'))return;const go=q('.play'),p=q('[data-pick]');
-  if(go&&focusMode==go.dataset.go)return startMode(go.dataset.go);
+  if(go)return startMode(go.dataset.go);
   if(p){const m=p.dataset.pick;return focusMode==m?startMode(m):setFocus(m)}}
  else if(q('#deck')){if(q('.back'))return openHome();if(q('.thm')){$('theme').click();return}const s=q('[data-step]'),l=q('[data-level]'),c=q('.qcard:not(.top)');if(c){deckAt=+c.dataset.i;place()}else if(s)step(+s.dataset.step);else if(l)storyStart(+l.dataset.level)}});
 document.addEventListener('keydown',e=>{

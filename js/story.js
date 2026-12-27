@@ -31,7 +31,7 @@ function follow(){if(!talk)return;const e=$('story'),[,,at,wait]=talk.lines[talk
  if(tall){e.classList.remove('up');e.style.setProperty('--aw',Math.min(780,r.left-24-e.querySelector('.guide').offsetWidth)+'px')}
  talkRaf=requestAnimationFrame(follow);if(wait&&wait())next()}
 
-function storyStart(){closeDeck();storyOn=true;entered=false;reset(0);storySetup();sim(.001);ready();say(LEVEL1.intro,storyResume)}
+function storyStart(){closeDeck();setGameInert(false);storyOn=true;entered=false;reset(0);storySetup();sim(.001);ready();say(LEVEL1.intro,storyResume)}
 function storyStop(){storyOn=false;hideTalk()}
 function storyResume(){paused=false;setPause()}
 // after a new problem the game waits, so the player can think and shop
