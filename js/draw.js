@@ -2,7 +2,7 @@
 // replies travel back as comic speech bubbles with a status
 function reply(x,y,code){const f=code>202?'#ff7b72':code?'#f2cc60':'#5fed83';c.beginPath();c.moveTo(x-4,y+4);c.lineTo(x-7,y+10);c.lineTo(x+2,y+5);c.fillStyle=f;c.fill();c.lineWidth=1.5;c.strokeStyle=ink;c.stroke();box(x,y,code?22:14,code?13:12,f,6,1.5);
  if(code)return text(code,x,y+3,9,ink,f);c.beginPath();c.moveTo(x-3.5,y);c.lineTo(x-1,y+2.5);c.lineTo(x+3.5,y-2.5);c.lineWidth=2;c.lineCap='round';c.strokeStyle=ink;c.stroke()}
-let c=g,drag,view={s:1,x:0,y:0},banner=0,shout='';const ink='#0b0f0c';
+let c=g,drag,view={s:1,x:0,y:0},shout='';const ink='#0b0f0c';
 function box(x,y,w,h,f,r=8,lw=3){c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,r);c.fillStyle=f;c.fill();c.lineWidth=lw;c.strokeStyle=ink;c.stroke()}
 const dot=(x,y,r,f)=>box(x,y,r*2,r*2,f,r);
 function text(s,x,y,n=12,f=T.fg,st=T.halo){s=tr(String(s));c.direction=/[\u0600-\u06ff]/.test(s)?'rtl':'ltr';c.font=lang=='fa'&&n>40?`${n}px Lz`:`600 ${n}px 'Mona Sans',Vz,system-ui`;c.textAlign='center';c.lineWidth=4;c.lineJoin='round';c.strokeStyle=st;c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y)}

@@ -61,7 +61,7 @@ onpointerup=e=>{ptr.delete(e.pointerId);const d=drag;if(!d)return;const hitEl=do
  if(d.pan){if(!d.moved){sel=am=null;panel()}}else if(d.node){if(hitEl==bin&&d.moved)remove(upg(d.node),d.node);else if(!d.moved){sel=group(d.node);selK=kind(d.node);pick=am=d.node;panel()}}else if(!d.moved)buy(d.k);else if(hitEl==cv)buy(d.k,pt(e))};
 onpointercancel=e=>{ptr.delete(e.pointerId);drop()};
 function ready(){am=null;cam={z:1,x:0,y:0};paused=true;sel=null;S.P=[];$('start').style.display='block';$('start').textContent=t('ui.start');setPause();panel()}
-$('start').onclick=()=>{$('start').style.display='none';const go=()=>{paused=false;banner=clock+1.5;setPause();waveBanner()};if(typeof startTour=='function'&&!storyOn&&!tourSeen())startTour(go);else go()};
+$('start').onclick=()=>{$('start').style.display='none';const go=()=>{paused=false;setPause();waveBanner()};if(typeof startTour=='function'&&!storyOn&&!tourSeen())startTour(go);else go()};
 $('pause').onclick=e=>{if($('start').style.display!='none')return;paused=!paused;setPause()};
 $('speed').onclick=e=>{speed=speed%4?speed*2:1;e.target.textContent=t('ui.speed',speed)};
 let overRedraw=null;
@@ -107,7 +107,7 @@ const paint=th=>{theme=th;T=THEMES[th];document.documentElement.dataset.theme=th
 paint(theme);$('theme').onclick=()=>{const th=theme=='dark'?'light':'dark';paint(th);try{localStorage.setItem('uptime-theme',th)}catch{}const b=document.querySelector('#deck .thm');if(b)b.textContent=themeLabel()};
 // without a saved choice, follow the system theme even when it changes mid-game
 matchMedia('(prefers-color-scheme:light)').addEventListener?.('change',e=>{try{if(localStorage.getItem('uptime-theme'))return}catch{}paint(e.matches?'light':'dark');const b=document.querySelector('#deck .thm');if(b)b.textContent=themeLabel()});
-$('fs').onclick=async()=>{if($('over').style.display!='none'&&$('over').querySelector('.hello')){$('over').style.display='none';paused=false;banner=clock+1.5;setPause();waveBanner()}
+$('fs').onclick=async()=>{if($('over').style.display!='none'&&$('over').querySelector('.hello')){$('over').style.display='none';paused=false;setPause();waveBanner()}
  try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch{$('turn').hidden=false}};
 
 function welcome(){show(`<div class="hh"><canvas class="mascot" width="160" height="160"></canvas><div class="hb"><div class="logo">Uptime</div><span class="bubble">${t('ui.welcome.title')}</span></div></div>
