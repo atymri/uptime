@@ -15,6 +15,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px}
 #set button:hover{background:color-mix(in srgb,var(--line) 40%,transparent)}
 #set button:focus-visible{outline:2px solid var(--ok);outline-offset:-2px}
 #set #theme .lbl{display:inline}
+#set [data-lang],#set [data-sound]{display:flex;align-items:center;gap:6px}
 /* play / pause / restart: square icon buttons, same sticker look as every other button */
 .mctl{width:36px;height:36px;padding:0;display:grid;place-items:center}
 .mctl svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;display:block}

@@ -12,5 +12,7 @@ const ICONS = {
   globe: wrap('<circle cx="12" cy="12" r="9" fill="#8fd0ff"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z" fill="none"/>'),
   home: wrap('<path d="M4 11.5L12 4l8 7.5" fill="none"/><path d="M6.5 9.8V20h11V9.8" fill="#55ee84"/><rect x="10" y="14.5" width="4" height="5.5" fill="#fff"/>'),
   trash: wrap('<path d="M4.5 6.5h15M9.5 6V3.8h5V6M6.5 6.5l1 13.7h9l1-13.7" fill="#ff7b72"/><path d="M10 10.5v6M14 10.5v6" fill="none"/>'),
+  soundOn: wrap('<path d="M4 9.5v5h3.5L13 19V5L7.5 9.5Z" fill="#55ee84"/><path d="M16 9.2a4 4 0 0 1 0 5.6M18.6 6.8a7.4 7.4 0 0 1 0 10.4" fill="none"/>'),
+  soundOff: wrap('<path d="M4 9.5v5h3.5L13 19V5L7.5 9.5Z" fill="#c9d1d9"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none"/>'),
 };
 export { ICONS };

@@ -8,6 +8,7 @@ import {homeLabel,menuLang,themeLabel} from './menu.js';
 import {LEVEL1} from './levels.js';
 import {ICONS} from './icons.js';
 import {storyOn} from './story.js';
+import {sfxBuy,sfxDenied,sfxLose,sfxSell,sfxUnlock,sfxUpgrade,sfxWave,sfxWin,syncSoundButtons} from './sound.js';
 /* UI: panels, HUD, buy/remove, drag & drop, menus, resizable sidebar */
 function setLog(h){$('log').innerHTML=h+`<button class="logx" aria-label="${t('ui.close')}">✕</button>`}
 // no corner popup on buy or wave start (just clutter); the log only carries
@@ -32,10 +33,10 @@ function uslChart(){const a=USL_A*Math.pow(.72,Math.min(3,S.L.cache)),b=USL_B*Ma
  return `<svg class="usl" viewBox="0 0 220 88" role="img" aria-label="${t('live.uslChart')}"><line x1="12" y1="70" x2="208" y2="70" stroke="${T.grid}"/><polyline points="${pts}" fill="none" stroke="${T.ok}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${cx.toFixed(1)}" cy="${Y(eff).toFixed(1)}" r="4" fill="${T.warn}" stroke="${T.halo}" stroke-width="1.5"/><circle cx="${X(Math.min(peak,maxN)).toFixed(1)}" cy="${Y(pv).toFixed(1)}" r="3" fill="${T.bad}"/><text x="12" y="84" fill="${T.fg}" font-size="9">1</text><text x="208" y="84" fill="${T.fg}" font-size="9" text-anchor="end">${maxN}</text><text x="${X(Math.min(peak,maxN)).toFixed(1)}" y="${(Y(pv)-6).toFixed(1)}" fill="${T.bad}" font-size="9" text-anchor="middle">${peak}</text></svg><p class="tip">${t('live.uslLine',n,eff.toFixed(1),peak)}</p>`}
 function remove(k,node){if(!S.L[k])return;am=null;let gain=refund(k);if(k=='lb')while(S.L.hc){gain+=refund('hc');S.L.hc--}if(k=='q'){while(S.L.wk){gain+=refund('wk');S.L.wk--}S.queue=0}
  const pre={h:'a',rep:'r'}[k];if(pre&&node){const n=S.L[k]+(k=='h'),p=[...Array(n)].map((_,i)=>S.pos?.[pre+i]);p.splice(+node.slice(1),1);p.push(undefined);p.forEach((v,i)=>S.pos={...S.pos,[pre+i]:v})}
- S.L[k]--;S.money+=gain;S.spent-=gain;const key={h:'a'+(S.L.h+1),rep:'r'+S.L.rep}[k]||k;delete S.pop[key];delete S.pos?.[key];setLog(t('log.removed',partName(k),gain));panel();if(S.auto)arrange()}
+ S.L[k]--;S.money+=gain;S.spent-=gain;const key={h:'a'+(S.L.h+1),rep:'r'+S.L.rep}[k]||k;delete S.pop[key];delete S.pos?.[key];setLog(t('log.removed',partName(k),gain));sfxSell();panel();if(S.auto)arrange()}
 function sell(n){const k=upg(n);if(S.L[k])return remove(k,n);
  const why={users:t('ui.whyUsers'),app:t('ui.whyApp'),db:t('ui.whyDb'),wk:t('ui.whyWk')}[kind(n)]||'';
- setLog(t('ui.cannotRemove',infoName(kind(n)))+' '+why)}
+ sfxDenied();setLog(t('ui.cannotRemove',infoName(kind(n)))+' '+why)}
 
 // tidy layout: drop manual positions and go back to the columns
 function arrange(){S.pos={};cam={z:1,x:0,y:0}}
@@ -63,7 +64,7 @@ function livePanel(m){
 function hud(){const m=S.m;if(!m.c)return;
  hudChips();statsBar(m);livePanel(m);
  for(const b of $('dock').querySelectorAll('[data-buy]'))b.disabled=!can(b.dataset.buy)}
-function buy(k,p){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;clearLog();panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
+function buy(k,p,upgrade){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;clearLog();if(upgrade||k=='v'||k=='db')sfxUpgrade();else sfxBuy();panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-view.x)/view.s,(e.clientY-r.top-view.y)/view.s]},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gh=$('ghost'),bin=$('trash'),drop=()=>{setDrag(null);gh.style.display=bin.style.display='none'};
 
 
@@ -86,7 +87,7 @@ function ready(){am=null;cam={z:1,x:0,y:0};setPaused(true);setSel(null);S.P=[];$
 let overRedraw=null;
 let overDismiss=null;function show(h,cls='',redraw=null){overDismiss=null;overRedraw=redraw;setPaused(true);$('start').style.display='none';$('over').style.display='grid';const b=(m,k)=>`<button${S.mode==m?' class="go"':''} data-m="${m}">${t(k)}</button>`;$('over').innerHTML=`<div class="${cls}">${h}<div class="mbtns">${b(0,'ui.modeCampaign')}${b(1,'ui.modeChallenge')}${b(2,'ui.modeEndless')}</div></div>`;for(const el of $('over').querySelectorAll('button[data-m]'))el.style.setProperty('--tilt',(Math.random()*3.4-1.7).toFixed(2)+'deg')}
 const mascot=(el,u)=>{setC(el.getContext('2d'));c.clearRect(0,0,160,160);c.save();c.translate(80,90);c.scale(1.7,1.7);art('a0',u);c.restore();setC(g)};
-function end(win){const m=S.m,why=S.cause||'app',E=win?[200,'end.keptIt','end.keptItBubble','']:
+function end(win){const fresh=!$('over').querySelector('.end'),m=S.m,why=S.cause||'app',E=win?[200,'end.keptIt','end.keptItBubble','']:
 // blame the thing that really ate the error budget (S.cause, tracked by the engine), not just the last frame
 why=='db'?(S.dbDown?[500,'end.http500','end.dbCrashed','end.dbCrashedHint']:[500,'end.http500','end.dbDrowning','end.dbDrowningHint']):
 why=='conn'?[500,'end.http500','end.tooManyConnections','end.tooManyConnectionsHint']:
@@ -96,11 +97,11 @@ why=='slow'?[408,'end.http408','end.slowTail','end.slowTailHint']:
 S.down?[502,'end.http502','end.serverDied','end.serverDiedHint']:
 m.cpu>=.95?(S.L.lb?[502,'end.http502','end.serversGaveUp','end.serversGaveUpHint']:[504,'end.http504','end.waited','end.waitedHint']):
 [503,'end.http503','end.fellOver','end.fellOverHint'];
- show(`<span class="bubble">${t(E[2])}</span><canvas class="mascot" width="160" height="160"></canvas><div class="e503">${E[0]}</div><h2>${t(E[1])}</h2><div><span class="stk">${t('end.requestsServed',fmt(S.served))}</span><span class="stk">${t('end.waveN',S.wave+1)}</span></div>${E[3]?`<p class="hint">${t(E[3])}</p>`:''}`,'end'+(win?' win':''),()=>end(win));mascot($('over').querySelector('.mascot'),win?0:2)}
+ show(`<span class="bubble">${t(E[2])}</span><canvas class="mascot" width="160" height="160"></canvas><div class="e503">${E[0]}</div><h2>${t(E[1])}</h2><div><span class="stk">${t('end.requestsServed',fmt(S.served))}</span><span class="stk">${t('end.waveN',S.wave+1)}</span></div>${E[3]?`<p class="hint">${t(E[3])}</p>`:''}`,'end'+(win?' win':''),()=>end(win));mascot($('over').querySelector('.mascot'),win?0:2);if(fresh)(win?sfxWin:sfxLose)()}
 const pic=(el,k)=>{setC(el.getContext('2d'));c.clearRect(0,0,160,160);c.save();c.translate(80,92);c.scale(2,2);art(k);c.restore();setC(g)};
 // every new wave brings new parts: pause and show what they are
 let newsPage=0,newsDir=0;
-function news(){const ks=Object.keys(U).filter(k=>U[k].unlock===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length||!S.wave)return;newsPage=0;newsDir=0;newsDraw()}
+function news(){const ks=Object.keys(U).filter(k=>U[k].unlock===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length||!S.wave)return false;newsPage=0;newsDir=0;sfxUnlock();newsDraw();return true}
 // one new part per page, with arrows + dots; arrows mirror in Persian (RTL)
 function newsDraw(){const ks=Object.keys(U).filter(k=>U[k].unlock===S.wave+1&&!(S.mode==1&&k=='v'));if(!ks.length)return;
  overRedraw=newsDraw;setPaused(true);setPause();$('over').style.display='grid';
@@ -216,7 +217,7 @@ window.onpointermove=e=>{if(!drag&&e.pointerType=='mouse')setHov(e.target==cv?hi
 window.onpointerup=e=>{ptr.delete(e.pointerId);const d=drag;if(!d)return;const hitEl=document.elementFromPoint(e.clientX,e.clientY);drop();
  if(d.pan){if(!d.moved){setSel(am=null);panel()}}else if(d.node){if(hitEl==bin&&d.moved)remove(upg(d.node),d.node);else if(!d.moved){setSel(group(d.node));setSelK(kind(d.node));setPick(am=d.node);panel()}}else if(!d.moved)buy(d.k);else if(hitEl==cv)buy(d.k,pt(e))};
 window.onpointercancel=e=>{ptr.delete(e.pointerId);drop()};
-$('start').onclick=()=>{$('start').style.display='none';const go=()=>{setPaused(false);setPause();waveBanner()};if(typeof startTour=='function'&&!storyOn&&!tourSeen())startTour(go);else go()};
+$('start').onclick=()=>{$('start').style.display='none';const go=()=>{setPaused(false);setPause();sfxWave();waveBanner()};if(typeof startTour=='function'&&!storyOn&&!tourSeen())startTour(go);else go()};
 $('pause').onclick=e=>{if($('start').style.display!='none')return;setPaused(!paused);setPause()};
 $('speed').onclick=e=>{setSpeed(speed%4?speed*2:1);e.target.textContent=t('ui.speed',speed)};
 $('over').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(b&&!b.disabled)newsGo(+b.dataset.np)});
@@ -229,13 +230,13 @@ $('over').onclick=e=>{if(e.target===$('over')&&overDismiss)return overDismiss();
 paint(theme);
 $('theme').onclick=()=>{const th=theme=='dark'?'light':'dark';paint(th);try{localStorage.setItem('uptime-theme',th)}catch{}const b=document.querySelector('#deck .thm');if(b)b.innerHTML=themeLabel()};
 matchMedia('(prefers-color-scheme:light)').addEventListener?.('change',e=>{try{if(localStorage.getItem('uptime-theme'))return}catch{}paint(e.matches?'light':'dark');const b=document.querySelector('#deck .thm');if(b)b.innerHTML=themeLabel()});
-$('fs').onclick=async()=>{if($('over').style.display!='none'&&$('over').querySelector('.hello')){$('over').style.display='none';setPaused(false);setPause();waveBanner()}
+$('fs').onclick=async()=>{sfxWave();if($('over').style.display!='none'&&$('over').querySelector('.hello')){$('over').style.display='none';setPaused(false);setPause();waveBanner()}
  try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch{$('turn').hidden=false}};
 $('gear').onclick=()=>{const open=$('set').hidden;$('set').hidden=!open;$('gear').setAttribute('aria-expanded',String(open))};
 document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')closeMenu()});
 $('set').addEventListener('click',e=>{if(e.target.closest('button'))closeMenu()});
-$('act').onclick=e=>{if(!am)return;const[b,x]=$('act').children;if(e.target==b){buy(am[0]=='a'?'v':upg(am));act()}else if(e.target==x)sell(am)};
+$('act').onclick=e=>{if(!am)return;const[b,x]=$('act').children;if(e.target==b){buy(am[0]=='a'?'v':upg(am),null,true);act()}else if(e.target==x)sell(am)};
 (()=>{
  const KEY='uptime-dock-w';
  const setW=w=>{w=Math.round(Math.max(132,Math.min(340,w)));document.documentElement.style.setProperty('--dock-w',w+'px');try{localStorage.setItem(KEY,w)}catch{}};
@@ -264,5 +265,5 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&overDismiss)overDism
 $('rst').onclick=startOverAsk;
 document.addEventListener('click',e=>{if(e.target.closest('[data-lang]'))setTimeout(()=>{setPause();rstTip()})});
 setPause();
-setOnLangChanged(()=>{menuLang();homeLabel();paint(theme);panel();hud();setPause();rstTip();staticText();if(overRedraw)overRedraw()});
+setOnLangChanged(()=>{menuLang();homeLabel();paint(theme);panel();hud();setPause();rstTip();staticText();syncSoundButtons();if(overRedraw)overRedraw()});
 }

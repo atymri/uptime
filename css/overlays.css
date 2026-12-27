@@ -134,7 +134,8 @@
 .intro .strip{gap:10px;margin-bottom:12px}
 .intro .pn{padding:8px 10px}
 .intro .pn canvas{width:52px;height:52px}
-.intro [data-lang]{display:inline-flex;align-items:center;gap:6px}
+.intro-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.intro [data-lang],.intro [data-sound]{display:inline-flex;align-items:center;gap:6px}
 .intro .mascot{width:96px;height:96px;background:radial-gradient(circle at 50% 72%,color-mix(in srgb,var(--ok) 30%,transparent),transparent 70%)}
 .intro .logo{display:block}
 .intro .bubble{margin:8px 0 16px}
