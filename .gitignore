@@ -3,3 +3,4 @@
 *.md
 keyless.json
 node_modules/
+!README.md
