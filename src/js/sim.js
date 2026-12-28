@@ -1,7 +1,7 @@
 import {$} from './core.js';
 import {rnd,rngSeed} from './rng.js';
 import {t} from './locale.js';
-import {BLOCK,BOSS_EVERY,BOSS_FROM,BOSSES,ENDLESS_BASE,ENDLESS_FROM,ENDLESS_GROWTH,PH_LEN,S,U,W,WAVE_THEMES,setPaused,setS,setSel,setSelK,appN,nsh,price,newState} from './data.js';
+import {BLOCK,BOSS_EVERY,BOSS_FROM,BOSSES,ENDLESS_BASE,ENDLESS_FROM,ENDLESS_GROWTH,PH_LEN,S,U,W,WAVE_THEMES,breakerOpen,setPaused,setS,setSel,setSelK,appN,nsh,price,newState} from './data.js';
 import {computeStep} from './engine.js';
 import {crashBanner,defPop,setShout,shout,waveBanner} from './draw.js';
 import {bossClear,bossIntro,choiceOverlay,clearLog,clearOverlay,end,hud,news,panel,setAm,setOverRedraw,setPause} from './ui.js';
@@ -71,14 +71,17 @@ function spawn(){const m=S.m,L=S.L,mx=[...m.mix,...m.xs];if(!mx.length||!m.loads
  if(L.lb&&!live)p.push('lb');p.push('a'+i);if(i==S.down?.i||m.down?.includes(i)||rnd()>m.aok)return done(503);
  if(t==3||t==6)return done();
  if(t==5&&L.si&&rnd()*m.us<1){p.push('si');return done()}
- if(t==4&&L.q){p.push('q');done(202);const bp=['q','wk',...(L.cb?['cb']:[]),'db'];return S.P.push({path:bp,turn:bp.length-1,s:0,t,bg:1,code:0,die:0,sp})}
+ if(t==4&&L.q){p.push('q');done(202);const bp=['q','wk',...(L.cb?['cb']:[]),...(S.dbDown||breakerOpen()?[]:['db'])];return S.P.push({path:bp,turn:bp.length-1,s:0,t,bg:1,code:0,die:0,sp})}
  if(t==0&&L.cache){p.push('cache');if(rnd()<m.hit)return done()}
- // the breaker sits in the circuit in front of the database: requests pass
- // through it, and when the database is overloaded it sheds most of the
- // would-be failures right there (engine: sh = bk * .7) instead of letting
- // them hang at the database — the 503 reply travels back from the breaker.
+ // the breaker sits in the circuit in front of the database. When it is open
+ // (database down or overloaded) every request that would fail at the
+ // database is turned back at the breaker itself with a 503 — none of them
+ // travel the broken wire to the database. The engine still prices the shed
+ // share at sh = bk * .7; only where the error returns from changes.
  const fail=S.dbDown?!(t==0&&L.rep):rnd()>m.dok;
- if(L.cb){p.push('cb');if(fail&&rnd()<.7)return done(503)}
+ if(L.cb){p.push('cb');if(fail)return done(503)}
+ // reads survive a dead primary on a replica, so they bypass it entirely
+ if(S.dbDown&&t==0&&L.rep){p.push('r0');return done()}
  p.push('db');const d=['db'];if(t!=1)for(let k=0;k<L.rep;k++)d.push('r'+k);for(let k=1;k<nsh();k++)d.push('s'+k);
  const q=d[rnd()*d.length|0];if(q!='db')p.push(q);done(fail?500:0)}
 

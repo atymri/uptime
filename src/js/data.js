@@ -119,6 +119,10 @@ gz:{name:'info.gz.name',text:'info.gz.text'},
 idx:{name:'info.idx.name',text:'info.idx.text'},
 rg:{name:'info.rg.name',text:'info.rg.text'}};
 const kind=n=>n[0]=='a'?'app':/^r\d/.test(n)?'rep':/^s\d/.test(n)?'shard':n;
+// the breaker trips when the database is down or overloaded past capacity.
+// One definition, so the blade, the label, the wire to the database and the
+// request shedding in spawn() can never disagree about open vs closed.
+const breakerOpen=()=>!!(S?.L.cb&&(S.dbDown||S.m?.udb>1));
 const CATS=[{name:'cat.compute',color:'#5fed83',parts:['v','h','ex','lb']},{name:'cat.data',color:'#79c0ff',parts:['db','cache','rep','cp','shard','si','sb','idx']},{name:'cat.traffic',color:'#f2cc60',parts:['cdn','rl','cb','gz']},{name:'cat.async',color:'#ffa657',parts:['q','wk']}];
 // waves 10-12: new sources, new request types, new parts.
 // EX = search, live, botnet, analytics as a fraction of base rps.
@@ -136,7 +140,7 @@ Object.assign(GROUP,{sb:['sb'],hc:['hc'],si:['si'],ws:['ws'],waf:['waf']});CATS[
 const refund=k=>Math.round(price(k,S.L[k]-1)/2),upg=n=>n[0]=='a'?'h':/^r\d/.test(n)?'rep':/^s\d/.test(n)?'shard':n;
 const partName=k=>t(U[k].name),partDesc=k=>t(U[k].desc),infoName=k=>t(INFO[k].name),infoText=k=>t(INFO[k].text);
 
-export {newState,ATK_GAP,ATK_WIN,BLOCK,BOSS_CEIL,BOSS_EVERY,BOSS_FROM,BOSS_K,BOSSES,CATS,COL,ENDLESS_BASE,ENDLESS_FROM,ENDLESS_GROWTH,EV,EX,GROUP,INFO,PH_LEN,S,T,THEMES,TYPE,U,W,WAVE_THEMES,appN,cap,clock,dbcap,drain,infoName,infoText,kind,last,nsh,partDesc,partName,paused,price,refund,sel,selK,speed,theme,upg};
+export {newState,ATK_GAP,ATK_WIN,BLOCK,BOSS_CEIL,BOSS_EVERY,BOSS_FROM,BOSS_K,BOSSES,CATS,COL,ENDLESS_BASE,ENDLESS_FROM,ENDLESS_GROWTH,EV,EX,GROUP,INFO,PH_LEN,S,T,THEMES,TYPE,U,W,WAVE_THEMES,appN,breakerOpen,cap,clock,dbcap,drain,infoName,infoText,kind,last,nsh,partDesc,partName,paused,price,refund,sel,selK,speed,theme,upg};
 
 // cross-module writes go through setters (imported bindings are read-only)
 export function setS(v){return S=v}

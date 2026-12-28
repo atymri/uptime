@@ -19,7 +19,7 @@ globalThis.requestAnimationFrame = noop;
 globalThis.devicePixelRatio = 1;
 
 const { uslAt } = await import('../src/js/core.js');
-const { price, newState, U, setS } = await import('../src/js/data.js');
+const { price, newState, U, setS, breakerOpen } = await import('../src/js/data.js');
 const { wave, nodes, spawn } = await import('../src/js/sim.js');
 const { LEVEL7, storySetup, storyWave, storyTick } = await import('../src/js/levels.js');
 const { t, setLang, digits } = await import('../src/js/locale.js');
@@ -286,14 +286,40 @@ test('breaker: sits in the circuit before the database and sheds failures there'
   assert.ok(N.cb[0] > N.a0[0] && N.cb[0] < N.db[0], 'breaker between servers and database');
   assert.equal(N.cb[1], N.db[1], 'breaker on the database row, in the wire');
   // database fully overloaded: every request would fail at the db, so the
-  // breaker must turn most of them back at itself with a 503
-  s.m = { mix: [1, 0, 0, 0, 0], xs: [0, 0, 0], loads: [10, 10, 10], p50: 100, aok: 1, dok: 0, hit: 0, admit: 1 };
+  // breaker must turn all of them back at itself with a 503 — none may
+  // travel the broken wire to the database
+  s.m = { mix: [1, 0, 0, 0, 0], xs: [0, 0, 0], loads: [10, 10, 10], p50: 100, aok: 1, dok: 0, hit: 0, admit: 1, udb: 2 };
+  assert.ok(breakerOpen(), 'overloaded database trips the breaker');
   for (let i = 0; i < 200; i++) spawn();
   const shed = s.P.filter(p => p.path[p.path.length - 1] == 'cb');
-  assert.ok(shed.length > 40, 'most failures shed at the breaker, got ' + shed.length);
+  assert.ok(shed.length > 40, 'failures shed at the breaker, got ' + shed.length);
   assert.ok(shed.every(p => p.code == 503), 'shed requests reply 503 from the breaker');
-  for (const p of s.P) {
-    const di = p.path.indexOf('db');
-    if (di >= 0) assert.equal(p.path[di - 1], 'cb', 'no request reaches the db except through the breaker');
-  }
+  assert.ok(!s.P.some(p => p.path.includes('db')), 'no failing request reaches the database');
+});
+
+test('breaker: database down trips it even at low load, nothing reaches the db', () => {
+  const s = newState(0); setS(s);
+  Object.assign(s.L, { h: 2, lb: 1, cache: 1, cb: 1, q: 1 });
+  // database crashed but utilization is low: the breaker must still read
+  // open (blade, label and wire all key off breakerOpen)
+  s.dbDown = { age: 0 };
+  s.m = { mix: [.4, .15, .1, .15, .2], xs: [0, 0, 0], loads: [10, 10, 10], p50: 100, aok: 1, dok: 1, hit: 0, admit: 1, udb: .4 };
+  assert.ok(breakerOpen(), 'dead database trips the breaker');
+  for (let i = 0; i < 500; i++) spawn();
+  assert.ok(!s.P.some(p => p.path.includes('db')), 'no request reaches the dead database, queue jobs included');
+  const shed = s.P.filter(p => !p.bg && p.path[p.path.length - 1] == 'cb');
+  assert.ok(shed.length > 100 && shed.every(p => p.code == 503), 'the 503 comes back from the breaker itself');
+  // healthy again: breaker closes and requests flow to the database
+  s.dbDown = null; s.P = [];
+  s.m = { ...s.m, udb: .5 };
+  assert.ok(!breakerOpen(), 'healthy database closes the breaker');
+  for (let i = 0; i < 200; i++) spawn();
+  assert.ok(s.P.some(p => p.path.includes('db')), 'closed breaker lets requests through');
+  assert.ok(!s.P.some(p => p.code == 503 && p.path[p.path.length - 1] == 'cb'), 'closed breaker sheds nothing');
+  // reads survive a dead primary on a replica, bypassing it entirely
+  Object.assign(s.L, { rep: 1 }); s.dbDown = { age: 0 }; s.P = [];
+  s.m = { ...s.m, mix: [1, 0, 0, 0, 0] };
+  for (let i = 0; i < 100; i++) spawn();
+  assert.ok(s.P.length && s.P.every(p => !p.path.includes('db')), 'replica reads never touch the dead primary');
+  assert.ok(s.P.some(p => p.path.includes('r0') && p.code == 0), 'replica reads succeed');
 });

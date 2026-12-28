@@ -1,6 +1,6 @@
 import {$,cv,g} from './core.js';
 import {_d,digits,lang,t} from './locale.js';
-import {COL,S,T,clock,paused,sel,speed,nsh} from './data.js';
+import {COL,S,T,breakerOpen,clock,paused,sel,speed,nsh} from './data.js';
 import {B,MODS,hov,nodes,pick} from './sim.js';
 import {cam} from './ui.js';
 import {LEVEL1} from './levels.js';
@@ -43,7 +43,7 @@ function art(k,u=0){const badge=s=>{dot(22,-20,11,'#fff');text(s,22,-15,15,'#fff
  if(ART[k])ART[k]();else if(k=='users')for(const[x,y,f,s]of[[-17,0,'#ff7b72','#ffd8b5'],[17,0,'#a2daff','#e8b48a'],[0,10,'#d8b9ff','#f6c99a']]){box(x,y+14,22,22,f,9);dot(x,y-4,11,s);smile(x,y-4)}
  else if(/^(a\d|v|h)/.test(k)){server(u);if(k=='v')mark('up');if(k=='h')mark('plus')}
  else if(/^(db|r|s)/.test(k)&&k!='rl'){cyl(k=='rep'||k[0]=='r'?'#cdeaff':k[0]=='s'?'#d8b9ff':'#79c0ff',u);if(c!=g)k=='db'?mark('up'):k=='rep'||k=='shard'?mark('plus'):0}
- else if(k=='cb'){const o=c==g&&S.m?.udb>1,e=o?'#ff7b72':'#5fed83';box(0,2,54,48,'#f0f6fc',10);dot(0,-14,4.5,e);
+ else if(k=='cb'){const o=c==g&&breakerOpen(),e=o?'#ff7b72':'#5fed83';box(0,2,54,48,'#f0f6fc',10);dot(0,-14,4.5,e);
   // a plain circuit switch in the wire: closed, the blade joins the two
   // terminals and requests pass; open (tripped), the blade swings up and
   // the gap is visible — requests bounce back from here.
@@ -67,7 +67,7 @@ function node(k,x,y){if(MODS[k]){g.save();g.translate(x,y);g.scale(.55,.55);art(
  g.translate(u>1?Math.sin(clock*40)*2:0,Math.sin(clock*2.5+x)*2);g.scale(z,z);art(k,u||0);g.restore();
  if(u>1)for(let i=0;i<3;i++){const t=(clock+i/3)%1;g.globalAlpha=1-t;dot(x+i*14-14,y-42-t*24,4+t*5,'#c9d1d9');g.globalAlpha=1}
  if(age<.8&&clock>1)text(t('status.pop'),x+34,y-36-age*14,20,T.warn);
- const name=/^a\d/.test(k)?t('status.server',(+k.slice(1)+1))+' · '+t('size.'+Math.min(S.L.v,5)):/^r\d/.test(k)?t('status.replica')+' '+(+k.slice(1)+1):/^s\d/.test(k)?t('status.shard')+' '+(+k.slice(1)+1)+'/'+nsh():{users:t('status.users'),db:t('status.database'),cache:t('status.cache',S.L.cache),lb:t('status.balancer'),cdn:t('status.cdn'),q:t('status.queue',S.queue|0),wk:t('status.workers',S.L.wk+1),rl:t('status.limiter'),cb:t(m.udb>1?'status.breakerOpen':'status.breakerClosed'),ex:t('status.autoscaler'),cp:t('status.connpool'),gz:t('status.compression'),si:t('status.searchIndex'),ws:t('status.wsGateway'),waf:t('status.firewall'),xapi:t('status.partnerApi'),xmob:t('status.mobileApp'),xbot:t('status.botnet'),sb:t('status.standby'),idx:t('status.index')}[k]||k;
+ const name=/^a\d/.test(k)?t('status.server',(+k.slice(1)+1))+' · '+t('size.'+Math.min(S.L.v,5)):/^r\d/.test(k)?t('status.replica')+' '+(+k.slice(1)+1):/^s\d/.test(k)?t('status.shard')+' '+(+k.slice(1)+1)+'/'+nsh():{users:t('status.users'),db:t('status.database'),cache:t('status.cache',S.L.cache),lb:t('status.balancer'),cdn:t('status.cdn'),q:t('status.queue',S.queue|0),wk:t('status.workers',S.L.wk+1),rl:t('status.limiter'),cb:t(breakerOpen()?'status.breakerOpen':'status.breakerClosed'),ex:t('status.autoscaler'),cp:t('status.connpool'),gz:t('status.compression'),si:t('status.searchIndex'),ws:t('status.wsGateway'),waf:t('status.firewall'),xapi:t('status.partnerApi'),xmob:t('status.mobileApp'),xbot:t('status.botnet'),sb:t('status.standby'),idx:t('status.index')}[k]||k;
  text(dead?t('status.crashed'):u>1?t('status.overloaded'):name,x,y+54,12,u>1?T.bad:T.fg);
  if(u!=null){box(x,y+64,60,8,'#353d37',4);g.fillStyle=u>1?'#ff7b72':u>.8?'#f2cc60':'#5fed83';g.fillRect(x-28,y+62,56*Math.min(1,u),4)}}
 
@@ -117,7 +117,9 @@ function drawWires(E,hot,wire,f,Q,A){
  for(const pass of[false,true])for(const[a,b,k]of[...E].sort((x,y)=>y[2]-x[2])){if(hot([a,b])!=pass)continue;const p=[...wire(a,b)],n=p.length,on=f&&pass;let tip;
   if(a[0]!='C'){const[x,y]=p[0],l=p[1][0]-x,d=Math.sign(l);p[0]=[x+d*Math.min(reach(a,d>0)-2,Math.abs(l)),y]}
   if(b[0]!='C'){const[x,y]=p[n-1],l=x-p[n-2][0],d=Math.sign(l),t=reach(b,d<0)+1.5;if(Math.abs(l)>t+8){tip=[x-d*t,y,d];p[n-1]=[x-d*(t+6),y]}}
-  const off=(S.m.down||[]).some(i=>a=='a'+i||b=='a'+i);g.setLineDash(off?[5,6]:[]);g.globalAlpha=pass?1:.25;g.strokeStyle=g.fillStyle=off?T.bad:on?T.kind[k]:T.wire[k];g.lineWidth=on?3:2;g.beginPath();g.moveTo(...p[0]);
+  // a dead server's wire, and the breaker->database wire while the breaker
+  // is open, both read as a broken connection: red and dashed
+  const off=(S.m.down||[]).some(i=>a=='a'+i||b=='a'+i)||(a=='cb'&&b=='db'&&breakerOpen());g.setLineDash(off?[5,6]:[]);g.globalAlpha=pass?1:.25;g.strokeStyle=g.fillStyle=off?T.bad:on?T.kind[k]:T.wire[k];g.lineWidth=on?3:2;g.beginPath();g.moveTo(...p[0]);
   for(let i=1;i<n-1;i++)g.arcTo(...p[i],...p[i+1],Math.min(12,dist(p[i-1],p[i])/2,dist(p[i],p[i+1])/2));g.lineTo(...p[n-1]);g.stroke();
   if(tip){const[x,y,d]=tip;g.beginPath();g.moveTo(x,y);g.lineTo(x-d*8,y-5);g.lineTo(x-d*8,y+5);g.fill()}}
  g.setLineDash([]);g.globalAlpha=1;if(A.length>1)for(const q of[Q.CL,Q.CR]){g.beginPath();g.arc(...q,4,0,7);g.fillStyle=T.wire[0];g.fill()}
