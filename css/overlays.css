@@ -198,11 +198,11 @@
 .incident .mascot-sticker{position:absolute;z-index:5;inset-inline-start:48px;bottom:-18px;width:min(260px,26vw);rotate:2.2deg;filter:drop-shadow(8px 8px 0 rgba(0,0,0,.45));pointer-events:none;animation:stickerIn .5s .08s cubic-bezier(.3,1.6,.5,1) both}
 .fa .incident .mascot-sticker{rotate:-2.2deg}
 .incident .mascot-sticker svg{display:block;width:100%;height:auto}
-.incident .opts{position:absolute;z-index:6;inset-inline-end:48px;bottom:48px;width:min(460px,42vw);height:320px;margin:0}
+.incident .opts{position:absolute;z-index:6;inset-inline-end:48px;bottom:44px;width:min(460px,42vw);height:332px;margin:0}
 #over>.incident .opts .opt{position:absolute;display:flex;align-items:center;gap:12px;max-width:100%;margin:0;padding:12px 28px;border:5px solid #0b0f0c;color:#0b0f0c;box-shadow:7px 7px 0 rgba(0,0,0,.5);font:800 26px/1.25 'Mona Sans',Vz,sans-serif;text-align:start;white-space:normal;cursor:pointer;transition:translate .12s,scale .12s,box-shadow .12s,background .12s,filter .12s;animation:stickerIn .45s cubic-bezier(.3,1.6,.5,1) both}
 .fa #over>.incident .opts .opt{font-family:Lz,sans-serif;font-weight:400;font-size:30px;padding:12px 30px 18px}
 #over>.incident .opts .opt:nth-child(1){top:0;inset-inline-start:24px;background:#79c0ff;rotate:-2.2deg;border-start-start-radius:14px;border-start-end-radius:44px;border-end-end-radius:14px;border-end-start-radius:44px;animation-delay:.16s}
-#over>.incident .opts .opt:nth-child(2){top:112px;inset-inline-end:0;background:#fff3d6;rotate:1.8deg;border-start-start-radius:44px;border-start-end-radius:14px;border-end-end-radius:44px;border-end-start-radius:14px;animation-delay:.24s}
+#over>.incident .opts .opt:nth-child(2){top:116px;inset-inline-end:0;background:#fff3d6;rotate:1.8deg;border-start-start-radius:44px;border-start-end-radius:14px;border-end-end-radius:44px;border-end-start-radius:14px;animation-delay:.24s}
 #over>.incident .opts .opt:nth-child(3){bottom:0;inset-inline-start:64px;background:#ffb3ab;rotate:-1.2deg;border-radius:38px;animation-delay:.32s}
 .fa #over>.incident .opts .opt:nth-child(1){rotate:2.2deg}
 .fa #over>.incident .opts .opt:nth-child(2){rotate:-1.8deg}
@@ -215,7 +215,7 @@
 .incident .opt strong{font:inherit}
 /* titles carrying an English term in parentheses step one size down */
 #over>.incident .opts .opt.long{font-size:22px;padding:11px 24px}
-.fa #over>.incident .opts .opt.long{font-size:25px;padding:11px 26px 16px}
+.fa #over>.incident .opts .opt.long{font-size:24px;padding:11px 26px 16px}
 .incident.result .caption .boss-name{font-size:30px}
 .fa .incident.result .caption .boss-name{font-size:34px}
 .incident.result .caption .incident-q{font-size:17.5px}
