@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <a href="https://atymri.github.io/uptime/"><img src="assets/play-button.svg" alt="▶ Play Uptime" width="260"></a>
+</p>
+
+<p align="center">
   <strong>A tower-defense game about keeping a website online.</strong><br>
   The sale starts, the story goes viral, the final kicks off — and everyone shows up at once.
   Buy servers, caches and load balancers before your error budget runs out.
@@ -22,7 +26,7 @@
 </p>
 
 <p align="center">
-  <a href="https://atymri.github.io/uptime/"><img src="assets/play-button.svg" alt="▶ Play Uptime" width="260"></a>
+  <img src="assets/gameplay.gif" alt="Gameplay: wave 22 at 1,219 requests/second — nine servers, cache, replicas and shards holding at 100% uptime" width="880">
 </p>
 
 ## How to play
