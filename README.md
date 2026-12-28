@@ -37,8 +37,9 @@ server and one database, and traffic grows every wave.
 
 ## Modes
 
-**Story** — seven levels, each one a bad day at work. The first is playable now;
-the rest are on the deck, locked, coming soon.
+**Story** — seven levels, each one a bad day at work. The first level and the
+finale are playable now — the finale is a full boss fight. The middle five are
+on the deck, locked, coming soon.
 
 | # | Level | The problem |
 |---|-------|-------------|
@@ -50,18 +51,22 @@ the rest are on the deck, locked, coming soon.
 | 6 | Bots with nothing to do | An army of bots hits your site. |
 | 7 | Breathe, database, breathe | The data no longer fits in one database. |
 
-**Endless** — fourteen waves of growing traffic (20 to 420 requests/second), then it
-keeps going. How long can you last?
+**Endless** — fourteen waves of growing traffic (20 to 420 requests/second), then
+generated waves keep coming and keep growing. From wave 15 you can buy extra
+**regions**: each one raises every capacity ceiling, at the price of more upkeep,
+latency and write traffic. Every fifth wave from 20 is a **boss fight** — a viral
+post, a DDoS, a flash sale, a chaos monkey flapping your servers up and down for
+60 seconds — with incident questions to answer under pressure. How long can you last?
 
 ## The parts
 
-Twenty-one parts unlock over the waves, grouped the way they'd sit in a real system:
+Twenty-two parts unlock over the waves, grouped the way they'd sit in a real system:
 
 - **Compute** — bigger server, extra server, auto-scaler, load balancer,
   WebSocket gateway, health check
 - **Data** — bigger database, cache, read replica, connection pool, shard,
   search index, standby database, database index
-- **Traffic** — CDN, rate limiter, circuit breaker, compression, firewall
+- **Traffic** — CDN, rate limiter, circuit breaker, compression, firewall, region
 - **Async** — message queue, queue worker
 
 Each one does what it does in real life, including the annoying parts: more servers
@@ -114,5 +119,7 @@ assets/         logo and screenshots for this README
 ```
 
 The game is fully bilingual: Persian (RTL, Vazirmatn/Lalezar) and English, switchable
-from every screen, with light and dark themes.
+from every screen, with light and dark themes. Sound is synthesized live with
+WebAudio — effects plus a chiptune loop that speeds up as traffic rises — so there
+are no audio files either.
 
