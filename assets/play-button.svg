@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 96" role="img" aria-label="Play Uptime">
+  <!-- Play button for the README: uptime green, thick ink outline, hard shadow,
+       same comic language as the logo and the in-game start button. -->
+  <rect x="12" y="12" width="320" height="76" rx="18" fill="#0b0f0c"/>
+  <rect x="4" y="4" width="320" height="76" rx="18" fill="#55ee84" stroke="#0b0f0c" stroke-width="6"/>
+  <path d="M102 26l34 16-34 16Z" fill="#0b0f0c" stroke="#0b0f0c" stroke-width="6" stroke-linejoin="round"/>
+  <text x="150" y="58" font-family="'Mona Sans','Segoe UI',Arial,sans-serif" font-size="42" font-weight="900" letter-spacing="-1" fill="#0b0f0c">Play</text>
+</svg>
