@@ -1,5 +1,5 @@
 import {CACHE_SIZE,DBCAP,LB_CAP,USL_A,USL_B,tier} from './core.js';
-import {rndInt,rndPick,rndRange} from './rng.js';
+import {rnd,rndInt,rndPick,rndRange} from './rng.js';
 import {ATK_GAP,ATK_WIN,BLOCK,BOSS_CEIL,BOSS_K,EV,EX,PH_LEN,U,nsh,cap,dbcap,drain,speed} from './data.js';
 import {LEVEL1,LEVEL7} from './levels.js';
 // engine.js: pure simulation step. It mutates the given state object S
@@ -35,7 +35,8 @@ function trafficOf(S, w, L, ev, dt) {
   // incident question; until it is answered the phase mechanic is held back.
   S.T = (S.T || 0) + dt;
   const on = k => !!(S[k] && S.T < S[k].until), bm = on('stun') ? .7 : on('boost') ? 1.5 : 1; // stun: missed attack, boost: blocked one
-  const nPh = w.boss ? w.boss.ph.length : 0, bi = w.boss ? Math.min(nPh - 1, S.t / PH_LEN | 0) : -1,
+  const phLen = w.boss?.phLen || PH_LEN;
+  const nPh = w.boss ? w.boss.ph.length : 0, bi = w.boss ? Math.min(nPh - 1, S.t / phLen | 0) : -1,
     ph = bi >= 0 ? w.boss.ph[bi] : null, chKey = (S.story ? 'story' : S.wave) + ':' + bi;
   if (ph && bi > 0 && dt > 0 && S.chKey !== chKey) { S.chKey = chKey; S.pend = { id: w.boss.id, bi, key: chKey }; ev.push({ type: 'choice', id: w.boss.id, bi }); }
   const mit = S.mit && S.mit.key === chKey ? S.mit.r : null;
@@ -53,7 +54,7 @@ function trafficOf(S, w, L, ev, dt) {
   const blk = fx.has('sig') && S.t % 8 >= 3 ? 0 : BLOCK[L.waf]; // boss: new bot signature, firewall blind
   const bp = Bt * (1 - blk) + (fx.has('mimic') ? .15 * rps : 0);
   const all = rps + Se + Lv, core = R + Wr + A + img + J + Se + Lv;
-  return { rps, R, Wr, A, I, J, img, Se, Lv, Bt, sc, wc, miss, lo, bp, all, core, regM, fx, bm, pd, bi, nPh, chKey };
+  return { rps, R, Wr, A, I, J, img, Se, Lv, Bt, sc, wc, miss, lo, bp, all, core, regM, fx, bm, pd, bi, nPh, phLen, chKey };
 }
 
 // server cluster: finite sizes + USL
@@ -112,6 +113,28 @@ function failuresOf(S, L, w, dt, n, ev, tr) {
       if (tr.fx.has('srvkill') || (tr.fx.has('partkill') && !hit1)) { S.down = { i: rndInt(n), age: 0 }; ev.push({ type: 'crash', what: 'a' }); }
     }
   }
+  // chaos monkey (fx 'flap'): for the whole boss, random servers keep
+  // disconnecting one or a few at a time and reconnecting a few seconds
+  // later. A down server serves nothing (serversOf); a balancer with health
+  // checks reroutes its share onto the survivors, everyone else eats the
+  // dead share as errors. A good incident answer stops the monkey for that
+  // phase (fx is empty then), so the list clears and servers reconnect.
+  if (dt > 0 && tr.fx.has('flap')) {
+    const flap = S.flap || (S.flap = { list: [], next: S.T + 1.5, shoutAt: 0 });
+    flap.list = flap.list.filter(d => d.until > S.T && d.i < n);
+    if (S.T >= flap.next) {
+      flap.next = S.T + rndRange(2, 4);
+      const alive = [...Array(n).keys()].filter(i => !flap.list.some(d => d.i === i));
+      const maxDown = Math.max(1, Math.ceil(n / 3));
+      let want = 1 + (rnd() < .35 ? 1 : 0) + (rnd() < .15 ? 1 : 0);
+      want = Math.min(want, maxDown - flap.list.length, alive.length - 1);
+      for (let j = 0; j < want; j++) {
+        const i = alive.splice(rndInt(alive.length), 1)[0];
+        flap.list.push({ i, since: S.T, until: S.T + rndRange(2.5, 5.5) });
+      }
+      if (want > 0 && S.T >= flap.shoutAt) { ev.push({ type: 'crash', what: 'a' }); flap.shoutAt = S.T + 8; }
+    }
+  } else if (dt > 0 && S.flap?.list.length) S.flap.list = [];
   for (const [at, what] of w.ev || (S.wave < 14 ? EV[S.wave] : []) || [])
     if (S.t < at && S.t + dt >= at) {
       if (what == 'db') S.dbDown = { age: 0 }; else S.down = { i: rndInt(n), age: 0 };
@@ -121,19 +144,32 @@ function failuresOf(S, L, w, dt, n, ev, tr) {
   if (S.dbDown && (S.dbDown.age += dt) > [8, 4, 1.5][L.sb]) S.dbDown = null;
 }
 
-// per-server shares of the admitted load, and how much of it completes
+// per-server shares of the admitted load, and how much of it completes.
+// Down servers (a scripted crash, or the chaos monkey's flapping list) serve
+// nothing: their share only survives if a balancer with health checks (or
+// the story balancer, after a second) reroutes it onto the survivors, who
+// then carry the extra load. Without that, the dead share is lost work.
 function serversOf(S, L, cl, load, admit) {
-  const dx = S.down && S.down.i < cl.n ? S.down.i : -1;
-  // in a story the balancer drops a dead server by itself, after a second
-  const cut = dx >= 0 && cl.n > 1 && L.lb > 0 && (L.hc > 0 && S.down.age >= [0, 3, 1][L.hc] || S.story && S.down.age >= 1);
+  const down = new Map(); // index -> seconds down
+  if (S.down && S.down.i < cl.n) down.set(S.down.i, S.down.age);
+  for (const d of S.flap?.list || []) if (d.i < cl.n) down.set(d.i, Math.max(0, (S.T || 0) - d.since));
+  const dx = down.size ? Math.min(...down.keys()) : -1;
   let shares = [...Array(cl.n)].map((_, i) => i ? (1 - cl.hot) / (cl.n - 1) : cl.hot);
-  if (cut) shares = shares.map((v, i) => i == dx ? 0 : v / (1 - shares[dx]));
+  let cut = false;
+  for (const [i, age] of down) {
+    const rerouted = cl.n > 1 && L.lb > 0 && (L.hc > 0 && age >= [0, 3, 1][L.hc] || S.story && age >= 1);
+    if (!rerouted || !shares[i]) continue;
+    cut = true;
+    const rest = shares.reduce((s, v, j) => down.has(j) ? s : s + v, 0), moved = shares[i];
+    shares[i] = 0;
+    if (rest > 0) shares = shares.map((v, j) => down.has(j) ? v : v + moved * v / rest);
+  }
   const loads = shares.map(s => s * load * admit);
 
-  const done = loads.reduce((s, l, i) => i == dx ? s : s + Math.min(l, cl.el(l) / (1 + .5 * Math.max(0, l / cl.el(l) - 1))), 0);
+  const done = loads.reduce((s, l, i) => down.has(i) ? s : s + Math.min(l, cl.el(l) / (1 + .5 * Math.max(0, l / cl.el(l) - 1))), 0);
   const aok = load * admit ? done / (load * admit) : 1, f = admit * aok;
-  const alive = loads.reduce((t, l, i) => i == dx ? t : t + l, 0);
-  return { dx, cut, loads, done, aok, f, alive };
+  const alive = loads.reduce((t, l, i) => down.has(i) ? t : t + l, 0);
+  return { dx, down: [...down.keys()], cut, loads, done, aok, f, alive };
 }
 
 function queueOf(S, L, dt, f, J, regM = 1) {
@@ -226,7 +262,7 @@ function metricsOf(S, L, w, tr, cl, ca, ad, sv, db, la, allowed) {
     us: tr.sc ? tr.Se / tr.sc : 0, uw: tr.wc ? tr.Lv / tr.wc : 0, xs: [tr.Se / tr.rps, tr.Lv / tr.rps, tr.Bt / tr.rps],
     cpu: Math.min(1, la.ua), mem: Math.min(1, .2 + tr.rps * la.lat / (cl.n * 40000) + S.queue / 600 + (L.idx ? .05 : 0)),
     udb: db.udb, ur: db.ur, wdb: db.uwr, hit: ca.hit, up: la.up, loads: sv.loads, c: cl.c,
-    aok: sv.alive ? sv.done / sv.alive : 0, cut: sv.cut ? sv.dx : null, dok: db.dok, admit: ad.admit,
+    aok: sv.alive ? sv.done / sv.alive : 0, cut: sv.cut ? sv.dx : null, down: sv.down, dok: db.dok, admit: ad.admit,
     mix: w.mix, stale: db.stale, conn: db.conns / db.maxConn, conns: db.conns, maxConn: db.maxConn,
     lb: ad.lbCap ? ad.lbLoad / ad.lbCap : 0, lbCap: ad.lbCap, lbLoad: ad.lbLoad, rg: L.rg || 0, regM: tr.regM,
     boss: w.boss ? { id: w.boss.id, ph: tr.bi, n: tr.nPh } : null, ceil: S.ceil || 0,
@@ -279,7 +315,7 @@ function computeStep(S, dt, waveFn){
   // dt=0 only refreshes S.m for the paused display: it must never end the
   // game or advance the wave, however close either was
   if (dt > 0 && S.hp <= 0) { ev.push({ type: 'lose' }); return ev; }
-  if (dt > 0 && S.t >= (w.boss ? tr.nPh * PH_LEN : 30) && !S.story) { // story levels run on their own clock (levels.js)
+  if (dt > 0 && S.t >= (w.boss ? tr.nPh * tr.phLen : 30) && !S.story) { // story levels run on their own clock (levels.js)
     if (S.wave == 13 && S.mode < 2) { ev.push({ type: 'win' }); return ev; }
     if (w.boss) { // survived a boss: pay out and refill part of the error budget
       S.money += w.boss.reward; S.hp = Math.min(100, S.hp + 20); S.bosses++; S.atk = null; S.atkIn = null;
@@ -288,7 +324,7 @@ function computeStep(S, dt, waveFn){
     S.wave++; S.t = 0; S.money += 45; S.warm = Math.max(S.warm, .6);
     ev.push({ type: 'wave-start', n: S.wave });
   }
-  if (dt > 0 && S.story && w.boss && S.t >= tr.nPh * PH_LEN && !S.bossDone) {
+  if (dt > 0 && S.story && w.boss && S.t >= tr.nPh * tr.phLen && !S.bossDone) {
     S.bossDone = true; S.money += w.boss.reward; S.hp = Math.min(100, S.hp + 20); S.bosses++; S.atk = null;
     ev.push({ type: 'boss-clear', id: w.boss.id, bonus: w.boss.reward });
   }

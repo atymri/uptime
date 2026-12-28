@@ -56,7 +56,7 @@ function art(k,u=0){const badge=s=>{dot(22,-20,11,'#fff');text(s,22,-15,15,'#fff
 function icon(el,k){c=el.getContext('2d');c.clearRect(0,0,80,80);c.save();c.translate(40,46);art(k);c.restore();c=g}
 const group=k=>k[0]=='a'?'app':/^(db|s\d|r\d)/.test(k)?'db':k=='wk'?'q':k;
 function node(k,x,y){if(MODS[k]){g.save();g.translate(x,y);g.scale(.55,.55);art(k);g.restore();text(t({cb:'status.breaker',cp:'status.connpool',ex:'status.autoscaler',gz:'status.compression',hc:'status.health',rg:'status.region'}[k]),x,y+29,11,sel==k?T.ok:T.fg);return}const m=S.m,age=clock-(S.pop[k]??=clock),z=age<.5?.3+age*1.4+Math.sin(age*9)*.15:1;
- const dead=k=='db'?S.dbDown:k=='a'+S.down?.i,u=dead?2:/^a\d/.test(k)?(m.loads?.[+k.slice(1)]||0)/(m.c||50):k=='db'?m.udb||0:/^r\d/.test(k)?Math.min(1.5,(m.lag||0)/2):/^s\d/.test(k)?Math.min(1.5,(m.udb||0)/Math.max(.5,m.skew??1)):k=='si'?m.us||0:k=='ws'?m.uw||0:k=='lb'?m.lb||0:k=='cache'?Math.min(1,(m.warm||0)/2.5):k=='ex'?Math.min(1.5,(m.ex||0)/Math.max(1e-6,Math.min(1,S.L.ex*.2))):null;
+ const dead=k=='db'?S.dbDown:/^a\d/.test(k)&&(S.m.down?.includes(+k.slice(1))||k=='a'+S.down?.i),u=dead?2:/^a\d/.test(k)?(m.loads?.[+k.slice(1)]||0)/(m.c||50):k=='db'?m.udb||0:/^r\d/.test(k)?Math.min(1.5,(m.lag||0)/2):/^s\d/.test(k)?Math.min(1.5,(m.udb||0)/Math.max(.5,m.skew??1)):k=='si'?m.us||0:k=='ws'?m.uw||0:k=='lb'?m.lb||0:k=='cache'?Math.min(1,(m.warm||0)/2.5):k=='ex'?Math.min(1.5,(m.ex||0)/Math.max(1e-6,Math.min(1,S.L.ex*.2))):null;
  g.save();g.translate(x,y);g.beginPath();g.ellipse(0,32,46,13,0,0,7);g.fillStyle=u>1?T.padHot:T.pad;g.fill();g.lineWidth=sel==group(k)?3:2;g.strokeStyle=sel==group(k)?T.ok:T.pipe;g.stroke();
  g.translate(u>1?Math.sin(clock*40)*2:0,Math.sin(clock*2.5+x)*2);g.scale(z,z);art(k,u||0);g.restore();
  if(u>1)for(let i=0;i<3;i++){const t=(clock+i/3)%1;g.globalAlpha=1-t;dot(x+i*14-14,y-42-t*24,4+t*5,'#c9d1d9');g.globalAlpha=1}
@@ -109,7 +109,7 @@ function drawWires(E,hot,wire,f,Q,A){
  for(const pass of[false,true])for(const[a,b,k]of[...E].sort((x,y)=>y[2]-x[2])){if(hot([a,b])!=pass)continue;const p=[...wire(a,b)],n=p.length,on=f&&pass;let tip;
   if(a[0]!='C'){const[x,y]=p[0],l=p[1][0]-x,d=Math.sign(l);p[0]=[x+d*Math.min(reach(a,d>0)-2,Math.abs(l)),y]}
   if(b[0]!='C'){const[x,y]=p[n-1],l=x-p[n-2][0],d=Math.sign(l),t=reach(b,d<0)+1.5;if(Math.abs(l)>t+8){tip=[x-d*t,y,d];p[n-1]=[x-d*(t+6),y]}}
-  const off=S.m.cut!=null&&(a=='a'+S.m.cut||b=='a'+S.m.cut);g.setLineDash(off?[5,6]:[]);g.globalAlpha=pass?1:.25;g.strokeStyle=g.fillStyle=off?T.bad:on?T.kind[k]:T.wire[k];g.lineWidth=on?3:2;g.beginPath();g.moveTo(...p[0]);
+  const off=(S.m.down||[]).some(i=>a=='a'+i||b=='a'+i);g.setLineDash(off?[5,6]:[]);g.globalAlpha=pass?1:.25;g.strokeStyle=g.fillStyle=off?T.bad:on?T.kind[k]:T.wire[k];g.lineWidth=on?3:2;g.beginPath();g.moveTo(...p[0]);
   for(let i=1;i<n-1;i++)g.arcTo(...p[i],...p[i+1],Math.min(12,dist(p[i-1],p[i])/2,dist(p[i],p[i+1])/2));g.lineTo(...p[n-1]);g.stroke();
   if(tip){const[x,y,d]=tip;g.beginPath();g.moveTo(x,y);g.lineTo(x-d*8,y-5);g.lineTo(x-d*8,y+5);g.fill()}}
  g.setLineDash([]);g.globalAlpha=1;if(A.length>1)for(const q of[Q.CL,Q.CR]){g.beginPath();g.arc(...q,4,0,7);g.fillStyle=T.wire[0];g.fill()}

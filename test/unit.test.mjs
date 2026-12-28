@@ -40,7 +40,7 @@ test('price: catalog prices, then undefined past the catalog (except infinite pa
 
 test('newState: every field initialized, campaign starts with a server', () => {
   const s = newState(1);
-  for (const k of ['mode','wave','t','money','spent','hp','served','failed','queue','L','P','pop','pos','m','spawn','ex','warm','latS','auto','down','dbDown','blame','cause','flash','story','open','next','reacted','crashed','hinted','level','T','ceil','ceilPrev','pend','mit','chKey','phKey','partDown','atk','atkIn','atkLast','stun','boost','bosses','blocked','missed','bossDone'])
+  for (const k of ['mode','wave','t','money','spent','hp','served','failed','queue','L','P','pop','pos','m','spawn','ex','warm','latS','auto','down','dbDown','blame','cause','flash','story','open','next','reacted','crashed','hinted','level','T','ceil','ceilPrev','pend','mit','chKey','phKey','partDown','flap','atk','atkIn','atkLast','stun','boost','bosses','blocked','missed','bossDone'])
     assert.ok(k in s, 'missing ' + k);
   assert.equal(s.L.v, 1);
   assert.equal(newState(0).L.v, 0);
@@ -117,6 +117,7 @@ test('boss schedule: five bosses on waves 20-40, then the cycle repeats harder',
   assert.ok(wave(44).rps > wave(19).rps * 2); // lap pressure on top of traffic growth
   assert.equal(wave(19).boss.len, 48);        // 4 phases x 12 s
   assert.equal(wave(29).boss.len, 60);        // flash sale: 5 phases
+  assert.equal(wave(34).boss.len, 60);        // chaos monkey: 4 phases x 15 s
 });
 
 test('incident cards: every answer has a short title and consequence in both languages', () => {
@@ -155,6 +156,50 @@ test('boss fight: incident answers, defence taps, reward on clear', () => {
   assert.equal(s.bosses, 1);
   assert.equal(s.wave, 20);          // rolled into wave 21
   assert.ok(s.hp > 80);              // +20 budget on clear (capped at 100)
+});
+
+test('chaos monkey: servers flap for 60 s, down servers serve nothing, good answer stops it', () => {
+  const s = newState(0); setS(s);
+  Object.assign(s, { wave: 34, t: 0, money: 9000, hp: 100, ceilPrev: 900, ceil: 900 });
+  Object.assign(s.L, { v: 5, h: 11, lb: 3, cache: 3, db: 5, rep: 3, shard: 3, cdn: 1, q: 1, wk: 5,
+    rl: 1, cb: 1, ex: 3, cp: 4, gz: 1, idx: 1, sb: 2, hc: 2, si: 3, ws: 3, waf: 3, rg: 2 });
+  const seen = new Set(); let multi = 0, downSteps = 0, clears = 0;
+  for (let i = 0; i < 30 * 75 && s.wave == 34; i++) {
+    const ev = computeStep(s, 1 / 30, wave);
+    for (const e of ev) {
+      if (e.type == 'choice') resolveChoice(s, 1);       // half a fix: monkey keeps going
+      if (e.type == 'atk') defend(s, e.k);
+      if (e.type == 'boss-clear') clears++;
+      assert.notEqual(e.type, 'lose');
+    }
+    const down = s.m.down || [];
+    down.forEach(i2 => seen.add(i2));
+    if (down.length >= 2) multi++;
+    if (down.length) downSteps++;
+    s.P.length = 0;
+  }
+  assert.equal(clears, 1);                              // survivable with ok answers + defence
+  assert.ok(seen.size >= 6, 'many different servers flapped: ' + seen.size);
+  assert.ok(multi > 0, 'sometimes a few servers are down at once');
+  assert.ok(downSteps > 30 * 10, 'flapping spans the fight, down steps: ' + downSteps);
+  // a down server's share is lost without health checks, rerouted with them
+  const s2 = newState(0); setS(s2);
+  Object.assign(s2, { wave: 34, t: 20, money: 9000, hp: 100, ceilPrev: 400, ceil: 400 });
+  Object.assign(s2.L, { v: 5, h: 11, lb: 3, cache: 3, db: 5, rep: 3, shard: 3, q: 1, wk: 5, cp: 4, rg: 2, hc: 2 });
+  s2.mit = { key: '34:1', r: 'ok' }; s2.chKey = '34:1';
+  s2.flap = { list: [{ i: 3, since: -10, until: 1e9 }], next: 1e9, shoutAt: 1e9 };
+  computeStep(s2, 0, wave);
+  const withHc = s2.m.err, loadWithHc = Math.max(...s2.m.loads);
+  assert.equal(s2.m.loads[3], 0, 'health check: dead server gets no share');
+  s2.L.hc = 0; computeStep(s2, 0, wave);
+  assert.ok(s2.m.loads[3] > 0, 'no health check: share still aimed at the dead server');
+  assert.ok(s2.m.err > withHc, 'no health check: dead share becomes errors');
+  assert.ok(loadWithHc > Math.max(...s2.m.loads), 'health check: survivors carry the extra load');
+  // good answer: monkey stops for that phase and servers reconnect
+  s2.L.hc = 2; s2.mit = { key: '34:1', r: 'good' };
+  computeStep(s2, 1 / 30, wave);
+  assert.deepEqual(s2.flap.list, []);
+  assert.deepEqual(s2.m.down, []);
 });
 
 test('boss incident: wrong answer costs budget and coins, dt=0 asks nothing', () => {

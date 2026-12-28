@@ -455,7 +455,7 @@ export const en = {
   "boss.sale.tip": "Everybody signs in and writes at once, and the database crashes near the end.",
   "boss.sale.prep": "Write capacity matters here. Have a standby database and a queue ready.",
   "boss.chaos.name": "Chaos monkey",
-  "boss.chaos.tip": "A server dies every six seconds. Nothing is safe.",
+  "boss.chaos.tip": "For 60 seconds servers keep disconnecting and reconnecting, one or a few at a time. Nothing is safe.",
   "boss.chaos.prep": "Health checks, a balancer and spare servers keep you alive.",
   "boss.slash.name": "Everything at once",
   "boss.slash.tip": "Search, live streams and bots all peak together on top of a big crowd.",

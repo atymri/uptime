@@ -20,7 +20,7 @@ function wave(n=S.wave){
   const b=(no-BOSS_FROM)/BOSS_EVERY,d=BOSSES[b%BOSSES.length],lap=b/BOSSES.length|0,rps=rps0*d.mult*(1+.05*lap);
   return{name:t('boss.'+d.k+'.name'),tip:t('boss.'+d.k+'.tip'),rps,mix:d.mix.map(x=>x/10),q:d.q,ex:d.ex,
    boss:{ph:d.ph,id:d.k,n:b+1,name:t('boss.'+d.k+'.name'),tip:t('boss.'+d.k+'.tip'),prep:t('boss.'+d.k+'.prep'),
-    reward:Math.round(rps0*.85*(d.ph.length-1)),len:d.ph.length*PH_LEN,qs:d.ph.length-1,lap}}}
+    reward:Math.round(rps0*.85*(d.ph.length-1)),len:d.ph.length*(d.phLen||PH_LEN),phLen:d.phLen||PH_LEN,qs:d.ph.length-1,lap}}}
  const rps=rps0,th=WAVE_THEMES[((n-ENDLESS_FROM)*3+1)%WAVE_THEMES.length];
  // scripted trouble in normal endless waves: a server crash every other wave from 18,
  // a database crash every third from 30
@@ -68,7 +68,7 @@ function spawn(){const m=S.m,L=S.L,mx=[...m.mix,...m.xs];if(!mx.length||!m.loads
  if((t==5||t==7)&&L.waf){p.push('waf');if(t==7&&rnd()<BLOCK[L.waf])return done(403)}
  if(live)p.push('ws');else if(L.rl){p.push('rl');if(rnd()>m.admit)return done(429)}
  let i=0,x=rnd()*m.loads.reduce((a,b)=>a+b,0);while(i<m.loads.length-1&&(x-=m.loads[i])>0)i++;
- if(L.lb&&!live)p.push('lb');p.push('a'+i);if(i==S.down?.i||rnd()>m.aok)return done(503);
+ if(L.lb&&!live)p.push('lb');p.push('a'+i);if(i==S.down?.i||m.down?.includes(i)||rnd()>m.aok)return done(503);
  if(t==3||t==6)return done();
  if(t==5&&L.si&&rnd()*m.us<1){p.push('si');return done()}
  if(t==4&&L.q){p.push('q');done(202);return S.P.push({path:['q','wk','db'],turn:2,s:0,t,bg:1,code:0,die:0,sp})}

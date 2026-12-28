@@ -59,13 +59,15 @@ const WAVE_THEMES=[
 // measured against the player's OWN ceiling (S.ceilPrev, see engine.js), so owning everything
 // is never enough. fx are phase mechanics: stampede (cache dies), hotkey (one shard melts),
 // sig (firewall blind), mimic (bots look human), rowlock (writes halve), dbdown,
-// partkill (a random part dies 10 s), srvkill, api (partner API times out: connections double).
+// partkill (a random part dies 10 s), srvkill, flap (chaos monkey: random servers
+// keep disconnecting and reconnecting), api (partner API times out: connections double).
+// A boss may stretch its phases with phLen (chaos: 4 x 15 s = 60 s of flapping).
 const BOSS_FROM=20,BOSS_EVERY=5;
 const BOSSES=[
  {k:'viral',mult:1.25,mix:[7.5,.8,.7,.5,.5],q:.9,ex:[.15,.1,.1,.1],ph:[{k:1,fx:[]},{k:1.2,fx:['stampede']},{k:1.3,fx:['stampede']},{k:1.45,fx:['stampede','hotkey']}]},
  {k:'ddos', mult:1.1, mix:[5,1,1,2,1],      q:1, ex:[.1,.1,1.1,.1],ph:[{k:.9,fx:[]},{k:1.1,fx:['sig']},{k:1.3,fx:['sig']},{k:1.4,fx:['sig','mimic']}]},
  {k:'sale', mult:1.25,mix:[3.2,2.8,3.2,.6,.2],  q:1.3,ex:[.1,.1,.1,.1],ph:[{k:1,fx:[]},{k:1.2,fx:['rowlock']},{k:1.3,fx:['rowlock']},{k:1.35,fx:['rowlock','dbdown']},{k:1.4,fx:['rowlock','dbdown']}]},
- {k:'chaos',mult:1.15,mix:[4,2,1.5,1.5,1],  q:1.1,ex:[.15,.2,.2,.1],ph:[{k:1.05,fx:['partkill']},{k:1.2,fx:['partkill']},{k:1.3,fx:['partkill']},{k:1.4,fx:['partkill','srvkill']}]},
+ {k:'chaos',mult:1.15,mix:[4,2,1.5,1.5,1],  q:1.1,ex:[.15,.2,.2,.1],phLen:15,ph:[{k:1,fx:['flap']},{k:1.15,fx:['flap']},{k:1.25,fx:['flap']},{k:1.35,fx:['flap']}]},
  {k:'slash',mult:1.3, mix:[4,2,1,2,1],      q:1.2,ex:[.4,.4,.5,.2],ph:[{k:1.05,fx:[]},{k:1.2,fx:['api']},{k:1.3,fx:['api']},{k:1.4,fx:['api','sig']},{k:1.45,fx:['api','sig']}]}];
 // boss attacks: the boss aims at one of your parts; tap it on the map within ATK_WIN real
 // seconds (speed-independent). A new attack comes every ATK_GAP[0]..[1] real seconds after
@@ -93,7 +95,7 @@ function newState(mode){return{
  story:false,open:[],next:0,reacted:0,crashed:false,hinted:false, // story-mode progress
  level:0,         // story level index (0 = first, 6 = final boss)
  T:0,ceil:0,ceilPrev:0, // boss clock, player's sustainable-rps ceiling (last normal wave)
- pend:null,mit:null,chKey:null,phKey:null,partDown:null, // incident question + phase mechanics
+ pend:null,mit:null,chKey:null,phKey:null,partDown:null,flap:null, // incident question + phase mechanics
  atk:null,atkIn:null,atkLast:null,stun:null,boost:null,  // boss attacks on single parts
  bosses:0,blocked:0,missed:0,bossDone:false,
 }}
