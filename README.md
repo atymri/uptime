@@ -45,9 +45,9 @@ server and one database, and traffic grows every wave.
 
 ## Modes
 
-**Story** — seven levels, each one a bad day at work. The first level and the
-finale are playable now — the finale is a full boss fight. The middle five are
-on the deck, locked, coming soon.
+**Story** — seven levels, each one a bad day at work. Only the first level is
+playable now. The other six, including the finale boss fight, are on the deck,
+locked, coming soon.
 
 | # | Level | The problem |
 |---|-------|-------------|

@@ -68,7 +68,7 @@ const LEVELS=[
  ['cb'],
  ['rl'],
  ['shard']];
-const OPEN=[0,6]; // level 1 and the final boss level; 2-6 are still coming soon
+const OPEN=[0]; // only level 1 is open; levels 2-7, including the finale, are coming soon
 function openDeck(){deck=layer('deck');deck.hidden=false;setGameInert(true);deckAt=0;renderDeck(true)}
 function closeDeck(){if(deck)deck.hidden=true}
 const themeLabel=()=>(theme=='dark'?ICONS.sun:ICONS.moon)+t(theme=='dark'?'ui.light':'ui.dark');
