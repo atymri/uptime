@@ -213,6 +213,9 @@
 .incident .oic{flex:none;display:grid;place-items:center;width:30px;height:30px}
 .incident .oic .ic{width:28px;height:28px}
 .incident .opt strong{font:inherit}
+/* titles carrying an English term in parentheses step one size down */
+#over>.incident .opts .opt.long{font-size:22px;padding:11px 24px}
+.fa #over>.incident .opts .opt.long{font-size:25px;padding:11px 26px 16px}
 .incident.result .caption .boss-name{font-size:30px}
 .fa .incident.result .caption .boss-name{font-size:34px}
 .incident.result .caption .incident-q{font-size:17.5px}
@@ -248,6 +251,7 @@
  #over>.incident .opts .opt{font-size:23px;padding:10px 24px;border-width:4px}
  .fa #over>.incident .opts .opt{font-size:27px;padding:10px 26px 15px}
  #over>.incident .opts .opt:nth-child(2){top:100px}
+ #over>.incident .opts .opt.long{font-size:20px}.fa #over>.incident .opts .opt.long{font-size:23px}
  .incident.result .opts{bottom:136px;height:216px}
  .incident.result .opts .opt:nth-child(2){top:78px}
  .incident .verdict{bottom:36px;padding:12px 18px}
@@ -272,6 +276,8 @@
  #over>.incident .opts .opt:nth-child(1){inset-inline-start:22px;border-start-start-radius:12px;border-start-end-radius:36px;border-end-end-radius:12px;border-end-start-radius:36px}
  #over>.incident .opts .opt:nth-child(2){top:66px;border-start-start-radius:36px;border-start-end-radius:12px;border-end-end-radius:36px;border-end-start-radius:12px}
  #over>.incident .opts .opt:nth-child(3){inset-inline-start:60px;border-radius:34px}
+ #over>.incident .opts .opt.long{font-size:18px;padding:6px 18px;gap:8px}
+ .fa #over>.incident .opts .opt.long{font-size:20px;padding:5px 20px 9px}
  .incident .oic{width:24px;height:24px}.incident .oic .ic{width:22px;height:22px}
  .incident.result .caption .boss-name{font-size:22px}
  .fa .incident.result .caption .boss-name{font-size:26px}

@@ -149,8 +149,8 @@ const CHOICE_ICONS={viral:[['cache','server','stop'],['cache','server','restart'
  db7:[['cache','server','restart'],['queue','replica','server'],['copy','move','split'],['promote','switch','timer']]};
 function choiceCard(p,r=-1){const q=p.bi,b=bossNow(),k=r<0?'':['good','ok','bad'][r],base='boss.'+p.id+'.q'+q,question=t(base);
  if(!p.ord)p.ord=[0,1,2].sort(()=>Math.random()-.5);
- const opts=p.ord.map(i=>{const picked=r===i,best=r>=0&&i===0;
-  return `<button data-ch="${i}" class="opt${picked?' selected':''}${best?' correct':''}"${r>=0?' disabled':''} aria-pressed="${picked}" aria-label="${t(base+'.'+i)} — ${t(base+'.'+i+'.d')}" title="${t(base+'.'+i)}"><span class="oic">${ICONS[CHOICE_ICONS[p.id][q-1][i]]}</span><strong>${t(base+'.'+i+'.h')}</strong></button>`}).join('');
+ const opts=p.ord.map(i=>{const picked=r===i,best=r>=0&&i===0,title=t(base+'.'+i+'.h');
+  return `<button data-ch="${i}" class="opt${title.length>26?' long':''}${picked?' selected':''}${best?' correct':''}"${r>=0?' disabled':''} aria-pressed="${picked}" aria-label="${t(base+'.'+i)} — ${t(base+'.'+i+'.d')}" title="${t(base+'.'+i)}"><span class="oic">${ICONS[CHOICE_ICONS[p.id][q-1][i]]}</span><strong>${title}</strong></button>`}).join('');
  const result=r<0?'':`<div class="verdict"><p>${t(base+'.'+r+'.d')}</p><button class="go" data-ok="1">${t('boss.go')}</button></div><span class="stamp stamp-${k}" aria-hidden="true">${t('choice.stamp.'+k)}!</span>`;
  const mood=r<0||k=='bad'?'panic':k=='ok'?'meh':'happy';
  return `<div class="boss choice incident${k?' result '+k:''}"><span class="pop pop1" dir="ltr" aria-hidden="true">POP!</span><span class="pop pop2" dir="ltr" aria-hidden="true">POP!</span><div class="caption${question.length>105?' long':''}"><div class="boss-name">${b?b.name:t('choice.title')}</div><p class="incident-q">${question}</p></div><div class="mascot-sticker" aria-hidden="true">${mascotSticker(mood)}</div><div class="opts">${opts}</div>${result}</div>`}
