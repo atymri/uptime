@@ -134,7 +134,8 @@
 .intro .strip{gap:10px;margin-bottom:12px}
 .intro .pn{padding:8px 10px}
 .intro .pn canvas{width:52px;height:52px}
-.intro [data-lang]{display:inline-flex;align-items:center;gap:6px}
+.intro-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.intro [data-lang],.intro [data-sound]{display:inline-flex;align-items:center;gap:6px}
 .intro .mascot{width:96px;height:96px;background:radial-gradient(circle at 50% 72%,color-mix(in srgb,var(--ok) 30%,transparent),transparent 70%)}
 .intro .logo{display:block}
 .intro .bubble{margin:8px 0 16px}
@@ -158,3 +159,144 @@
 .tcard button.go{color:#fff;background:var(--go)}
 .fa .tcard :is(h3,p,button){font-family:'Mona Sans',Vz,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.tspot,.tcard{animation:none}}
+
+/* boss intro: same news card, red boss colours */
+.news.boss .burst i{background:#ff7b72}
+.news.boss .nt{color:#ff7b72}
+.news.boss .np p:not(.tip){background:#ff7b72}
+
+/* incident stickers, no frame or modal: a tilted yellow caption, the mascot
+   stuck on the scene and three sticker answers at different angles, with
+   POP!s around them. The scene glows red while the question hangs, then
+   green/amber/stronger red with the verdict. Logical inset properties
+   mirror the whole composition between Persian and English; only the tilt
+   signs flip by hand.
+   Scale: one standard step down from the first sticker pass (caption
+   700->540px, mascot 380->260px, answers 40->30px type) on an 8px spacing
+   rhythm with equal 48px screen edges, gentler tilts and a softer glow, so
+   the scene stays visible and the stickers read as stickers, not billboards.
+   One focal point (the caption), answers quieter, POP!s as accents only. */
+@property --glow{syntax:'<color>';inherits:false;initial-value:rgba(255,40,30,.30)}
+@property --glow-edge{syntax:'<color>';inherits:false;initial-value:rgba(160,0,0,.50)}
+#over.incident-bg{--glow:rgba(255,40,30,.30);--glow-edge:rgba(160,0,0,.50);padding:0;background:radial-gradient(ellipse 90% 80% at 50% 45%,transparent 34%,var(--glow) 80%,var(--glow-edge) 100%),rgba(24,2,4,.38);backdrop-filter:brightness(.8) saturate(1.12);transition:--glow .45s ease,--glow-edge .45s ease}
+#over.incident-bg:has(.incident.result.good){--glow:rgba(40,230,110,.26);--glow-edge:rgba(0,120,50,.46)}
+#over.incident-bg:has(.incident.result.ok){--glow:rgba(255,190,60,.28);--glow-edge:rgba(150,90,0,.46)}
+#over.incident-bg:has(.incident.result.bad){--glow:rgba(255,30,20,.42);--glow-edge:rgba(170,0,0,.62)}
+#over>.incident{position:relative;width:100%;height:100%;max-width:none;max-height:none;padding:0;overflow:visible;background:none;border:0;border-radius:0;box-shadow:none;color:#0b0f0c}
+.incident .pop{position:absolute;z-index:4;font-family:Lz,'Mona Sans',sans-serif;color:#ffcf3f;text-shadow:3px 3px 0 #0b0f0c;pointer-events:none;animation:popIn .4s cubic-bezier(.3,1.8,.4,1) both}
+.incident .pop1{right:96px;top:56px;font-size:36px;rotate:8deg}
+.incident .pop2{right:340px;top:120px;font-size:26px;rotate:-7deg;animation-delay:.12s}
+.fa .incident .pop1{right:auto;left:96px;rotate:-8deg}.fa .incident .pop2{right:auto;left:340px;rotate:7deg}
+.incident .caption{position:absolute;z-index:6;inset-inline-start:48px;top:36px;width:min(540px,48vw);padding:16px 24px 18px;background:#ffcf3f;border:5px solid #0b0f0c;box-shadow:8px 8px 0 rgba(0,0,0,.5);rotate:1.4deg;clip-path:polygon(0 3%,98% 0,100% 94%,2% 100%);animation:stickerIn .45s cubic-bezier(.3,1.6,.5,1) both}
+.fa .incident .caption{rotate:-1.4deg}
+.incident .boss-name{font:800 34px/1.1 'Mona Sans',Vz,sans-serif;letter-spacing:-.5px;color:#ff5c52;-webkit-text-stroke:1.6px #0b0f0c;paint-order:stroke fill;text-shadow:3px 3px 0 #0b0f0c}
+.fa .incident .boss-name{font-family:Lz,sans-serif;font-weight:400;font-size:38px;letter-spacing:0}
+.incident-q{margin:6px 0 0;font-size:19px;line-height:1.5;font-weight:900}
+.fa .incident-q{font-size:21px;line-height:1.6}
+.incident .caption.long .incident-q{font-size:18px;line-height:1.46}
+.fa .incident .caption.long .incident-q{font-size:20px;line-height:1.52}
+.incident .mascot-sticker{position:absolute;z-index:5;inset-inline-start:48px;bottom:-18px;width:min(260px,26vw);rotate:2.2deg;filter:drop-shadow(8px 8px 0 rgba(0,0,0,.45));pointer-events:none;animation:stickerIn .5s .08s cubic-bezier(.3,1.6,.5,1) both}
+.fa .incident .mascot-sticker{rotate:-2.2deg}
+.incident .mascot-sticker svg{display:block;width:100%;height:auto}
+.incident .opts{position:absolute;z-index:6;inset-inline-end:48px;bottom:44px;width:min(460px,42vw);height:332px;margin:0}
+#over>.incident .opts .opt{position:absolute;display:flex;align-items:center;gap:12px;max-width:100%;margin:0;padding:12px 28px;border:5px solid #0b0f0c;color:#0b0f0c;box-shadow:7px 7px 0 rgba(0,0,0,.5);font:800 26px/1.25 'Mona Sans',Vz,sans-serif;text-align:start;white-space:normal;cursor:pointer;transition:translate .12s,scale .12s,box-shadow .12s,background .12s,filter .12s;animation:stickerIn .45s cubic-bezier(.3,1.6,.5,1) both}
+.fa #over>.incident .opts .opt{font-family:Lz,sans-serif;font-weight:400;font-size:30px;padding:12px 30px 18px}
+#over>.incident .opts .opt:nth-child(1){top:0;inset-inline-start:24px;background:#79c0ff;rotate:-2.2deg;border-start-start-radius:14px;border-start-end-radius:44px;border-end-end-radius:14px;border-end-start-radius:44px;animation-delay:.16s}
+#over>.incident .opts .opt:nth-child(2){top:116px;inset-inline-end:0;background:#fff3d6;rotate:1.8deg;border-start-start-radius:44px;border-start-end-radius:14px;border-end-end-radius:44px;border-end-start-radius:14px;animation-delay:.24s}
+#over>.incident .opts .opt:nth-child(3){bottom:0;inset-inline-start:64px;background:#ffb3ab;rotate:-1.2deg;border-radius:38px;animation-delay:.32s}
+.fa #over>.incident .opts .opt:nth-child(1){rotate:2.2deg}
+.fa #over>.incident .opts .opt:nth-child(2){rotate:-1.8deg}
+.fa #over>.incident .opts .opt:nth-child(3){rotate:1.2deg}
+#over>.incident .opts .opt:hover:not(:disabled){translate:0 -3px;scale:1.03;box-shadow:9px 10px 0 rgba(0,0,0,.5)}
+#over>.incident .opts .opt:active:not(:disabled){translate:0 3px;scale:.98;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+#over>.incident .opts .opt:focus-visible{outline:4px solid #2f81f7;outline-offset:3px}
+.incident .oic{flex:none;display:grid;place-items:center;width:30px;height:30px}
+.incident .oic .ic{width:28px;height:28px}
+.incident .opt strong{font:inherit}
+/* titles carrying an English term in parentheses step one size down */
+#over>.incident .opts .opt.long{font-size:22px;padding:11px 24px}
+.fa #over>.incident .opts .opt.long{font-size:24px;padding:11px 26px 16px}
+.incident.result .caption .boss-name{font-size:30px}
+.fa .incident.result .caption .boss-name{font-size:34px}
+.incident.result .caption .incident-q{font-size:17.5px}
+.fa .incident.result .caption .incident-q{font-size:19px}
+/* result: same stickers, verdict stamped on, best answer green, the rest
+   greyed out, one line of why with the way onward below the answers */
+.incident.result .opts{bottom:152px;height:240px}
+.incident.result .opts .opt:nth-child(2){top:88px}
+#over>.incident.result .opts .opt{cursor:default;opacity:1;background:#d9d3c1;color:#7a7462;filter:grayscale(.85);animation:none}
+#over>.incident.result .opts .opt.correct{background:#55ee84;color:#0b0f0c;filter:none}
+#over>.incident.result.ok .opts .opt.selected{background:#ffe9a8;color:#0b0f0c;filter:none}
+#over>.incident.result.bad .opts .opt.selected{background:#ffc9c4;color:#0b0f0c;filter:none}
+.incident .verdict{position:absolute;z-index:8;inset-inline-end:48px;bottom:48px;width:min(460px,42vw);display:flex;align-items:center;gap:14px;padding:14px 20px;background:#fff8e6;border:5px solid #0b0f0c;border-radius:20px;box-shadow:7px 7px 0 rgba(0,0,0,.5);rotate:1.2deg;animation:stickerIn .4s cubic-bezier(.3,1.6,.5,1) both}
+.fa .incident .verdict{rotate:-1.2deg}
+.incident .verdict p{margin:0;font-size:16px;line-height:1.55;font-weight:700}
+#over>.incident .verdict button.go{flex:none;margin:0;padding:8px 26px;border:4px solid #0b0f0c;border-radius:12px;background:#55ee84;color:#0b0f0c;font:800 19px/1.3 'Mona Sans',Vz,sans-serif;box-shadow:4px 4px 0 #0b0f0c;cursor:pointer}
+.fa #over>.incident .verdict button.go{font-family:Lz,sans-serif;font-weight:400;font-size:21px;padding:3px 26px 8px}
+#over>.incident .verdict button.go:active{translate:2px 2px;box-shadow:2px 2px 0 #0b0f0c}
+.incident .stamp{position:absolute;z-index:30;inset-inline-end:140px;top:152px;padding:2px 20px 6px;border:5px solid currentColor;border-radius:12px;background:rgba(255,248,230,.94);font:800 30px/1.3 'Mona Sans',Vz,sans-serif;letter-spacing:1px;rotate:9deg;pointer-events:none;animation:stampIn .38s cubic-bezier(.2,2.2,.4,1) .08s both}
+.fa .incident .stamp{font-family:Lz,sans-serif;font-weight:400;font-size:34px;rotate:-9deg}
+.incident .stamp-good{color:#0d7a33}.incident .stamp-ok{color:#b7791f}.incident .stamp-bad{color:#c81e1e}
+@keyframes stickerIn{from{scale:.4;opacity:0}}
+@keyframes popIn{from{scale:0;opacity:0}}
+@keyframes stampIn{from{scale:2.4;opacity:0}60%{opacity:1}}
+/* shorter desktop windows: same stickers, a size down so nothing collides */
+@media(max-height:760px) and (min-height:521px){
+ .incident .caption{top:28px;padding:14px 22px 16px}
+ .incident .boss-name{font-size:30px}.fa .incident .boss-name{font-size:34px}
+ .incident-q{font-size:17.5px}.fa .incident-q{font-size:19.5px}
+ .incident .caption.long .incident-q{font-size:16.5px}.fa .incident .caption.long .incident-q{font-size:18.5px}
+ .incident .mascot-sticker{width:min(220px,24vw)}
+ .incident .opts{bottom:36px;height:288px}
+ #over>.incident .opts .opt{font-size:23px;padding:10px 24px;border-width:4px}
+ .fa #over>.incident .opts .opt{font-size:27px;padding:10px 26px 15px}
+ #over>.incident .opts .opt:nth-child(2){top:100px}
+ #over>.incident .opts .opt.long{font-size:20px}.fa #over>.incident .opts .opt.long{font-size:23px}
+ .incident.result .opts{bottom:136px;height:216px}
+ .incident.result .opts .opt:nth-child(2){top:78px}
+ .incident .verdict{bottom:36px;padding:12px 18px}
+ .incident .stamp{top:128px}
+ .incident .pop1{top:40px;font-size:32px}.incident .pop2{top:96px;font-size:23px}
+}
+/* mobile landscape: same composition a step smaller, answers stay tappable
+   (50px targets) and the longest question still fits the caption */
+@media(max-height:520px){
+ .incident .caption{inset-inline-start:16px;top:10px;width:min(460px,58vw);padding:9px 18px 11px;border-width:4px;box-shadow:6px 6px 0 rgba(0,0,0,.5);rotate:1.2deg}
+ .fa .incident .caption{rotate:-1.2deg}
+ .incident .boss-name{font-size:25px;-webkit-text-stroke-width:1.3px;text-shadow:2px 2px 0 #0b0f0c}
+ .fa .incident .boss-name{font-size:29px}
+ .incident-q{margin-top:3px;font-size:15px;line-height:1.42}
+ .fa .incident-q{font-size:16px;line-height:1.5}
+ .incident .caption.long .incident-q{font-size:14px;line-height:1.4}
+ .fa .incident .caption.long .incident-q{font-size:15px;line-height:1.46}
+ .incident .mascot-sticker{inset-inline-start:18px;bottom:-16px;width:168px;filter:drop-shadow(6px 6px 0 rgba(0,0,0,.45))}
+ .incident .opts{inset-inline-end:16px;bottom:12px;width:min(420px,52vw);height:186px}
+ #over>.incident .opts .opt{min-height:50px;padding:7px 22px;border-width:4px;box-shadow:5px 5px 0 rgba(0,0,0,.5);font-size:21px;gap:10px}
+ .fa #over>.incident .opts .opt{font-size:24px;padding:6px 24px 10px}
+ #over>.incident .opts .opt:nth-child(1){inset-inline-start:22px;border-start-start-radius:12px;border-start-end-radius:36px;border-end-end-radius:12px;border-end-start-radius:36px}
+ #over>.incident .opts .opt:nth-child(2){top:66px;border-start-start-radius:36px;border-start-end-radius:12px;border-end-end-radius:36px;border-end-start-radius:12px}
+ #over>.incident .opts .opt:nth-child(3){inset-inline-start:60px;border-radius:34px}
+ #over>.incident .opts .opt.long{font-size:18px;padding:6px 18px;gap:8px}
+ .fa #over>.incident .opts .opt.long{font-size:20px;padding:5px 20px 9px}
+ .incident .oic{width:24px;height:24px}.incident .oic .ic{width:22px;height:22px}
+ .incident.result .caption .boss-name{font-size:22px}
+ .fa .incident.result .caption .boss-name{font-size:26px}
+ .incident.result .caption .incident-q{font-size:13.5px;line-height:1.4}
+ .fa .incident.result .caption .incident-q{font-size:14px;line-height:1.4}
+ .incident.result .opts{bottom:84px;height:146px}
+ .incident.result .opts .opt:nth-child(2){top:50px}
+ #over>.incident.result .opts .opt{min-height:44px;font-size:19px;padding:5px 20px}
+ .fa #over>.incident.result .opts .opt{font-size:21.5px;padding:4px 22px 8px}
+ .incident.result .verdict{padding:7px 14px}
+ .incident.result .verdict p{font-size:12.5px;line-height:1.42}
+ .incident .verdict{inset-inline-end:16px;bottom:10px;width:min(460px,58vw);gap:12px;padding:8px 16px;border-width:4px;border-radius:16px;box-shadow:5px 5px 0 rgba(0,0,0,.5)}
+ .incident .verdict p{font-size:13.5px;line-height:1.5}
+ #over>.incident .verdict button.go{font-size:17px;padding:5px 20px;border-radius:10px;box-shadow:3px 3px 0 #0b0f0c}
+ .fa #over>.incident .verdict button.go{font-size:19px;padding:2px 20px 6px}
+ .incident .stamp{inset-inline-end:24px;top:58px;padding:0 14px 4px;border-width:4px;border-radius:10px;font-size:24px}
+ .fa .incident .stamp{font-size:27px}
+ .incident .pop1{right:28px;top:20px;font-size:28px;text-shadow:2px 2px 0 #0b0f0c}
+ .incident .pop2{right:210px;top:112px;font-size:20px;text-shadow:2px 2px 0 #0b0f0c}
+ .fa .incident .pop1{right:auto;left:28px}.fa .incident .pop2{right:auto;left:210px}
+}
+@media(prefers-reduced-motion:reduce){.incident .pop,.incident .caption,.incident .mascot-sticker,#over>.incident .opts .opt,.incident .verdict,.incident .stamp{animation:none}#over.incident-bg,#over>.incident .opts .opt{transition:none}}

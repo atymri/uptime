@@ -1,4 +1,5 @@
-import {S,paused,sel,setSel} from './data.js';
+import {PH_LEN,S,U,paused,sel,setSel} from './data.js';
+import {t} from './locale.js';
 import {setPick} from './sim.js';
 import {panel,setAm} from './ui.js';
 import {elRect,nodeRect} from './story.js';
@@ -43,15 +44,48 @@ const LEVEL1={
   ['پولت محدوده، همه‌چی رو نمی‌شه خرید. هر وقت مشکلی پیش اومد بازی وایمیسه تا فکر کنی. <mark>شروع</mark> رو بزن.','Money is tight, you can’t buy everything. When trouble hits, the game waits while you think. Press <mark>Start</mark>.',()=>elRect('#start'),()=>!paused]]
 };
 
+
+/* Level 7, the story finale: the whole level is ONE boss fight. It combines the
+   database mechanics of two endless bosses - Gone viral's cache stampede and
+   hot shard, Flash sale's row locks and database crash - because the level is
+   about data outgrowing a single database: reads, writes, one hot key, then
+   the primary itself. Dialogue (Bit) stays; incidents and defence taps are
+   the boss mechanics from endless mode. */
+const LEVEL7={
+ waves:1,duration:60,money:1800,pay:.5,
+ // a grown-up stack, one region already running: the fight is about the database
+ build:{v:5,h:11,lb:3,cache:3,db:4,rep:2,shard:2,cdn:1,q:1,wk:4,rl:1,cb:1,ex:2,cp:3,gz:1,idx:1,sb:1,hc:1,si:2,ws:2,waf:2,rg:1},
+ ceilPrev:1250, // boss traffic scales from this ceiling, like endless bosses
+ boss:{id:'db7',ph:[{k:1,fx:[]},{k:1.15,fx:['stampede']},{k:1.25,fx:['rowlock']},
+   {k:1.35,fx:['hotkey','rowlock']},{k:1.45,fx:['dbdown','hotkey']}]},
+ wave(){return{name:t('boss.db7.name'),tip:t('boss.db7.tip'),rps:560,mix:[.5,.25,.15,.05,.05],q:1.25,
+  ex:[.15,.1,.1,.1],boss:{...this.boss,name:t('boss.db7.name'),tip:t('boss.db7.tip'),prep:t('boss.db7.prep'),
+   reward:900,len:this.boss.ph.length*PH_LEN,qs:this.boss.ph.length-1,lap:0,n:7}}},
+ intro:[
+  ['رسیدیم به مرحلهٔ آخر. داده‌ها دیگه توی یه <mark>دیتابیس</mark> جا نمی‌شن و امشب قراره نفسش بند بیاد. این مرحله موج عادی نیست؛ یه <mark>باس‌فایت</mark> کامله.','We made it to the final level. The data no longer fits in one <mark>database</mark>, and tonight it will struggle to breathe. This level is not a normal wave; it is one full <mark>boss fight</mark>.',onNode('db')],
+  ['باس پنج فاز داره: کش پاک می‌شه، نوشتن‌ها قفل می‌شن، یه کلید داغ یه شارد رو می‌سوزونه و آخرش دیتابیس اصلی می‌افته. اول هر فاز یه <mark>حادثه</mark> پیش میاد و باید تصمیم درست بگیری.','The boss has five phases: the cache gets wiped, writes lock up, one hot key melts a shard, and finally the primary database falls. Each phase opens with an <mark>incident</mark> and you must make the right call.',onNode('db')],
+  ['وسط فازها باس یه قطعه رو <mark>نشونه می‌گیره</mark>؛ روش بزن تا حمله‌اش دفع بشه. پول هم داری: هرجا قرمز شد، همون‌جا خرج کن. ریجن دوم سقف ظرفیت رو حسابی بالا می‌بره.','Between phases the boss <mark>aims at one part</mark>; tap it to block the attack. You have money too: spend it wherever things turn red. A second region lifts the capacity ceiling a lot.',()=>elRect('#dock')],
+  ['آماده‌ای؟ <mark>شروع</mark> رو بزن و دیتابیس رو سرپا نگه دار.','Ready? Press <mark>Start</mark> and keep the database standing.',()=>elRect('#start'),()=>!paused]]
+};
+
 /* traffic right now: eases from the previous beat to the current one over 5 seconds */
-function storyWave(){const L=LEVEL1,B=L.beats;let i=-1;while(i+1<B.length&&S.t>=B[i+1].at)i++;
+function storyWave(){if(S.level==6)return LEVEL7.wave();const L=LEVEL1,B=L.beats;let i=-1;while(i+1<B.length&&S.t>=B[i+1].at)i++;
  const to=i<0?L.start:B[i],from=i<1?L.start:B[i-1],k=i<0?1:Math.min(1,(S.t-to.at)/5),mix=(a)=>a.mix.map(x=>x/10);
  return{name:'',tip:'',q:1,rps:from.rps+(to.rps-from.rps)*k,mix:mix(to).map((x,j)=>mix(from)[j]+(x-mix(from)[j])*k)}}
 
-function storySetup(){Object.assign(S,{story:true,money:LEVEL1.money,open:[...LEVEL1.open],spent:0,next:0,reacted:0,hinted:false,crashed:false})}
+function storySetup(level=0){
+ if(level==6){Object.assign(S.L,LEVEL7.build);
+  Object.assign(S,{story:true,level:6,money:LEVEL7.money,open:Object.keys(U),spent:0,next:0,reacted:0,
+   hinted:false,crashed:false,ceilPrev:LEVEL7.ceilPrev,ceil:LEVEL7.ceilPrev,bossDone:false});return}
+ Object.assign(S,{story:true,level:0,money:LEVEL1.money,open:[...LEVEL1.open],spent:0,next:0,reacted:0,hinted:false,crashed:false})}
 
 /* what should happen at this moment: at most one event per call */
-function storyTick(){const B=LEVEL1.beats,b=B[S.next],r=B[S.reacted];
+function storyTick(){
+ if(S.level==6){ // the final boss: done when the boss falls (engine sets bossDone)
+  if(S.bossDone||S.t>=LEVEL7.duration)return{type:'done'};
+  if(!S.hinted&&S.hp<45){S.hinted=true;return{type:'hint'}}
+  return null}
+ const B=LEVEL1.beats,b=B[S.next],r=B[S.reacted];
  const c=B[B.length-1];
  if(!S.crashed&&S.t>=c.at){S.crashed=true;S.down={i:0,age:0};return{type:'crash'}}
  if(b&&S.t>=b.talk){S.next++;S.open.push(...b.open||[]);S.money+=b.grant||0;return{type:'talk',beat:b}}
@@ -84,11 +118,17 @@ const storyHint=()=>({db:['سرنخ: گره‌ی کار <mark>دیتابیس</ma
  queue:['سرنخ: صف تندتر پر می‌شه تا خالی. یه <mark>worker</mark> دیگه؟','Hint: the queue fills faster than it empties. Another <mark>worker</mark>?',onPart('wk')]})[S.cause]
  ||['سرنخ: <mark>سرور</mark> از پسِ کار برنمیاد. زورشو بیشتر کن، یا کارشو کم کن.','Hint: the <mark>server</mark> can’t keep up. Give it more power, or less to do.',onNode('a0')];
 
-function storyResult(){const lost=S.failed/Math.max(1,S.served+S.failed),stars=1+(S.hp>=70)+(S.hp>=90&&lost<.04);
+function storyResult(){
+ const lost=S.failed/Math.max(1,S.served+S.failed),stars=1+(S.hp>=70)+(S.hp>=90&&lost<.04);
+ if(S.level==6){const fa=n=>(''+n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),pct=Math.round(lost*100);
+  return{stars,lines:[
+   [`باس آخر شکست خورد! ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>سلامت ${fa(Math.ceil(S.hp))}، درخواستِ ازدست‌رفته ${fa(pct)}٪، حمله‌ی دفع‌شده ${fa(S.blocked)} تا.`,`The final boss is down! ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>Health ${Math.ceil(S.hp)}, requests lost ${pct}%, ${S.blocked} attacks blocked.`],
+   ['چه شد و چرا: کش، قفل نوشتن، کلید داغ و افتادن دیتابیس رو یکی‌یکی رد کردی. داده‌ها حالا بین شاردها و ریجن‌ها پخشن و یه دیتابیس تنها دیگه گلوگاه نیست.','What happened: you survived the cache wipe, the write locks, the hot key and the database crash, one by one. The data now lives across shards and regions, so one database is no longer the bottleneck.']]}}
+
  const fa=n=>(''+n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),pct=Math.round(lost*100),two=S.L.h>0&&S.L.lb>0;
  return{stars,lines:[
   [`حراج تموم شد! ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>سلامت ${fa(Math.ceil(S.hp))}، درخواستِ ازدست‌رفته ${fa(pct)}٪، خرج ${fa(S.spent)} سکه.`,`The sale is over! ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>Health ${Math.ceil(S.hp)}, requests lost ${pct}%, ${S.spent} coins spent.`],
   two?['چه شد و چرا: کار رو بین دو سرور پخش کردی، برای همین سوختنِ یکی سایت رو نخوابوند.','What happened: you split the work across two servers, so losing one didn’t take the site down.']
      :['چه شد و چرا: همه‌چیز روی یه سرور بود، برای همین وقتی سوخت سایت خوابید. دفعه‌ی بعد دو تا + load balancer رو امتحان کن.','What happened: everything ran on one server, so when it died the site did too. Next time try two and a load balancer.']]}}
 
-export {LEVEL1,closeInfo,onNode,onPart,onStat,storyHint,storyReact,storyResult,storySetup,storyTick,storyWave};
+export {LEVEL1,LEVEL7,closeInfo,onNode,onPart,onStat,storyHint,storyReact,storyResult,storySetup,storyTick,storyWave};

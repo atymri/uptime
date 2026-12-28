@@ -5,8 +5,10 @@ import {nodes,reset,sim} from './sim.js';
 import {crashBanner,setShout,view} from './draw.js';
 import {panel,ready,setPause,startOverAsk} from './ui.js';
 import {botSVG,closeDeck,home,layer,openDeck,openHome,setGameInert} from './menu.js';
-import {LEVEL1,storyHint,storyReact,storyResult,storySetup} from './levels.js';
-/* story.js: level dialogue, mascot and spotlight. Only level 1 exists so far. */
+import {LEVEL1,LEVEL7,storyHint,storyReact,storyResult,storySetup} from './levels.js';
+import {sfxClick,sfxCrash,sfxLose,sfxUnlock,sfxWin} from './sound.js';
+/* story.js: level dialogue, mascot and spotlight. Levels 1 and 7 (the final boss) exist so far. */
+let curLevel=0;
 let storyOn=false,talk=null,talkRaf=0,storyWatch=0,entered=false;
 const nodeRect=k=>{const q=nodes()[k];if(!q)return null;const r=cv.getBoundingClientRect(),s=view.s;return{left:r.left+view.x+(q[0]-58)*s,top:r.top+view.y+(q[1]-48)*s,width:116*s,height:122*s}};
 const elRect=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.width?r:null};
@@ -39,18 +41,18 @@ function follow(){if(!talk)return;const e=$('story'),[,,at,wait]=talk.lines[talk
  if(tall){e.classList.remove('up');e.style.setProperty('--aw',Math.min(780,r.left-24-e.querySelector('.guide').offsetWidth)+'px')}
  talkRaf=requestAnimationFrame(follow);if(wait&&wait())next()}
 
-function storyStart(){closeDeck();setGameInert(false);storyOn=true;entered=false;reset(0);storySetup();sim(.001);ready();say(LEVEL1.intro,storyResume)}
+function storyStart(level=0){curLevel=level;closeDeck();setGameInert(false);storyOn=true;entered=false;reset(0);storySetup(level);sim(.001);ready();say(level==6?LEVEL7.intro:LEVEL1.intro,storyResume)}
 function storyStop(){storyOn=false;hideTalk()}
 function storyResume(){setPaused(false);setPause()}
 // after a new problem the game waits, so the player can think and shop
 function storyHold(){setPaused(true);setPause();$('start').style.display='block';$('start').textContent=t('story.continue')}
 function storyEvent(e){
- if(e.type=='crash')return crashBanner(setShout(t('story.serverCrashed')));
- if(e.type=='talk'){panel();return say(e.beat.say,storyHold)}
+ if(e.type=='crash'){sfxCrash();return crashBanner(setShout(t('story.serverCrashed')))}
+ if(e.type=='talk'){if(e.beat.open?.length)sfxUnlock();panel();return say(e.beat.say,storyHold)}
  if(e.type=='react')return say([storyReact(e.beat.id)],storyResume,true);
  if(e.type=='hint')return say([storyHint()],storyHold,true);
  storyEnd(true)}
-function storyEnd(win){setPaused(true);setPause();say(win?storyResult().lines:[['سایت از کار افتاد. اشکالی نداره، دوباره امتحان کنیم.','The site went down. That’s fine, let’s try again.']],()=>{storyStop();if(win){openHome();home.hidden=true;openDeck()}else storyStart()})}
+function storyEnd(win){setPaused(true);setPause();(win?sfxWin:sfxLose)();say(win?storyResult().lines:[['سایت از کار افتاد. اشکالی نداره، دوباره امتحان کنیم.','The site went down. That’s fine, let’s try again.']],()=>{storyStop();if(win){openHome();home.hidden=true;openDeck()}else storyStart(curLevel)})}
 
 
 // while the mascot talks, only the highlighted control can be used
@@ -58,14 +60,14 @@ const inSpot=e=>{const r=talk.lines[talk.i][2]?.();return r&&e.clientX>=r.left-8
 
 
 
-export {elRect,entered,follow,hideTalk,inSpot,next,nodeRect,renderTalk,say,storyEnd,storyEvent,storyHold,storyLayer,storyOn,storyResume,storyStart,storyStop,storyWatch,talk,talkRaf};
+export {curLevel,elRect,entered,follow,hideTalk,inSpot,next,nodeRect,renderTalk,say,storyEnd,storyEvent,storyHold,storyLayer,storyOn,storyResume,storyStart,storyStop,storyWatch,talk,talkRaf};
 
 // side effects (listeners, DOM inserts) run once from main, in original script order
 export function initStory(){
-$('rst').onclick=()=>storyOn?storyStart():startOverAsk();
+$('rst').onclick=()=>storyOn?storyStart(curLevel):startOverAsk();
 for(const type of['pointerdown','click'])window.addEventListener(type,e=>{if(!talk)return;const wait=talk.lines[talk.i][3];
  if(wait&&inSpot(e))return;e.stopPropagation();e.preventDefault();// only the dialogue's own button moves on
- if(type=='click'&&!wait&&e.target.closest?.('[data-next]'))next()},true);
+ if(type=='click'&&!wait&&e.target.closest?.('[data-next]')){sfxClick();next()}},true);
 window.addEventListener('keydown',e=>{if(!talk)return;e.stopPropagation();
  // Enter/Space still work, but only on the focused button
  if(e.key!='Tab'&&!e.target.closest?.('[data-next]'))e.preventDefault()},true);

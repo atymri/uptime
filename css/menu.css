@@ -31,9 +31,10 @@
 .info:focus-visible h2{color:#ffe934}
 .logo2{position:absolute;top:2.5cqh;left:50%;translate:-50% 0;display:flex;align-items:center;gap:14px;pointer-events:none;font-family:Lz,sans-serif}
 .logo2 svg{height:min(9cqh,7cqw)}.logo2 b{font:400 min(10cqh,8cqw)/1 Lz,sans-serif!important;color:#fff;-webkit-text-stroke:9px #0b0f0c;paint-order:stroke fill}
-#home .langbtn{position:absolute;bottom:14px;left:50%;translate:-50% 0;padding:6px 20px;border-radius:99px;border:2px solid #fff4;background:#000b;color:#fff;font:600 13px Vz,system-ui;cursor:pointer}
+.home-actions{position:absolute;bottom:14px;left:50%;translate:-50% 0;display:flex;gap:8px;z-index:5}
+#home .langbtn,#home .soundbtn{padding:6px 20px;border-radius:99px;border:2px solid #fff4;background:#000b;color:#fff;font:600 13px Vz,system-ui;cursor:pointer}
 #home.leaving.story{--cut:-14%}#home.leaving.endless{--cut:114%}
-#home.leaving .info,#home.leaving .logo2,#home.leaving .langbtn{opacity:0;scale:1.3;transition:.4s}
+#home.leaving .info,#home.leaving .logo2,#home.leaving .home-actions{opacity:0;scale:1.3;transition:.4s}
 .bot .body{animation:bob 2.6s ease-in-out infinite}
 .bot .eyes{transform-origin:103px 100px;animation:blink 3.8s infinite}
 .bot .led{animation:led 1.2s steps(2) infinite}
@@ -54,6 +55,7 @@
 #deck .back::before{content:'\2190  '}[dir=rtl] #deck .back::before{content:'\2192  '}
 #deck .thm{position:absolute;top:12px;inset-inline-end:12px;z-index:60;display:inline-flex;align-items:center;gap:6px}
 #deck .lang{position:absolute;top:64px;inset-inline-end:12px;z-index:60;display:inline-flex;align-items:center;gap:6px}
+#deck .sound{position:absolute;top:116px;inset-inline-end:12px;z-index:60;display:inline-flex;align-items:center;gap:6px}
 #deck button{font-family:inherit;border:3px solid #0b0f0c;border-radius:12px;background:#fff;color:#0b0f0c;font-weight:700;box-shadow:0 4px 0 #0b0f0c;cursor:pointer;padding:6px 16px}
 #deck button:disabled{opacity:.55;cursor:default}
 .pile{position:relative;--h:min(68cqh,390px);height:var(--h);width:calc(var(--h) * .7);touch-action:none}
@@ -108,7 +110,7 @@ html:not(.fa) .guide{left:auto;right:calc(50% + var(--w) / 2)}
 .guide .bot{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 4px 0 #0006)}
 @keyframes hop{from{translate:0 60%;opacity:0}}
 #story.up .dlg{bottom:auto;top:30px}#story.up .guide{bottom:auto;top:6px}
-@media (max-height:520px){#home .langbtn{left:auto;right:10px;bottom:auto;top:10px;translate:none}.info{padding:14cqh 0 3cqh}.dlg{bottom:44px;padding:18px 16px 10px}.guide{bottom:44px}.dlg p{font-size:13px;line-height:1.75}.dlg .who{font-size:22px;line-height:30px;top:-18px}.dlg .foot{min-height:34px;margin-top:4px}.dlg .go{font-size:15px;line-height:20px;padding:4px 22px}#story{--gw:104px}.info p{line-height:1.5}#deck>h2{display:none}.pile{--h:70cqh}#deck nav{margin-top:6vh}}
+@media (max-height:520px){.home-actions{left:auto;right:10px;bottom:auto;top:10px;translate:none}.info{padding:14cqh 0 3cqh}.dlg{bottom:44px;padding:18px 16px 10px}.guide{bottom:44px}.dlg p{font-size:13px;line-height:1.75}.dlg .who{font-size:22px;line-height:30px;top:-18px}.dlg .foot{min-height:34px;margin-top:4px}.dlg .go{font-size:15px;line-height:20px;padding:4px 22px}#story{--gw:104px}.info p{line-height:1.5}#deck>h2{display:none}.pile{--h:70cqh}#deck nav{margin-top:6vh}}
 @media (prefers-reduced-motion:reduce){#home,#home *,#deck *,#story *{animation:none!important;transition-duration:.01s!important}}
 html:not(.fa) #home .info p{direction:ltr}
 #story.aside .dlg{left:12px;width:var(--aw)}#story.aside .guide{left:calc(12px + var(--aw))}
@@ -129,5 +131,5 @@ html:not(.fa) #story.aside .dlg{left:calc(12px + var(--gw))}html:not(.fa) #story
 @keyframes popIn{from{scale:.4;opacity:0}}
 @keyframes fadeUp{from{translate:0 14px;opacity:0}}
 @media (hover:hover){.info .play:hover{scale:1.07;rotate:-1.5deg}}
-#home .langbtn{display:inline-flex;align-items:center;gap:6px}
+#home .langbtn,#home .soundbtn{display:inline-flex;align-items:center;gap:6px}
 @media (prefers-reduced-motion:reduce){.logo2,.info .bot,.info h2,.info p,.info .play{animation:none}}

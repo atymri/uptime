@@ -5,6 +5,7 @@ import {reset,sim} from './sim.js';
 import {clamp,closeMenu,pic,ready} from './ui.js';
 import {storyStart,storyStop} from './story.js';
 import {ICONS} from './icons.js';
+import {sfxCard,soundButtonHTML,syncSoundButtons} from './sound.js';
 /* menu.js: home screen (story / endless) and the story level deck */
 const num=n=>lang=='fa'?_d(''+n):''+n;
 
@@ -42,8 +43,8 @@ function renderHome(){
  home.innerHTML=half('endless')+half('story')+'<div class="seam"></div>'
  +info('endless',t('ui.endless'),t('ui.endlessDesc'))
  +info('story',t('ui.storyMode'),t('ui.storyDesc'))
- +`<div class="logo2"><svg viewBox="0 0 64 56"><g fill="#fff" stroke="#0b0f0c" stroke-width="4"><rect x="3" y="4" width="40" height="14" rx="4"/><rect x="3" y="21" width="40" height="14" rx="4"/><rect x="3" y="38" width="40" height="14" rx="4"/><path d="M46 14 62 32H53V52H40V32H31Z" fill="#55ee84"/></g></svg><b>Uptime</b></div><button class="langbtn" data-lang>${ICONS.globe} ${t('ui.lang')}</button>`;
- setFocus(focusMode)}
+ +`<div class="logo2"><svg viewBox="0 0 64 56"><g fill="#fff" stroke="#0b0f0c" stroke-width="4"><rect x="3" y="4" width="40" height="14" rx="4"/><rect x="3" y="21" width="40" height="14" rx="4"/><rect x="3" y="38" width="40" height="14" rx="4"/><path d="M46 14 62 32H53V52H40V32H31Z" fill="#55ee84"/></g></svg><b>Uptime</b></div><div class="home-actions"><button class="langbtn" data-lang>${ICONS.globe} ${t('ui.lang')}</button><button class="soundbtn" data-sound>${soundButtonHTML()}</button></div>`;
+ syncSoundButtons();setFocus(focusMode)}
 function setFocus(m){focusMode=m;home.dataset.focus=m||'';for(const b of home.querySelectorAll('.play'))b.tabIndex=0;placeRays()}
 // rays are centred exactly on the mascot: x follows the seam (--cut), y the bot's
 // layout centre scaled about the info column's centre, matching the focus scale
@@ -67,22 +68,22 @@ const LEVELS=[
  ['cb'],
  ['rl'],
  ['shard']];
-const OPEN=1;
+const OPEN=[0,6]; // level 1 and the final boss level; 2-6 are still coming soon
 function openDeck(){deck=layer('deck');deck.hidden=false;setGameInert(true);deckAt=0;renderDeck(true)}
 function closeDeck(){if(deck)deck.hidden=true}
 const themeLabel=()=>(theme=='dark'?ICONS.sun:ICONS.moon)+t(theme=='dark'?'ui.light':'ui.dark');
-function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${t('ui.back')}</button><button class="thm">${themeLabel()}</button><button class="lang" data-lang>${ICONS.globe} ${t('ui.lang')}</button><h2>${t('ui.levels')}</h2><div class="pile">${LEVELS.map(([k],i)=>`<article class="qcard c${i%4}${i<OPEN?'':' locked'}${deal?' deal':''}" data-i="${i}" style="--i:${i}">
+function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${t('ui.back')}</button><button class="thm">${themeLabel()}</button><button class="lang" data-lang>${ICONS.globe} ${t('ui.lang')}</button><button class="sound" data-sound>${soundButtonHTML()}</button><h2>${t('ui.levels')}</h2><div class="pile">${LEVELS.map(([k],i)=>`<article class="qcard c${i%4}${OPEN.includes(i)?'':' locked'}${deal?' deal':''}" data-i="${i}" style="--i:${i}">
  <header><span>${t('ui.level')} ${num(i+1)}</span></header><div class="pic"><canvas width="160" height="160" data-k="${k}"></canvas></div><h3>${t('level.'+(i+1)+'.title')}</h3><p>${t('level.'+(i+1)+'.desc')}</p>
- <button data-level="${i}" ${i<OPEN?'':'disabled'}>${i<OPEN?t('ui.startShort'):ICONS.lock+t('ui.soon')}</button></article>`).join('')}</div>
+ <button data-level="${i}" ${OPEN.includes(i)?'':'disabled'}>${OPEN.includes(i)?t('ui.startShort'):ICONS.lock+t('ui.soon')}</button></article>`).join('')}</div>
  <nav><button data-step="-1" aria-label="previous">‹</button><div class="dots">${LEVELS.map(()=>'<i></i>').join('')}</div><button data-step="1" aria-label="next">›</button></nav>`;
- for(const e of deck.querySelectorAll('[data-k]'))pic(e,e.dataset.k);place()}
+ for(const e of deck.querySelectorAll('[data-k]'))pic(e,e.dataset.k);syncSoundButtons();place()}
 function place(){const mid=Math.round(deckAt);deck.querySelectorAll('.qcard').forEach((e,i)=>{const d=i-deckAt,a=Math.abs(d);e.style.zIndex=50-Math.round(a*5);
   e.style.transform=`rotate(${d*6.5}deg) scale(${1-a*.01})`; // gentler arc: bigger-radius pivot farther below the pile keeps the same card spacing, levels always left-to-right, centre never moves
   e.style.opacity=clamp((4-a)*1.5,0,1);e.style.pointerEvents=a>3.5?'none':'';e.inert=a>3.5;
   e.classList.toggle('top',i==mid)});
  deck.querySelectorAll('.dots i').forEach((e,i)=>e.classList.toggle('on',i==mid));
  const [a,b]=deck.querySelectorAll('[data-step]');a.disabled=mid==0;b.disabled=mid==LEVELS.length-1}
-const step=d=>{deckAt=clamp(Math.round(deckAt)+d,0,LEVELS.length-1);place()};
+const step=d=>{const to=clamp(Math.round(deckAt)+d,0,LEVELS.length-1);if(to!=Math.round(deckAt))sfxCard(d);deckAt=to;place()};
 
 // drag anywhere on the deck (mouse or finger): the fan follows, then snaps to the nearest card
 let swipe=null,swiped=false,wheelSum=0,wheelAt=0;
@@ -91,7 +92,7 @@ const dragging=on=>deck.querySelectorAll('.qcard').forEach(e=>e.classList.toggle
 
 const swipeEnd=e=>{if(!swipe||e.pointerId!=swipe.id)return;const from=swipe.at;swipe=null;if(!swiped)return;
  let to=Math.round(deckAt);if(to==Math.round(from)&&Math.abs(deckAt-from)>.2)to+=Math.sign(deckAt-from); // a short flick still moves one card
- dragging(false);deckAt=clamp(to,0,LEVELS.length-1);place()};
+ dragging(false);to=clamp(to,0,LEVELS.length-1);if(to!=Math.round(from))sfxCard(Math.sign(to-from));deckAt=to;place()};
 
 // the click that ends a drag must not press anything
 
@@ -109,7 +110,7 @@ export {LEVELS,OPEN,botSVG,city,closeDeck,deck,deckAt,dragging,focusMode,home,ho
 // side effects (listeners, DOM inserts) run once from main, in original script order
 export function initMenu(){
 window.addEventListener('resize',placeRays);
-document.addEventListener('pointerdown',e=>{swiped=false;if(!deck||deck.hidden||e.button||!e.target.closest('#deck')||e.target.closest('nav,.back,.thm,.lang'))return;
+document.addEventListener('pointerdown',e=>{swiped=false;if(!deck||deck.hidden||e.button||!e.target.closest('#deck')||e.target.closest('nav,.back,.thm,.lang,.sound'))return;
  const c=deck.querySelector('.qcard');swipe={x:e.clientX,at:deckAt,unit:c.offsetWidth*.48,id:e.pointerId}});
 document.addEventListener('pointermove',e=>{if(!swipe||e.pointerId!=swipe.id)return;const dx=e.clientX-swipe.x;
  if(!swiped){if(Math.abs(dx)<8)return;swiped=true;dragging(true)}
@@ -121,10 +122,10 @@ document.addEventListener('wheel',e=>{if(!deck||deck.hidden||e.ctrlKey||!e.targe
  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,now=performance.now();if(now-wheelAt>250)wheelSum=0;
  wheelSum+=d*(e.deltaMode?40:1);if(Math.abs(wheelSum)>=50){step(Math.sign(wheelSum));wheelSum=0}wheelAt=now},{passive:false});
 document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.closest(s);
- if(q('#home')){if(q('[data-lang]'))return;const go=q('.play'),p=q('[data-pick]');
+ if(q('#home')){if(q('[data-lang],[data-sound]'))return;const go=q('.play'),p=q('[data-pick]');
   if(go)return startMode(go.dataset.go);
   if(p){const m=p.dataset.pick;return focusMode==m?startMode(m):setFocus(m)}}
- else if(q('#deck')){if(q('.back'))return openHome();if(q('.thm')){$('theme').click();return}const s=q('[data-step]'),l=q('[data-level]'),c=q('.qcard:not(.top)');if(c){deckAt=+c.dataset.i;place()}else if(s)step(+s.dataset.step);else if(l)storyStart(+l.dataset.level)}});
+ else if(q('#deck')){if(q('.back'))return openHome();if(q('.thm')){$('theme').click();return}const s=q('[data-step]'),l=q('[data-level]'),c=q('.qcard:not(.top)');if(c){const to=+c.dataset.i;if(to!=Math.round(deckAt))sfxCard(Math.sign(to-deckAt));deckAt=to;place()}else if(s)step(+s.dataset.step);else if(l)storyStart(+l.dataset.level)}});
 document.addEventListener('keydown',e=>{
  if(home&&!home.hidden){if(e.key=='ArrowLeft')setFocus('endless');else if(e.key=='ArrowRight')setFocus('story');else if(e.key=='Escape')setFocus(null);else if(e.key=='Enter'&&focusMode){e.preventDefault();startMode(focusMode)}}
  else if(deck&&!deck.hidden){if(e.key=='ArrowLeft')step(-1);else if(e.key=='ArrowRight')step(1);else if(e.key=='Escape')openHome()}});
