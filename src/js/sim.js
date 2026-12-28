@@ -51,14 +51,14 @@ function sim(dt){
 function refreshMetrics(){computeStep(S,0,S.story?storyWave:wave)}
 // layout
 // layout: one column per role, in the order a request travels
-const ZONES=[['Sources',/^(users|x)/],['Edge',/^(cdn|waf|rl)$/],['Routing',/^(lb|ws)$/],['Server cluster',/^a\d/],['Services',/^(cache|si|q|wk)$/],['Data layer',/^(db|sb|idx|r\d|s\d)$/]],MODS={ex:'Server cluster',gz:'Server cluster',rg:'Server cluster',cb:'Data layer',cp:'Data layer',hc:'Routing'};
+const ZONES=[['Sources',/^(users|x)/],['Edge',/^(cdn|waf|rl)$/],['Routing',/^(lb|ws)$/],['Server cluster',/^a\d/],['Services',/^(cache|si|q|wk|cb)$/],['Data layer',/^(db|sb|idx|r\d|s\d)$/]],MODS={ex:'Server cluster',gz:'Server cluster',rg:'Server cluster',cp:'Data layer',hc:'Routing'};
 let B={},hov=null,pick=null;
 
 function nodes(){const L=S.L,ks=['users'],o={};['xapi','xmob','xbot'].forEach((k,i)=>S.wave>=9+i&&ks.push(k));
  for(const k of['cdn','waf','rl','lb','ws'])if(L[k])ks.push(k);for(let i=0;i<appN();i++)ks.push('a'+i);
- for(const k of['cache','si','q'])if(L[k])ks.push(k);if(L.q)ks.push('wk');ks.push('db');if(L.sb)ks.push('sb');if(L.idx)ks.push('idx');for(let i=0;i<L.rep;i++)ks.push('r'+i);for(let i=1;i<nsh();i++)ks.push('s'+i);
+ for(const k of['cache','si','q'])if(L[k])ks.push(k);if(L.q)ks.push('wk');if(L.cb)ks.push('cb');ks.push('db');if(L.sb)ks.push('sb');if(L.idx)ks.push('idx');for(let i=0;i<L.rep;i++)ks.push('r'+i);for(let i=1;i<nsh();i++)ks.push('s'+i);
  const Z=ZONES.map(([n,re])=>[n,ks.filter(k=>re.test(k)),n=='Server cluster'?5:4]).filter(z=>z[1].length),rows=Math.max(3,...Z.map(z=>z[0]=='Services'?0:Math.min(z[2],z[1].length))),y0=Math.min(250-(rows-1)*56,L.si?10:L.cache?122:250),y1=Math.max(250+(rows-1)*56,L.q?490:250),top=y0-50,lh=y1+72-top;
- let x=0,mods=false;Z.forEach(([n,l,per])=>{const w=Math.ceil(l.length/per)*108+16;l.forEach((k,i)=>{const cl=i/per|0,m=Math.min(per,l.length-cl*per);o[k]=[x+62+cl*108,n=='Services'?{cache:122,si:10,q:378,wk:490}[k]:250+(i%per-(m-1)/2)*112]});
+ let x=0,mods=false;Z.forEach(([n,l,per])=>{const w=Math.ceil(l.length/per)*108+16;l.forEach((k,i)=>{const cl=i/per|0,m=Math.min(per,l.length-cl*per);o[k]=[x+62+cl*108,n=='Services'?{cache:122,si:10,q:378,wk:490,cb:250}[k]:250+(i%per-(m-1)/2)*112]});
   const mk=Object.keys(MODS).filter(k=>MODS[k]==n&&L[k]);mk.forEach((k,i)=>{o[k]=[x+w/2+(i-(mk.length-1)/2)*80,top+lh+30];mods=true});x+=w+44});
  const H=lh+(mods?70:0);B={w:x-44,h:H,top,lh,cy:top+H/2};for(const k in o)o[k]=S.pos?.[k]||o[k];return o}
 const via=p=>p.flatMap((n,i)=>/^a\d/.test(n)?['CL',n,...(i<p.length-1?['CR']:[])]:[n]);
@@ -71,10 +71,16 @@ function spawn(){const m=S.m,L=S.L,mx=[...m.mix,...m.xs];if(!mx.length||!m.loads
  if(L.lb&&!live)p.push('lb');p.push('a'+i);if(i==S.down?.i||m.down?.includes(i)||rnd()>m.aok)return done(503);
  if(t==3||t==6)return done();
  if(t==5&&L.si&&rnd()*m.us<1){p.push('si');return done()}
- if(t==4&&L.q){p.push('q');done(202);return S.P.push({path:['q','wk','db'],turn:2,s:0,t,bg:1,code:0,die:0,sp})}
+ if(t==4&&L.q){p.push('q');done(202);const bp=['q','wk',...(L.cb?['cb']:[]),'db'];return S.P.push({path:bp,turn:bp.length-1,s:0,t,bg:1,code:0,die:0,sp})}
  if(t==0&&L.cache){p.push('cache');if(rnd()<m.hit)return done()}
+ // the breaker sits in the circuit in front of the database: requests pass
+ // through it, and when the database is overloaded it sheds most of the
+ // would-be failures right there (engine: sh = bk * .7) instead of letting
+ // them hang at the database — the 503 reply travels back from the breaker.
+ const fail=S.dbDown?!(t==0&&L.rep):rnd()>m.dok;
+ if(L.cb){p.push('cb');if(fail&&rnd()<.7)return done(503)}
  p.push('db');const d=['db'];if(t!=1)for(let k=0;k<L.rep;k++)d.push('r'+k);for(let k=1;k<nsh();k++)d.push('s'+k);
- const q=d[rnd()*d.length|0];if(q!='db')p.push(q);done((S.dbDown?!(t==0&&S.L.rep):rnd()>m.dok)?500:0)}
+ const q=d[rnd()*d.length|0];if(q!='db')p.push(q);done(fail?500:0)}
 
 // beating all 14 campaign waves keeps the same system and rolls straight into Endless
 function endlessUnlocked(){const fresh=!$('over').querySelector('.cleared');S.mode=2;S.wave++;S.t=0;S.money+=45;S.warm=Math.max(S.warm,.6);clearLog();if(fresh)sfxWin();panel();hud();

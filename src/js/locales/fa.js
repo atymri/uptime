@@ -150,6 +150,8 @@ export const fa = {
   "status.balancer": "توزیع‌کننده",
   "status.limiter": "محدودکننده",
   "status.breaker": "فیوز",
+  "status.breakerOpen": "فیوز · باز",
+  "status.breakerClosed": "فیوز · بسته",
   "status.autoscaler": "مقیاس خودکار",
   "status.connpool": "استخر اتصال",
   "status.compression": "فشرده‌سازی",

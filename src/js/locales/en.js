@@ -165,6 +165,8 @@ export const en = {
   "status.balancer": "Balancer",
   "status.limiter": "Limiter",
   "status.breaker": "Breaker",
+  "status.breakerOpen": "Breaker · open",
+  "status.breakerClosed": "Breaker · closed",
   "status.autoscaler": "Auto-scaler",
   "status.connpool": "Conn. pool",
   "status.compression": "Compression",
