@@ -18,12 +18,12 @@ globalThis.matchMedia = () => ({ matches: false, addEventListener: noop });
 globalThis.requestAnimationFrame = noop;
 globalThis.devicePixelRatio = 1;
 
-const { uslAt } = await import('../js/core.js');
-const { price, newState, U, setS } = await import('../js/data.js');
-const { wave } = await import('../js/sim.js');
-const { LEVEL7, storySetup, storyWave, storyTick } = await import('../js/levels.js');
-const { t, setLang, digits } = await import('../js/locale.js');
-const { computeStep, defend, resolveChoice } = await import('../js/engine.js');
+const { uslAt } = await import('../src/js/core.js');
+const { price, newState, U, setS } = await import('../src/js/data.js');
+const { wave } = await import('../src/js/sim.js');
+const { LEVEL7, storySetup, storyWave, storyTick } = await import('../src/js/levels.js');
+const { t, setLang, digits } = await import('../src/js/locale.js');
+const { computeStep, defend, resolveChoice } = await import('../src/js/engine.js');
 
 test('USL: one server is 1x, scaling is sublinear and bends down', () => {
   assert.equal(uslAt(1), 1);

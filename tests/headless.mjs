@@ -1,5 +1,5 @@
-// test/headless.mjs: run the game engine in Node with a tiny DOM stub.
-// Usage: node test/headless.mjs [seed]     (exit code 0 = all checks passed)
+// tests/headless.mjs: run the game engine in Node with a tiny DOM stub.
+// Usage: node tests/headless.mjs [seed]     (exit code 0 = all checks passed)
 //
 // Checks:
 //   1. the USL curve is finite and saturates (more servers are not linear speedup)
@@ -27,11 +27,11 @@ globalThis.matchMedia = () => ({ matches: false, addEventListener: noop });
 globalThis.requestAnimationFrame = noop;
 globalThis.devicePixelRatio = 1;
 
-const { uslAt } = await import('../js/core.js');
-const { rngSeed } = await import('../js/rng.js');
-const data = await import('../js/data.js');
-const { computeStep } = await import('../js/engine.js');
-const { unlocked, wave } = await import('../js/sim.js');
+const { uslAt } = await import('../src/js/core.js');
+const { rngSeed } = await import('../src/js/rng.js');
+const data = await import('../src/js/data.js');
+const { computeStep } = await import('../src/js/engine.js');
+const { unlocked, wave } = await import('../src/js/sim.js');
 const { price, setS, newState } = data;
 const S = () => data.S;
 

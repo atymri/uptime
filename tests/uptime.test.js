@@ -8,7 +8,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 
 test('headless campaign checks pass', () => {
-  const out = execFileSync('node', ['test/headless.mjs'], { cwd: root, encoding: 'utf8' });
+  const out = execFileSync('node', ['tests/headless.mjs'], { cwd: root, encoding: 'utf8' });
   assert.match(out, /all checks passed/);
 });
 

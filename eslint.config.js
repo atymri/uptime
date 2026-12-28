@@ -2,7 +2,7 @@
 // so no-undef catches typos and leftover globals with no allowlist.
 export default [
   {
-    files: ["js/**/*.js"],
+    files: ["src/js/**/*.js"],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "module",
@@ -23,7 +23,7 @@ export default [
     },
   },
   {
-    files: ["test/**/*.js", "tools/**/*.js"],
+    files: ["tests/**/*.js", "tools/**/*.js"],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs" },
     rules: { "no-undef": "off" },
   },

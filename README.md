@@ -99,7 +99,7 @@ Any static server works (`npx serve`, etc.).
 
 ```sh
 npm test                  # unit tests (node:test)
-node test/headless.mjs    # plays whole games headlessly: idle loses, bots win
+node tests/headless.mjs    # plays whole games headlessly: idle loses, bots win
 npm run lint              # ESLint (dev-only)
 ```
 
@@ -112,18 +112,19 @@ when things go wrong.
 
 ```
 index.html      page shell
-css/            tokens, stage, dock, menu, overlays, responsive
-js/
-  data.js       waves, parts catalog, themes
-  engine.js     the simulation math (queues, latency, USL curve)
-  sim.js        game state and the tick loop
-  draw.js       canvas art for every part
-  ui.js         dock, panels, popups, buying and selling
-  menu.js       home screen and the story level deck
-  story.js      level dialogue and spotlight
-  locales/      fa.js / en.js — every string, both languages
-test/           unit tests + headless full-game checks
-assets/         logo and screenshots for this README
+src/
+  css/          tokens, stage, dock, menu, overlays, responsive
+  js/
+    data.js     waves, parts catalog, themes
+    engine.js   the simulation math (queues, latency, USL curve)
+    sim.js      game state and the tick loop
+    draw.js     canvas art for every part
+    ui.js       dock, panels, popups, buying and selling
+    menu.js     home screen and the story level deck
+    story.js    level dialogue and spotlight
+    locales/    fa.js / en.js — every string, both languages
+tests/          unit tests + headless full-game checks
+assets/         logo, fonts and screenshots for this README
 ```
 
 The game is fully bilingual: Persian (RTL, Vazirmatn/Lalezar) and English, switchable

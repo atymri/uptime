@@ -1,10 +1,10 @@
-// check that every i18n key used in js/ exists in both en and fa.
+// check that every i18n key used in src/js/ exists in both en and fa.
 // Looks at t('key') calls AND bare key string literals (e.g. error codes kept in tables),
 // for every known key namespace.
 const fs=require('fs'),path=require('path');
-const keysOf=f=>new Set([...fs.readFileSync('js/locales/'+f,'utf8').matchAll(/^\s*"([^"]+)":/gm)].map(m=>m[1]));
+const keysOf=f=>new Set([...fs.readFileSync('src/js/locales/'+f,'utf8').matchAll(/^\s*"([^"]+)":/gm)].map(m=>m[1]));
 const en=Object.fromEntries([...keysOf('en.js')].map(k=>[k,1])),fa=Object.fromEntries([...keysOf('fa.js')].map(k=>[k,1]));
-const files=[];const walk=d=>fs.readdirSync(d).forEach(f=>{const p=path.join(d,f);fs.statSync(p).isDirectory()?walk(p):p.endsWith('.js')&&files.push(p)});walk('js');
+const files=[];const walk=d=>fs.readdirSync(d).forEach(f=>{const p=path.join(d,f);fs.statSync(p).isDirectory()?walk(p):p.endsWith('.js')&&files.push(p)});walk('src/js');
 const used=new Set(), NS='ui|end|live|status|part|info|wave|size|cat|type|zone|log|story|level';
 const re=new RegExp(`['"\`]((?:${NS})\\.[A-Za-z0-9_]+)['"\`]`,'g');
 for(const f of files.filter(f=>!/locales/.test(f))){
