@@ -165,59 +165,126 @@
 .news.boss .nt{color:#ff7b72}
 .news.boss .np p:not(.tip){background:#ff7b72}
 
-/* incident question: one sparse comic card — thick outline, flat cream,
-   lots of air, a single tilted boss sticker. The scene behind it glows red
-   while the question hangs, then turns green/amber/stronger red with the
-   verdict. */
-@property --glow{syntax:'<color>';inherits:false;initial-value:rgba(255,70,60,.34)}
-#over.incident-bg{--glow:rgba(255,70,60,.34);background:radial-gradient(circle at 50% 44%,var(--glow),transparent 62%),rgba(24,2,4,.58);backdrop-filter:brightness(.78);transition:--glow .45s ease}
-#over.incident-bg:has(.incident.result.good){--glow:rgba(64,224,120,.40)}
-#over.incident-bg:has(.incident.result.ok){--glow:rgba(255,190,60,.38)}
-#over.incident-bg:has(.incident.result.bad){--glow:rgba(255,45,35,.55)}
-#over>.news.incident{width:min(520px,100%);max-width:520px;padding:30px 28px 24px;overflow:visible;color:#0b0f0c;border:4px solid #0b0f0c;border-radius:18px;background:#fff3d6;box-shadow:0 7px 0 #0b0f0c}
-.incident .boss-sticker{position:absolute;top:-19px;inset-inline-start:24px;padding:4px 18px;border:3px solid #0b0f0c;border-radius:99px;background:#ff7b72;color:#0b0f0c;font-size:20px;font-weight:800;line-height:1.35;rotate:-3deg;box-shadow:0 3px 0 #0b0f0c}
-.incident-q{margin:6px 0 22px;font-size:21px;line-height:1.65;font-weight:700}
-.incident .opts{display:grid;gap:12px;margin:0}
-#over>.news.incident .opts .opt{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;margin:0;padding:10px 18px;border:3px solid #0b0f0c;border-radius:14px;background:#fffdf4;color:#0b0f0c;box-shadow:0 4px 0 #0b0f0c;text-align:start;white-space:normal;cursor:pointer;transition:translate .12s,box-shadow .12s,background .12s}
-#over>.news.incident .opts .opt:hover:not(:disabled){translate:0 -2px;box-shadow:0 6px 0 #0b0f0c;background:#fff}
-#over>.news.incident .opts .opt:active:not(:disabled){translate:0 2px;box-shadow:0 1px 0 #0b0f0c}
-#over>.news.incident .opts .opt:focus-visible{outline:3px solid #2f81f7;outline-offset:2px}
-.incident .oic{flex:none;display:grid;place-items:center;width:34px;height:34px}
-.incident .oic .ic{width:30px;height:30px}
-.incident .opt strong{font-size:17px;line-height:1.4}
-/* result: same card, answers marked by colour, one stamped verdict */
-#over>.news.incident.result .opts .opt{cursor:default;opacity:.5;box-shadow:0 3px 0 #0b0f0c}
-#over>.news.incident.result .opts .opt.selected{opacity:1}
-#over>.news.incident.result.good .opts .opt.selected,#over>.news.incident.result .opts .opt.correct{background:#b9f4c8;opacity:1}
-#over>.news.incident.result.ok .opts .opt.selected{background:#ffe9a8}
-#over>.news.incident.result.bad .opts .opt.selected{background:#ffc9c4}
-.incident .verdict{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:20px}
-.incident .verdict p{margin:0;font-size:15px;line-height:1.6}
-#over>.news.incident .verdict button.go{flex:none;margin:0;padding:8px 24px;border:3px solid #0b0f0c;border-radius:12px;background:#1a7f37;color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 0 #0b0f0c}
-.incident .stamp{position:absolute;top:-21px;inset-inline-end:24px;z-index:3;padding:2px 16px;border:4px solid currentColor;border-radius:9px;background:#fff3d6;font-size:24px;font-weight:800;line-height:1.3;rotate:7deg;pointer-events:none;animation:stampIn .38s cubic-bezier(.2,2.2,.4,1) .08s both}
-.incident .stamp-good{color:#1a7f37}.incident .stamp-ok{color:#b7791f}.incident .stamp-bad{color:#c81e1e}
+/* incident stickers, no frame or modal: a tilted yellow caption, the mascot
+   stuck on the scene and three sticker answers at different angles, with
+   POP!s around them. The scene glows red while the question hangs, then
+   green/amber/stronger red with the verdict. Logical inset properties
+   mirror the whole composition between Persian and English; only the tilt
+   signs flip by hand. */
+@property --glow{syntax:'<color>';inherits:false;initial-value:rgba(255,40,30,.38)}
+@property --glow-edge{syntax:'<color>';inherits:false;initial-value:rgba(160,0,0,.62)}
+#over.incident-bg{--glow:rgba(255,40,30,.38);--glow-edge:rgba(160,0,0,.62);padding:0;background:radial-gradient(ellipse 90% 80% at 50% 45%,transparent 30%,var(--glow) 78%,var(--glow-edge) 100%),rgba(24,2,4,.45);backdrop-filter:brightness(.72) saturate(1.15);transition:--glow .45s ease,--glow-edge .45s ease}
+#over.incident-bg:has(.incident.result.good){--glow:rgba(40,230,110,.30);--glow-edge:rgba(0,120,50,.55)}
+#over.incident-bg:has(.incident.result.ok){--glow:rgba(255,190,60,.34);--glow-edge:rgba(150,90,0,.55)}
+#over.incident-bg:has(.incident.result.bad){--glow:rgba(255,30,20,.50);--glow-edge:rgba(170,0,0,.72)}
+#over>.incident{position:relative;width:100%;height:100%;max-width:none;max-height:none;padding:0;overflow:visible;background:none;border:0;border-radius:0;box-shadow:none;color:#0b0f0c}
+.incident .pop{position:absolute;z-index:4;font-family:Lz,'Mona Sans',sans-serif;color:#ffcf3f;text-shadow:4px 4px 0 #0b0f0c;pointer-events:none;animation:popIn .4s cubic-bezier(.3,1.8,.4,1) both}
+.incident .pop1{right:120px;top:70px;font-size:52px;rotate:9deg}
+.incident .pop2{right:430px;top:150px;font-size:38px;rotate:-8deg;animation-delay:.12s}
+.fa .incident .pop1{right:auto;left:120px;rotate:-9deg}.fa .incident .pop2{right:auto;left:430px;rotate:8deg}
+.incident .caption{position:absolute;z-index:6;inset-inline-start:70px;top:44px;width:min(700px,62vw);padding:22px 34px 26px;background:#ffcf3f;border:6px solid #0b0f0c;box-shadow:12px 12px 0 rgba(0,0,0,.55);rotate:2deg;clip-path:polygon(0 3%,98% 0,100% 94%,2% 100%);animation:stickerIn .45s cubic-bezier(.3,1.6,.5,1) both}
+.fa .incident .caption{rotate:-2deg}
+.incident .boss-name{font:800 44px/1.1 'Mona Sans',Vz,sans-serif;letter-spacing:-1px;color:#ff5c52;-webkit-text-stroke:2px #0b0f0c;paint-order:stroke fill;text-shadow:4px 4px 0 #0b0f0c}
+.fa .incident .boss-name{font-family:Lz,sans-serif;font-weight:400;font-size:52px;letter-spacing:0}
+.incident-q{margin:10px 0 0;font-size:25px;line-height:1.5;font-weight:900}
+.fa .incident-q{font-size:28px;line-height:1.65}
+.incident .caption.long .incident-q{font-size:23.5px;line-height:1.48}
+.fa .incident .caption.long .incident-q{font-size:26.5px;line-height:1.55}
+.incident .mascot-sticker{position:absolute;z-index:5;inset-inline-start:56px;bottom:-26px;width:min(380px,34vw);rotate:3deg;filter:drop-shadow(12px 12px 0 rgba(0,0,0,.5));pointer-events:none;animation:stickerIn .5s .08s cubic-bezier(.3,1.6,.5,1) both}
+.fa .incident .mascot-sticker{rotate:-3deg}
+.incident .mascot-sticker svg{display:block;width:100%;height:auto}
+.incident .opts{position:absolute;z-index:6;inset-inline-end:64px;bottom:70px;width:min(600px,52vw);height:430px;margin:0}
+#over>.incident .opts .opt{position:absolute;display:flex;align-items:center;gap:16px;max-width:100%;margin:0;padding:18px 36px;border:6px solid #0b0f0c;color:#0b0f0c;box-shadow:9px 9px 0 rgba(0,0,0,.55);font:800 34px/1.25 'Mona Sans',Vz,sans-serif;text-align:start;white-space:normal;cursor:pointer;transition:translate .12s,scale .12s,box-shadow .12s,background .12s,filter .12s;animation:stickerIn .45s cubic-bezier(.3,1.6,.5,1) both}
+.fa #over>.incident .opts .opt{font-family:Lz,sans-serif;font-weight:400;font-size:40px;padding:20px 40px 28px}
+#over>.incident .opts .opt:nth-child(1){top:0;inset-inline-start:30px;background:#79c0ff;rotate:-3deg;border-start-start-radius:18px;border-start-end-radius:60px;border-end-end-radius:18px;border-end-start-radius:60px;animation-delay:.16s}
+#over>.incident .opts .opt:nth-child(2){top:148px;inset-inline-end:0;background:#fff3d6;rotate:2.4deg;border-start-start-radius:60px;border-start-end-radius:18px;border-end-end-radius:60px;border-end-start-radius:18px;animation-delay:.24s}
+#over>.incident .opts .opt:nth-child(3){bottom:0;inset-inline-start:90px;background:#ffb3ab;rotate:-1.6deg;border-radius:50px;animation-delay:.32s}
+.fa #over>.incident .opts .opt:nth-child(1){rotate:3deg}
+.fa #over>.incident .opts .opt:nth-child(2){rotate:-2.4deg}
+.fa #over>.incident .opts .opt:nth-child(3){rotate:1.6deg}
+#over>.incident .opts .opt:hover:not(:disabled){translate:0 -3px;scale:1.03;box-shadow:11px 12px 0 rgba(0,0,0,.55)}
+#over>.incident .opts .opt:active:not(:disabled){translate:0 3px;scale:.98;box-shadow:5px 5px 0 rgba(0,0,0,.55)}
+#over>.incident .opts .opt:focus-visible{outline:4px solid #2f81f7;outline-offset:3px}
+.incident .oic{flex:none;display:grid;place-items:center;width:38px;height:38px}
+.incident .oic .ic{width:36px;height:36px}
+.incident .opt strong{font:inherit}
+.incident.result .caption .boss-name{font-size:38px}
+.fa .incident.result .caption .boss-name{font-size:44px}
+.incident.result .caption .incident-q{font-size:22px}
+.fa .incident.result .caption .incident-q{font-size:24px}
+/* result: same stickers, verdict stamped on, best answer green, the rest
+   greyed out, one line of why with the way onward below the answers */
+.incident.result .opts{bottom:200px;height:320px}
+.incident.result .opts .opt:nth-child(2){top:118px}
+#over>.incident.result .opts .opt{cursor:default;opacity:1;background:#d9d3c1;color:#7a7462;filter:grayscale(.85);animation:none}
+#over>.incident.result .opts .opt.correct{background:#55ee84;color:#0b0f0c;filter:none}
+#over>.incident.result.ok .opts .opt.selected{background:#ffe9a8;color:#0b0f0c;filter:none}
+#over>.incident.result.bad .opts .opt.selected{background:#ffc9c4;color:#0b0f0c;filter:none}
+.incident .verdict{position:absolute;z-index:8;inset-inline-end:64px;bottom:70px;width:min(600px,52vw);display:flex;align-items:center;gap:20px;padding:20px 28px;background:#fff8e6;border:6px solid #0b0f0c;border-radius:26px;box-shadow:10px 10px 0 rgba(0,0,0,.55);rotate:1.6deg;animation:stickerIn .4s cubic-bezier(.3,1.6,.5,1) both}
+.fa .incident .verdict{rotate:-1.6deg}
+.incident .verdict p{margin:0;font-size:19px;line-height:1.6;font-weight:700}
+#over>.incident .verdict button.go{flex:none;margin:0;padding:10px 34px;border:4px solid #0b0f0c;border-radius:14px;background:#55ee84;color:#0b0f0c;font:800 24px/1.3 'Mona Sans',Vz,sans-serif;box-shadow:5px 5px 0 #0b0f0c;cursor:pointer}
+.fa #over>.incident .verdict button.go{font-family:Lz,sans-serif;font-weight:400;font-size:26px;padding:4px 34px 10px}
+#over>.incident .verdict button.go:active{translate:2px 2px;box-shadow:2px 2px 0 #0b0f0c}
+.incident .stamp{position:absolute;z-index:30;inset-inline-end:180px;top:196px;padding:2px 26px 8px;border:6px solid currentColor;border-radius:14px;background:rgba(255,248,230,.94);font:800 38px/1.3 'Mona Sans',Vz,sans-serif;letter-spacing:1px;rotate:11deg;pointer-events:none;animation:stampIn .38s cubic-bezier(.2,2.2,.4,1) .08s both}
+.fa .incident .stamp{font-family:Lz,sans-serif;font-weight:400;font-size:44px;rotate:-11deg}
+.incident .stamp-good{color:#0d7a33}.incident .stamp-ok{color:#b7791f}.incident .stamp-bad{color:#c81e1e}
+@keyframes stickerIn{from{scale:.4;opacity:0}}
+@keyframes popIn{from{scale:0;opacity:0}}
 @keyframes stampIn{from{scale:2.4;opacity:0}60%{opacity:1}}
-@media(max-width:600px){
- #over>.news.incident{padding:26px 18px 18px;border-radius:15px}
- .incident .boss-sticker{font-size:17px}
- .incident-q{font-size:18px;margin-bottom:16px}
- .incident .opt strong{font-size:15.5px}
- .incident .verdict{flex-direction:column;align-items:stretch;gap:12px}
- #over>.news.incident .verdict button.go{align-self:flex-end}
- .incident .stamp{font-size:20px}
+/* shorter desktop windows: same stickers, a size down so nothing collides */
+@media(max-height:760px) and (min-height:521px){
+ .incident .caption{top:34px;padding:20px 30px 24px}
+ .incident .boss-name{font-size:38px}.fa .incident .boss-name{font-size:46px}
+ .incident-q{font-size:22px}.fa .incident-q{font-size:24px}
+ .incident .caption.long .incident-q{font-size:21px}.fa .incident .caption.long .incident-q{font-size:23px}
+ .incident .mascot-sticker{width:min(300px,32vw)}
+ .incident .opts{bottom:44px;height:360px}
+ #over>.incident .opts .opt{font-size:29px;padding:14px 30px;border-width:5px}
+ .fa #over>.incident .opts .opt{font-size:34px;padding:16px 34px 22px}
+ #over>.incident .opts .opt:nth-child(2){top:124px}
+ .incident.result .opts{bottom:172px;height:272px}
+ .incident.result .opts .opt:nth-child(2){top:100px}
+ .incident .verdict{bottom:44px;padding:16px 24px}
+ .incident .stamp{top:150px}
+ .incident .pop1{top:44px;font-size:44px}.incident .pop2{top:116px;font-size:32px}
 }
+/* mobile landscape: the approved 844x390 arrangement, answers stay tappable */
 @media(max-height:520px){
- #over.incident-bg{padding:10px}
- #over>.news.incident{width:min(560px,100%);max-width:560px;padding:22px 22px 16px}
- .incident .boss-sticker{top:-16px;font-size:16px;padding:2px 14px}
- .incident-q{margin:2px 0 14px;font-size:17px;line-height:1.5}
- .incident .opts{gap:8px}
- #over>.news.incident .opts .opt{min-height:48px;padding:7px 14px}
- .incident .oic{width:30px;height:30px}
- .incident .oic .ic{width:26px;height:26px}
- .incident .opt strong{font-size:15px}
- .incident .verdict{margin-top:14px}
- .incident .verdict p{font-size:13.5px;line-height:1.5}
- .incident .stamp{top:-17px;font-size:19px;padding:1px 12px}
+ .incident .caption{inset-inline-start:16px;top:12px;width:min(528px,66vw);padding:10px 22px 13px;border-width:5px;box-shadow:8px 8px 0 rgba(0,0,0,.55);rotate:1.6deg}
+ .fa .incident .caption{rotate:-1.6deg}
+ .incident .boss-name{font-size:28px;-webkit-text-stroke-width:1.6px;text-shadow:3px 3px 0 #0b0f0c}
+ .fa .incident .boss-name{font-size:33px}
+ .incident-q{margin-top:3px;font-size:16px;line-height:1.45}
+ .fa .incident-q{font-size:17.5px;line-height:1.55}
+ .incident .caption.long .incident-q{font-size:15.5px;line-height:1.42}
+ .fa .incident .caption.long .incident-q{font-size:16.8px;line-height:1.5}
+ .incident .mascot-sticker{inset-inline-start:22px;bottom:-20px;width:196px;filter:drop-shadow(8px 8px 0 rgba(0,0,0,.5))}
+ .incident .opts{inset-inline-end:18px;bottom:14px;width:min(470px,56vw);height:204px}
+ #over>.incident .opts .opt{min-height:54px;padding:8px 24px;border-width:5px;box-shadow:6px 6px 0 rgba(0,0,0,.55);font-size:23px;gap:11px}
+ .fa #over>.incident .opts .opt{font-size:26px;padding:7px 26px 11px}
+ #over>.incident .opts .opt:nth-child(1){inset-inline-start:26px;border-start-start-radius:14px;border-start-end-radius:42px;border-end-end-radius:14px;border-end-start-radius:42px}
+ #over>.incident .opts .opt:nth-child(2){top:74px;border-start-start-radius:42px;border-start-end-radius:14px;border-end-end-radius:42px;border-end-start-radius:14px}
+ #over>.incident .opts .opt:nth-child(3){inset-inline-start:74px;border-radius:40px}
+ .incident .oic{width:28px;height:28px}.incident .oic .ic{width:26px;height:26px}
+ .incident.result .caption .boss-name{font-size:25px}
+ .fa .incident.result .caption .boss-name{font-size:29px}
+ .incident.result .caption .incident-q{font-size:14.5px;line-height:1.42}
+ .fa .incident.result .caption .incident-q{font-size:15px;line-height:1.42}
+ .incident.result .opts{bottom:92px;height:160px}
+ .incident.result .opts .opt:nth-child(2){top:56px}
+ #over>.incident.result .opts .opt{min-height:46px;font-size:21.5px;padding:6px 22px}
+ .fa #over>.incident.result .opts .opt{font-size:24px;padding:5px 24px 9px}
+ .incident.result .verdict{padding:7px 14px}
+ .incident.result .verdict p{font-size:13px;line-height:1.45}
+ .incident .verdict{inset-inline-end:18px;bottom:12px;width:min(512px,64vw);gap:16px;padding:10px 18px;border-width:5px;border-radius:20px;box-shadow:7px 7px 0 rgba(0,0,0,.55)}
+ .incident .verdict p{font-size:14.5px;line-height:1.55}
+ #over>.incident .verdict button.go{font-size:19px;padding:6px 24px;border-radius:12px;box-shadow:4px 4px 0 #0b0f0c}
+ .fa #over>.incident .verdict button.go{font-size:21px;padding:2px 24px 7px}
+ .incident .stamp{inset-inline-end:28px;top:66px;padding:0 18px 5px;border-width:5px;border-radius:11px;font-size:27px}
+ .fa .incident .stamp{font-size:31px}
+ .incident .pop1{right:34px;top:26px;font-size:34px;text-shadow:3px 3px 0 #0b0f0c}
+ .incident .pop2{right:252px;top:134px;font-size:24px;text-shadow:3px 3px 0 #0b0f0c}
+ .fa .incident .pop1{right:auto;left:34px}.fa .incident .pop2{right:auto;left:252px}
 }
-@media(prefers-reduced-motion:reduce){.incident .stamp{animation:none}#over.incident-bg,#over>.news.incident .opts .opt{transition:none}}
+@media(prefers-reduced-motion:reduce){.incident .pop,.incident .caption,.incident .mascot-sticker,#over>.incident .opts .opt,.incident .verdict,.incident .stamp{animation:none}#over.incident-bg,#over>.incident .opts .opt{transition:none}}

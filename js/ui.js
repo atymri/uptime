@@ -125,21 +125,35 @@ const newsGo=d=>{newsPage+=d;newsDir=d;newsDraw()};
 function bossIntro(){const b=bossNow();if(!b)return;overRedraw=bossIntro;setPaused(true);setPause();$('start').style.display='none';$('over').style.display='grid';sfxBoss();
  $('over').innerHTML=`<div class="news boss"><div class="nh"><span class="burst"><i>!</i></span><h2 class="nt">${b.name}</h2></div><div class="nps"><div class="np"><canvas width="160" height="160" data-k="boss"></canvas><div><strong>${t('boss.'+b.id+'.epithet')}${b.lap?' · '+t('boss.lap',b.lap+1):''}</strong><p>${b.tip}</p><p class="tip">${b.prep}</p><p class="tip">${t('boss.qs',b.qs)}</p><p class="tip">${t('boss.reward',fmt(b.reward))}</p></div></div></div><div class="nf"><button class="go" data-ok="1">${t('boss.go')}</button></div></div>`;
  for(const e of $('over').querySelectorAll('[data-k]'))pic(e,e.dataset.k);bossBar();bossBanner(b.name)}
-// incident card, kept sparse: one tilted boss sticker, the question, and
-// three wide answers (icon + short title; the full answer and its consequence
-// stay in aria-label). Icons follow the action, never the answer rank.
+// incident stickers, no frame: a tilted yellow caption with the boss name
+// and question, the server mascot stuck on the scene, and three sticker
+// answers at different angles (icon + short title; the full answer and its
+// consequence stay in aria-label). Icons follow the action, never the rank.
+// The mascot has simple eyes, no pupils: XX while panicking, plain ovals
+// when happy.
+function mascotSticker(mood){const face=mood=='happy'?'#55ee84':mood=='meh'?'#ffcf3f':'#ff5c52';
+ const eyes=mood=='panic'?`<path d="M72 88l20 20M92 88L72 108" stroke="${face}" stroke-width="9" fill="none"/><path d="M114 88l20 20M134 88l-20 20" stroke="${face}" stroke-width="9" fill="none"/>`
+  :`<ellipse cx="82" cy="100" rx="8" ry="12"/><ellipse cx="124" cy="100" rx="8" ry="12"/>`;
+ const mouth=mood=='happy'?`<path d="M81 124Q103 160 125 124Z" fill="${face}"/>`
+  :mood=='meh'?`<rect x="84" y="132" width="38" height="8" rx="4" fill="${face}"/>`
+  :`<g><rect x="78" y="126" width="50" height="20" rx="6" fill="#fff" stroke="#0b0f0c" stroke-width="4"/><path d="M90 126v20M103 126v20M116 126v20M78 136h50" stroke="#0b0f0c" stroke-width="3"/></g>`;
+ const sweat=mood=='happy'?'':`<g fill="#7fdcff" stroke="#0b0f0c" stroke-width="4"><path d="M28 66c8 12 12 18 12 25a12 12 0 1 1-24 0c0-7 4-13 12-25Z"/><path d="M196 92c7 11 11 16 11 22a11 11 0 1 1-22 0c0-6 4-11 11-22Z"/>${mood=='panic'?'<path d="M180 40c6 9 9 13 9 18a9 9 0 1 1-18 0c0-5 3-9 9-18Z"/>':''}</g>`;
+ const flames=mood!='panic'?'':`<g stroke="#0b0f0c" stroke-width="5" stroke-linejoin="round"><path d="M40 252c-16-2-20-20-12-34 5-10 4-18 6-28 7 13 10 14 13 23 3-4 4-8 3-13 10 13 12 34-1 45-4 4-9 8-9 7Z" fill="#ff7448"/><path d="M176 254c-14-2-18-18-11-31 4-9 4-16 6-25 6 12 9 13 11 21 3-3 4-7 3-12 9 12 11 31-1 41-3 4-8 7-8 6Z" fill="#ff7448"/></g>`;
+ const slot=y=>`<rect x="56" y="${y}" width="94" height="27" rx="7" fill="#2d333b"/><rect x="65" y="${y+8}" width="11" height="11" rx="3" fill="${face}"/><rect x="82" y="${y+8}" width="11" height="11" rx="3" fill="${face}"/><rect x="99" y="${y+8}" width="11" height="11" rx="3" fill="#fff"/><rect x="120" y="${y+9}" width="21" height="9" rx="2" fill="#59636e"/>`;
+ return `<svg viewBox="0 0 220 260" aria-hidden="true"><g stroke="#0b0f0c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${flames}<rect x="62" y="218" width="26" height="16" rx="4" fill="#3d444d"/><rect x="120" y="218" width="26" height="16" rx="4" fill="#3d444d"/><path d="M45 58 78 39H192L159 58Z" fill="#fff"/><path d="M159 58 192 39V200L159 220Z" fill="#a9b8c6"/><rect x="45" y="58" width="114" height="162" rx="12" fill="#fff"/><path d="M169 82l14-8M169 101l14-8M169 120l14-8M169 139l14-8" fill="none"/><rect x="56" y="70" width="94" height="84" rx="17" fill="#0d1117"/><g fill="${face}">${eyes}</g>${mouth}${slot(163)}${slot(193)}</g>${sweat}</svg>`}
 const CHOICE_ICONS={viral:[['cache','server','stop'],['cache','server','restart'],['copy','move','split']],
  ddos:[['shield','scale','ban'],['gauge','rules','power'],['challenge','pin','gauge']],
  sale:[['queue','server','stop'],['queue','replica','server'],['promote','switch','timer'],['key','button','trash']],
  chaos:[['health','timer','restart'],['route','timer','deploy'],['gauge','server','restart']],
  slash:[['dashboard','scale','stop'],['breaker','timer','retry'],['degrade','server','retry'],['backoff','timer','queue']],
  db7:[['cache','server','restart'],['queue','replica','server'],['copy','move','split'],['promote','switch','timer']]};
-function choiceCard(p,r=-1){const q=p.bi,b=bossNow(),k=r<0?'':['good','ok','bad'][r],base='boss.'+p.id+'.q'+q;
+function choiceCard(p,r=-1){const q=p.bi,b=bossNow(),k=r<0?'':['good','ok','bad'][r],base='boss.'+p.id+'.q'+q,question=t(base);
  if(!p.ord)p.ord=[0,1,2].sort(()=>Math.random()-.5);
  const opts=p.ord.map(i=>{const picked=r===i,best=r>=0&&i===0;
   return `<button data-ch="${i}" class="opt${picked?' selected':''}${best?' correct':''}"${r>=0?' disabled':''} aria-pressed="${picked}" aria-label="${t(base+'.'+i)} — ${t(base+'.'+i+'.d')}" title="${t(base+'.'+i)}"><span class="oic">${ICONS[CHOICE_ICONS[p.id][q-1][i]]}</span><strong>${t(base+'.'+i+'.h')}</strong></button>`}).join('');
- const result=r<0?'':`<div class="verdict"><p>${t(base+'.'+r+'.d')}</p><button class="go" data-ok="1">${t('boss.go')}</button></div><span class="stamp stamp-${k}" aria-hidden="true">${t('choice.stamp.'+k)}</span>`;
- return `<div class="news boss choice incident${k?' result '+k:''}"><span class="boss-sticker">${b?b.name:t('choice.title')}</span><p class="incident-q">${t(base)}</p><div class="opts">${opts}</div>${result}</div>`}
+ const result=r<0?'':`<div class="verdict"><p>${t(base+'.'+r+'.d')}</p><button class="go" data-ok="1">${t('boss.go')}</button></div><span class="stamp stamp-${k}" aria-hidden="true">${t('choice.stamp.'+k)}!</span>`;
+ const mood=r<0||k=='bad'?'panic':k=='ok'?'meh':'happy';
+ return `<div class="boss choice incident${k?' result '+k:''}"><span class="pop pop1" dir="ltr" aria-hidden="true">POP!</span><span class="pop pop2" dir="ltr" aria-hidden="true">POP!</span><div class="caption${question.length>105?' long':''}"><div class="boss-name">${b?b.name:t('choice.title')}</div><p class="incident-q">${question}</p></div><div class="mascot-sticker" aria-hidden="true">${mascotSticker(mood)}</div><div class="opts">${opts}</div>${result}</div>`}
 function choiceOverlay(){const p=S.pend;if(!p)return;overRedraw=choiceOverlay;setPaused(true);setPause();$('start').style.display='none';const over=$('over');over.style.display='grid';over.classList.add('incident-bg');
  over.innerHTML=choiceCard(p);over.querySelector('[data-ch]')?.focus({preventScroll:true})}
 function choiceResult(r,p){overRedraw=null;sfxChoice(r);const over=$('over');over.classList.add('incident-bg');
