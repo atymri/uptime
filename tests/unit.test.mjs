@@ -352,3 +352,12 @@ test('chapter catalog: volume 1 chapters 2-3 list every locked level bilingually
     }
   }
 });
+
+test('chapter catalog: chapter 4 completes volume 1 without opening it', () => {
+  const chapter = CHAPTERS[3];
+  assert.equal(chapter.open, false);
+  assert.equal(chapter.catalog.length, 4);
+  assert.deepEqual(chapter.catalog.map(l => l.book), [14, 14, 15, 16]);
+  assert.ok(chapter.catalog.every(l => l.title.every(Boolean) && l.mechanic.every(Boolean)));
+  assert.equal(CHAPTERS.slice(1, 4).reduce((n, c) => n + c.catalog.length, 0), 14);
+});

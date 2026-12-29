@@ -15,7 +15,11 @@ const CHAPTERS=[
   {book:11,title:['سلبریتی پست گذاشت','A celebrity posted'],mechanic:['Fan-out هنگام نوشتن، خواندن و ترکیبی','Write, read and hybrid fan-out']},
   {book:12,title:['آنلاین بود، ولی جواب نداد','Online, but not answering'],mechanic:['حضور کاربر و همگام‌سازی آفلاین','Presence and offline sync']},
   {book:13,title:['تایپ کردی «س»، سرور لرزید','You typed “s”, the server shook'],mechanic:['Trie و پیشنهادهای Top-K','Trie and top-K suggestions']}]},
- {id:'big-file',volume:1,book:[14,16],levels:4,open:false,art:'video'},
+ {id:'big-file',volume:1,book:[14,16],levels:4,open:false,art:'video',catalog:[
+  {book:14,title:['ویدیو آپلود شد، صف رندر ترکید','Video uploaded, render queue burst'],mechanic:['خط لولهٔ تبدیل ویدیو و صف کار','Transcoding pipeline and job queue']},
+  {book:14,title:['همه همزمان پلی زدن','Everyone pressed play'],mechanic:['CDN، سپر مبدأ و پخش تکه‌ای','CDN, origin shield and chunked playback']},
+  {book:15,title:['فایل رو دو جا ویرایش کردی','You edited the file in two places'],mechanic:['تکه‌بندی، حذف تکراری و حل تعارض نسخه','Chunking, deduplication and version conflicts']},
+  {book:16,title:['مصاحبه‌گر گفت: از اول طراحی کن','The interviewer said: design it again'],mechanic:['باس جمع‌بندی جلد ۱','Volume 1 synthesis boss']}]},
  {id:'location',volume:2,book:[1,3],levels:3,open:false,art:'map'},
  {id:'queue-alarm',volume:2,book:[4,6],levels:3,open:false,art:'queue'},
  {id:'saved',volume:2,book:[7,10],levels:4,open:false,art:'storage'},
