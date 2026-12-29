@@ -24,6 +24,7 @@ const { wave, nodes, spawn } = await import('../src/js/sim.js');
 const { LEVEL7, storySetup, storyWave, storyTick } = await import('../src/js/levels.js');
 const { t, setLang, digits } = await import('../src/js/locale.js');
 const { computeStep, defend, resolveChoice } = await import('../src/js/engine.js');
+const { CHAPTERS, chapterLevels } = await import('../src/js/chapters.js');
 
 test('USL: one server is 1x, scaling is sublinear and bends down', () => {
   assert.equal(uslAt(1), 1);
@@ -322,4 +323,20 @@ test('breaker: database down trips it even at low load, nothing reaches the db',
   for (let i = 0; i < 100; i++) spawn();
   assert.ok(s.P.length && s.P.every(p => !p.path.includes('db')), 'replica reads never touch the dead primary');
   assert.ok(s.P.some(p => p.path.includes('r0') && p.code == 0), 'replica reads succeed');
+});
+
+test('chapters: eight book-based chapters, 34 levels, only chapter 1 open', () => {
+  assert.equal(CHAPTERS.length, 8);
+  assert.equal(chapterLevels(), 34);
+  assert.deepEqual(CHAPTERS.map(c => c.levels), [7, 5, 5, 4, 3, 3, 4, 3]);
+  assert.deepEqual(CHAPTERS.filter(c => c.open).map(c => c.id), ['first-shift']);
+  assert.deepEqual(CHAPTERS.map(c => c.volume), [1, 1, 1, 1, 2, 2, 2, 2]);
+  for (const lang of ['fa', 'en']) {
+    setLang(lang);
+    CHAPTERS.forEach((c, i) => {
+      assert.notEqual(t(`chapter.${i + 1}.title`), `chapter.${i + 1}.title`);
+      assert.notEqual(t(`chapter.${i + 1}.topic`), `chapter.${i + 1}.topic`);
+    });
+  }
+  setLang('en');
 });
