@@ -77,9 +77,8 @@ function closeChapters(){if(chapters)chapters.hidden=true}
 function renderChapters(){
  const card=(c,i)=>`<article class="chapter-deck${c.open?'':' locked'}"><div class="chapter-card">
   <div class="chapter-badge"><span>${t('ui.chapter')} ${num(i+1)}</span></div>
-  <div class="chapter-art">${chapterArt(c.art)}</div>${c.open?'':`<span class="chapter-lock">${ICONS.lock}</span>`}
+  <div class="chapter-art">${chapterArt(c.art)}</div>
   <h2>${t('chapter.'+(i+1)+'.title')}</h2>
-  <p class="chapter-meta"><b>${t('ui.levelCount',num(c.levels))}</b> · ${t('ui.volume')} ${num(c.volume)} · ${t('ui.bookChapters',num(c.book[0]),num(c.book[1]))}<br>${t('chapter.'+(i+1)+'.topic')}${c.open?' · '+t('ui.firstLevelOpen'):''}</p>
   <button class="chapter-open" data-chapter="${i}" ${c.open?'':'disabled'}>${c.open?t('ui.openChapter'):ICONS.lock+t('ui.soon')}</button>
  </div></article>`;
  chapters.className='nofix';

@@ -335,7 +335,6 @@ test('chapters: eight book-based chapters, 34 levels, only chapter 1 open', () =
     setLang(lang);
     CHAPTERS.forEach((c, i) => {
       assert.notEqual(t(`chapter.${i + 1}.title`), `chapter.${i + 1}.title`);
-      assert.notEqual(t(`chapter.${i + 1}.topic`), `chapter.${i + 1}.topic`);
     });
   }
   setLang('en');
