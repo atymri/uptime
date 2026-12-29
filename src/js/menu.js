@@ -34,7 +34,9 @@ const city=()=>`<div class="city">${[[2,46],[17,72],[36,55],[55,66],[72,48],[87,
 let home=null,deck=null,chapters=null,focusMode=null,deckAt=0,homeBusy=false;
 function layer(id){let e=$(id);if(!e){e=document.createElement('div');e.id=id;e.className='nofix';document.body.appendChild(e)}return e}
 
-function setGameInert(v){document.querySelector('.game').inert=v}
+/* menus are their own screens: while one is open the game scene under it
+   is hidden outright, so no frame of a transition can flash it through */
+function setGameInert(v){document.querySelector('.game').inert=v;document.body.classList.toggle('menu-open',v)}
 function openHome(){closeDeck();closeChapters();setGameInert(true);if(typeof storyStop=='function')storyStop();setPaused(true);$('over').style.display='none';
  focusMode=null;homeBusy=false;home=layer('home');home.hidden=false;renderHome()}
 function renderHome(){
@@ -98,7 +100,7 @@ const LEVELS=[
  ['rl'],
  ['shard']];
 const OPEN=[0,1]; // levels 1-2 are open; levels 3-7, including the finale, are coming soon
-function openDeck(){deck=layer('deck');deck.hidden=false;setGameInert(true);deckAt=0;renderDeck(true)}
+function openDeck(at=0){deck=layer('deck');deck.hidden=false;setGameInert(true);deckAt=clamp(at,0,LEVELS.length-1);renderDeck(true)}
 function closeDeck(){if(deck)deck.hidden=true}
 const themeLabel=()=>(theme=='dark'?ICONS.sun:ICONS.moon)+t(theme=='dark'?'ui.light':'ui.dark');
 function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${t('ui.back')}</button><button class="thm">${themeLabel()}</button><button class="lang" data-lang>${ICONS.globe} ${t('ui.lang')}</button><button class="sound" data-sound>${soundButtonHTML()}</button><h2>${t('ui.levels')}</h2><div class="pile">${LEVELS.map(([k],i)=>`<article class="qcard c${i%4}${OPEN.includes(i)?'':' locked'}${deal?' deal':''}" data-i="${i}" style="--i:${i}">

@@ -4,7 +4,7 @@ import {paused,setPaused} from './data.js';
 import {nodes,reset,sim} from './sim.js';
 import {crashBanner,setShout,view} from './draw.js';
 import {panel,ready,setPause,startOverAsk} from './ui.js';
-import {botSVG,closeChapters,closeDeck,home,layer,openChapters,openHome,setGameInert} from './menu.js';
+import {botSVG,closeChapters,closeDeck,layer,openDeck,setGameInert} from './menu.js';
 import {storyHint,storyLevelDef,storyReact,storyResult,storySetup} from './levels.js';
 import {sfxClick,sfxCrash,sfxLose,sfxUnlock,sfxWin} from './sound.js';
 /* story.js: level dialogue, mascot and spotlight, for any defined level. */
@@ -52,7 +52,7 @@ function storyEvent(e){
  if(e.type=='react')return say([storyReact(e.beat.id)],storyResume,true);
  if(e.type=='hint')return say([storyHint()],storyHold,true);
  storyEnd(true)}
-function storyEnd(win){setPaused(true);setPause();(win?sfxWin:sfxLose)();say(win?storyResult().lines:[['سایت از کار افتاد. اشکالی نداره، دوباره امتحان کنیم.','The site went down. That’s fine, let’s try again.']],()=>{storyStop();if(win){openHome();home.hidden=true;openChapters()}else storyStart(curLevel)})}
+function storyEnd(win){setPaused(true);setPause();(win?sfxWin:sfxLose)();say(win?storyResult().lines:[['سایت از کار افتاد. اشکالی نداره، دوباره امتحان کنیم.','The site went down. That’s fine, let’s try again.']],()=>{storyStop();openDeck(curLevel)})}
 
 
 // while the mascot talks, only the highlighted control can be used

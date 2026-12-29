@@ -48,7 +48,7 @@
 @keyframes spin{to{rotate:360deg}}
 
 /* ---- deck: trading cards on a comic-green stage, same identity in both themes ---- */
-#deck{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;background:radial-gradient(#00000026 1.6px,transparent 2.2px) 0 0/14px 14px,linear-gradient(200deg,#159a43,#0a5a29 60%,#063418);--cloud:#08471f;container-type:size;animation:fade .3s both;touch-action:none}
+#deck{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;background:radial-gradient(#00000026 1.6px,transparent 2.2px) 0 0/14px 14px,linear-gradient(200deg,#159a43,#0a5a29 60%,#063418);--cloud:#08471f;container-type:size;touch-action:none}
 :root[data-theme=dark] #deck{background:radial-gradient(#ffffff14 1.6px,transparent 2.2px) 0 0/14px 14px,linear-gradient(200deg,#0d6e31,#07401d 60%,#04240f)}
 #deck>h2{position:relative;margin:0;font-size:min(8cqh,40px);line-height:1.2;-webkit-text-stroke:7px #0b0f0c;paint-order:stroke fill}
 #deck .back{position:absolute;top:12px;inset-inline-start:12px;z-index:60}
@@ -89,7 +89,7 @@
 
 
 /* ---- chapters: eight card decks, volume 1 over volume 2 ---- */
-#chapters{background:radial-gradient(#00000026 1.6px,transparent 2.2px) 0 0/14px 14px,linear-gradient(200deg,#159a43,#0a5a29 60%,#063418);--cloud:#08471f;animation:fade .3s both}
+#chapters{background:radial-gradient(#00000026 1.6px,transparent 2.2px) 0 0/14px 14px,linear-gradient(200deg,#159a43,#0a5a29 60%,#063418);--cloud:#08471f}
 :root[data-theme=dark] #chapters{background:radial-gradient(#ffffff14 1.6px,transparent 2.2px) 0 0/14px 14px,linear-gradient(200deg,#0d6e31,#07401d 60%,#04240f)}
 .chapters-main{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:18px 28px 16px;box-sizing:border-box}
 .chapters-top{position:relative;display:flex;align-items:flex-start;justify-content:space-between;min-height:58px}
