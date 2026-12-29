@@ -370,3 +370,13 @@ test('chapter catalog: chapters 5-6 cover volume 2 chapters 1-6', () => {
     assert.ok(chapter.catalog.every(l => l.title.every(Boolean) && l.mechanic.every(Boolean)));
   }
 });
+
+test('chapter catalog: all 27 future levels are specified and locked', () => {
+  const future = CHAPTERS.slice(1);
+  assert.equal(future.reduce((n, c) => n + c.catalog.length, 0), 27);
+  assert.ok(future.every(c => !c.open && c.catalog.length === c.levels));
+  assert.ok(future.every(c => c.catalog.every(l =>
+    l.book >= c.book[0] && l.book <= c.book[1] &&
+    l.title.length === 2 && l.title.every(Boolean) &&
+    l.mechanic.length === 2 && l.mechanic.every(Boolean))));
+});

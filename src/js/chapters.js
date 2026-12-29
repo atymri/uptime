@@ -28,8 +28,15 @@ const CHAPTERS=[
   {book:4,title:['پیام رفت، ولی نرسید','The message left, but never arrived'],mechanic:['پارتیشن لاگ و گروه مصرف‌کننده','Log partitions and consumer groups']},
   {book:5,title:['داشبورد سبز بود، سایت خوابیده بود','Dashboard green, site down'],mechanic:['متریک، کاهش نمونه و هشدار','Metrics, downsampling and alerting']},
   {book:6,title:['یه کلیک، هزار بار شمرده شد','One click, counted a thousand times'],mechanic:['تجمیع جریانی و رویداد دیررس','Stream aggregation and late events']}]},
- {id:'saved',volume:2,book:[7,10],levels:4,open:false,art:'storage'},
- {id:'money',volume:2,book:[11,13],levels:3,open:false,art:'exchange'},
+ {id:'saved',volume:2,book:[7,10],levels:4,open:false,art:'storage',catalog:[
+  {book:7,title:['اتاق آخر رو دو نفر گرفتن','Two people took the last room'],mechanic:['قفل موجودی با TTL و Idempotency','Inventory holds with TTL and idempotency']},
+  {book:8,title:['ایمیل رفت توی اسپم','The email landed in spam'],mechanic:['اعتبار فرستنده و Failover ایمیل','Sender reputation and email failover']},
+  {book:9,title:['فایل هست، تکه‌اش نیست','The file exists, a chunk does not'],mechanic:['آپلود چندتکه و Erasure Coding','Multipart upload and erasure coding']},
+  {book:10,title:['رتبه اول عوض شد، جدول نه','First place changed, the table did not'],mechanic:['Sorted Set و شارد رتبه‌بندی','Sorted sets and leaderboard shards']}]},
+ {id:'money',volume:2,book:[11,13],levels:3,open:false,art:'exchange',catalog:[
+  {book:11,title:['پول کم شد، سفارش ثبت نشد','Money taken, order missing'],mechanic:['دفترکل دوطرفه و Idempotency پرداخت','Double-entry ledger and payment idempotency']},
+  {book:12,title:['موجودی دو جا، حقیقت یه جا','Balance in two places, truth in one'],mechanic:['سازگاری موجودی کیف پول','Wallet balance consistency']},
+  {book:13,title:['بازار باز شد، سفارش‌ها ریختن','Market opened, orders poured in'],mechanic:['دفتر سفارش، موتور تطبیق و کنترل ریسک','Order book, matching engine and risk control']}]},
 ];
 const chapterLevels=()=>CHAPTERS.reduce((n,c)=>n+c.levels,0);
 export {CHAPTERS,chapterLevels};
