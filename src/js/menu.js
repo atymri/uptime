@@ -85,7 +85,7 @@ function renderChapters(){
  </div></article>`;
  chapters.className='nofix';
  chapters.innerHTML=city()+`<main class="chapters-main"><div class="chapters-top">
-  <button class="lang" data-lang>${ICONS.globe} ${t('ui.lang')}</button><h1>${t('ui.chapters')}</h1><button class="back">${t('ui.back')}</button></div>
+  <button class="lang" data-lang>${ICONS.globe} ${t('ui.lang')}</button><h1>${t('ui.chapters')}</h1><p class="chapters-credit">${t('ui.bookCredit')} · <a href="https://github.com/ksuhas/system-design-notes" target="_blank" rel="noopener noreferrer">${t('ui.bookRepo')}</a></p><button class="back">${t('ui.back')}</button></div>
   <section class="chapters-board" aria-label="${t('ui.chapters')}">${[1,2].map(v=>`<div class="chapter-volume"><b>${t('ui.volume')} ${num(v)}</b></div><div class="chapters-grid">${CHAPTERS.map((c,i)=>c.volume==v?card(c,i):'').join('')}</div>`).join('')}</section>
   <div class="chapters-dots">${CHAPTERS.map((c,i)=>`<i class="${i?'':'on'}" aria-hidden="true"></i>`).join('')}<button data-chapters-next aria-label="${t('ui.next')}">›</button></div></main>`;
 }

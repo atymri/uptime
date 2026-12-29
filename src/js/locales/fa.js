@@ -382,6 +382,8 @@ export const fa = {
   "ui.chapters": "فصل‌ها",
   "ui.chapter": "فصل",
   "ui.volume": "جلد",
+  "ui.bookCredit": "بر اساس کتاب System Design Interview از الکس شو",
+  "ui.bookRepo": "مخزن منبع",
   "ui.openChapter": "باز کردن فصل",
   "chapter.1.title": "مبانی طراحی سیستم",
   "chapter.2.title": "مؤلفه‌های توزیع‌شده",

@@ -336,6 +336,8 @@ test('chapters: eight book-based chapters, 34 levels, only chapter 1 open', () =
     CHAPTERS.forEach((c, i) => {
       assert.notEqual(t(`chapter.${i + 1}.title`), `chapter.${i + 1}.title`);
     });
+    assert.notEqual(t('ui.bookCredit'), 'ui.bookCredit');
+    assert.notEqual(t('ui.bookRepo'), 'ui.bookRepo');
   }
   setLang('en');
 });

@@ -397,6 +397,8 @@ export const en = {
   "ui.chapters": "Chapters",
   "ui.chapter": "Chapter",
   "ui.volume": "Volume",
+  "ui.bookCredit": "Based on System Design Interview by Alex Xu",
+  "ui.bookRepo": "source repo",
   "ui.openChapter": "Open chapter",
   "chapter.1.title": "System Design Basics",
   "chapter.2.title": "Distributed Building Blocks",
