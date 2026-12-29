@@ -156,9 +156,10 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.clos
   if(go)return startMode(go.dataset.go);
   if(p){const m=p.dataset.pick;return focusMode==m?startMode(m):setFocus(m)}}
  else if(q('#chapters')){if(q('.back'))return openHome();const c=q('[data-chapter]');if(c&&!c.disabled){closeChapters();openDeck()}}
- else if(q('#deck')){if(q('.back'))return openHome();if(q('.thm')){$('theme').click();return}const s=q('[data-step]'),l=q('[data-level]'),c=q('.qcard:not(.top)');if(c){const to=+c.dataset.i;if(to!=Math.round(deckAt))sfxCard(Math.sign(to-deckAt));deckAt=to;place()}else if(s)step(+s.dataset.step);else if(l)storyStart(+l.dataset.level)}});
+ else if(q('#deck')){if(q('.back'))return openChapters();if(q('.thm')){$('theme').click();return}const s=q('[data-step]'),l=q('[data-level]'),c=q('.qcard:not(.top)');if(c){const to=+c.dataset.i;if(to!=Math.round(deckAt))sfxCard(Math.sign(to-deckAt));deckAt=to;place()}else if(s)step(+s.dataset.step);else if(l)storyStart(+l.dataset.level)}});
 document.addEventListener('keydown',e=>{
  if(home&&!home.hidden){if(e.key=='ArrowLeft')setFocus('endless');else if(e.key=='ArrowRight')setFocus('story');else if(e.key=='Escape')setFocus(null);else if(e.key=='Enter'&&focusMode){e.preventDefault();startMode(focusMode)}}
- else if(deck&&!deck.hidden){if(e.key=='ArrowLeft')step(-1);else if(e.key=='ArrowRight')step(1);else if(e.key=='Escape')openHome()}});
+ else if(chapters&&!chapters.hidden){if(e.key=='Escape')openHome()}
+ else if(deck&&!deck.hidden){if(e.key=='ArrowLeft')step(-1);else if(e.key=='ArrowRight')step(1);else if(e.key=='Escape')openChapters()}});
 $('homebtn').onclick=()=>{closeMenu();openHome()};
 }

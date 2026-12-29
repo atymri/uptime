@@ -4,7 +4,7 @@ import {paused,setPaused} from './data.js';
 import {nodes,reset,sim} from './sim.js';
 import {crashBanner,setShout,view} from './draw.js';
 import {panel,ready,setPause,startOverAsk} from './ui.js';
-import {botSVG,closeDeck,home,layer,openDeck,openHome,setGameInert} from './menu.js';
+import {botSVG,closeChapters,closeDeck,home,layer,openChapters,openHome,setGameInert} from './menu.js';
 import {LEVEL1,LEVEL7,storyHint,storyReact,storyResult,storySetup} from './levels.js';
 import {sfxClick,sfxCrash,sfxLose,sfxUnlock,sfxWin} from './sound.js';
 /* story.js: level dialogue, mascot and spotlight. Levels 1 and 7 (the final boss) exist so far. */
@@ -41,7 +41,7 @@ function follow(){if(!talk)return;const e=$('story'),[,,at,wait]=talk.lines[talk
  if(tall){e.classList.remove('up');e.style.setProperty('--aw',Math.min(780,r.left-24-e.querySelector('.guide').offsetWidth)+'px')}
  talkRaf=requestAnimationFrame(follow);if(wait&&wait())next()}
 
-function storyStart(level=0){curLevel=level;closeDeck();setGameInert(false);storyOn=true;entered=false;reset(0);storySetup(level);sim(.001);ready();say(level==6?LEVEL7.intro:LEVEL1.intro,storyResume)}
+function storyStart(level=0){curLevel=level;closeDeck();closeChapters();setGameInert(false);storyOn=true;entered=false;reset(0);storySetup(level);sim(.001);ready();say(level==6?LEVEL7.intro:LEVEL1.intro,storyResume)}
 function storyStop(){storyOn=false;hideTalk()}
 function storyResume(){setPaused(false);setPause()}
 // after a new problem the game waits, so the player can think and shop
@@ -52,7 +52,7 @@ function storyEvent(e){
  if(e.type=='react')return say([storyReact(e.beat.id)],storyResume,true);
  if(e.type=='hint')return say([storyHint()],storyHold,true);
  storyEnd(true)}
-function storyEnd(win){setPaused(true);setPause();(win?sfxWin:sfxLose)();say(win?storyResult().lines:[['سایت از کار افتاد. اشکالی نداره، دوباره امتحان کنیم.','The site went down. That’s fine, let’s try again.']],()=>{storyStop();if(win){openHome();home.hidden=true;openDeck()}else storyStart(curLevel)})}
+function storyEnd(win){setPaused(true);setPause();(win?sfxWin:sfxLose)();say(win?storyResult().lines:[['سایت از کار افتاد. اشکالی نداره، دوباره امتحان کنیم.','The site went down. That’s fine, let’s try again.']],()=>{storyStop();if(win){openHome();home.hidden=true;openChapters()}else storyStart(curLevel)})}
 
 
 // while the mascot talks, only the highlighted control can be used
