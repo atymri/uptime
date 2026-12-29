@@ -5,11 +5,11 @@ import {B,nodes,pendingBoss,refreshMetrics,reset,setHov,setPendingBoss,setPick,s
 import {art,bossBanner,c,defPop,drag,flash,group,icon,setC,setDrag,setView,view,waveBanner} from './draw.js';
 import {startTour,tourI,tourSeen} from './tour.js';
 import {homeLabel,menuLang,themeLabel} from './menu.js';
-import {storyLevelDef,storyWave} from './levels.js';
+import {matchInfo,storyLevelDef,storyWave} from './levels.js';
 import {defend,forecastCap,resolveChoice} from './engine.js';
 import {ICONS} from './icons.js';
 import {storyOn} from './story.js';
-import {sfxBoss,sfxBossClear,sfxBuy,sfxChoice,sfxDefend,sfxDenied,sfxLose,sfxRegion,sfxSell,sfxUnlock,sfxUpgrade,sfxWave,sfxWin,syncSoundButtons} from './sound.js';
+import {setCrowd,sfxBoss,sfxBossClear,sfxBuy,sfxChoice,sfxDefend,sfxDenied,sfxLose,sfxRegion,sfxSell,sfxUnlock,sfxUpgrade,sfxWave,sfxWin,syncSoundButtons} from './sound.js';
 /* UI: panels, HUD, buy/remove, drag & drop, menus, resizable sidebar */
 function setLog(h){$('log').innerHTML=h+`<button class="logx" aria-label="${t('ui.close')}">✕</button>`}
 // no corner popup on buy or wave start (just clutter); the log only carries
@@ -80,8 +80,19 @@ function forecastBar(){const el=$('forecast');if(!el)return;const f=S.story&&S.e
  el.hidden=false;el.className=state;
  el.innerHTML=`<span class="fc-t">${t('story.forecast')} <b>${nd(f)}</b></span><span class="fc-track"><i style="width:${Math.min(100,ratio/1.5*100)}%"></i><em></em></span><span class="fc-c">${t('story.capacity')} <b>${nd(Math.round(cap))}</b></span><span class="fc-n">${t('story.fc.'+state)}</span>`;
  el.setAttribute('aria-label',t('story.forecast')+' '+f+', '+t('story.capacity')+' '+Math.round(cap))}
+/* match bar (level 3): clock, score, phase, the live countdown before
+   the first goal, and the share of people who saw the goals live.
+   The crowd bed follows the traffic while the match is on. */
+function matchBar(){const el=$('matchbar');if(!el)return;const mi=S.story?matchInfo():null;
+ if(!mi){el.hidden=true;setCrowd(0);return}
+ el.hidden=false;el.className=mi.countdown?'countdown':'';
+ const seen=mi.seen==null?'':`<span class="mb-seen">${t('match.seen')} <b>${nd(Math.round(mi.seen*100))}${lang=='fa'?'٪':'%'}</b><span class="mb-track"><i style="width:${Math.round(mi.seen*100)}%"></i></span></span>`;
+ const cd=mi.countdown?`<span class="mb-cd">${t('match.countdown')} <b>${nd(mi.countdown)}</b></span>`:'';
+ el.innerHTML=`<span class="mb-clock" dir="ltr">${mi.clock}</span><span class="mb-score" dir="ltr">${nd(mi.score)}–${nd(0)}</span><span class="mb-phase">${t('match.phase.'+mi.phase)}</span>${cd}${seen}`;
+ el.setAttribute('aria-label',mi.clock+', '+mi.score+'-0, '+t('match.phase.'+mi.phase));
+ setCrowd(paused?.12:Math.min(1,(S.m.rps||0)/320))}
 function hud(){const m=S.m;if(!m.c)return;
- hudChips();bossBar();forecastBar();statsBar(m);livePanel(m);
+ hudChips();bossBar();forecastBar();matchBar();statsBar(m);livePanel(m);
  for(const b of $('dock').querySelectorAll('[data-buy]'))b.disabled=!can(b.dataset.buy)}
 function buy(k,p,upgrade){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;clearLog();refreshMetrics();if(k=='rg')sfxRegion();else if(upgrade||k=='v'||k=='db')sfxUpgrade();else sfxBuy();panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-view.x)/view.s,(e.clientY-r.top-view.y)/view.s]},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gh=$('ghost'),bin=$('trash'),drop=()=>{setDrag(null);gh.style.display=bin.style.display='none'};

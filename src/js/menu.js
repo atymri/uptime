@@ -94,12 +94,12 @@ function renderChapters(){
 const LEVELS=[
  ['users'],
  ['ex'],
- ['lb'],
+ ['cache'],
  ['idx'],
  ['cb'],
  ['rl'],
  ['shard']];
-const OPEN=[0,1]; // levels 1-2 are open; levels 3-7, including the finale, are coming soon
+const OPEN=[0,1,2]; // levels 1-3 are open; levels 4-7, including the finale, are coming soon
 function openDeck(at=0){deck=layer('deck');deck.hidden=false;setGameInert(true);deckAt=clamp(at,0,LEVELS.length-1);renderDeck(true)}
 function closeDeck(){if(deck)deck.hidden=true}
 const themeLabel=()=>(theme=='dark'?ICONS.sun:ICONS.moon)+t(theme=='dark'?'ui.light':'ui.dark');

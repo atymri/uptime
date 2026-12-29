@@ -19,9 +19,9 @@ globalThis.requestAnimationFrame = noop;
 globalThis.devicePixelRatio = 1;
 
 const { uslAt } = await import('../src/js/core.js');
-const { price, newState, U, setS, breakerOpen } = await import('../src/js/data.js');
+const { price, refund, newState, U, setS, breakerOpen } = await import('../src/js/data.js');
 const { wave, nodes, spawn } = await import('../src/js/sim.js');
-const { LEVEL2, LEVEL7, storyLevelDef, storyReact, storyResult, storySetup, storyWave, storyTick } = await import('../src/js/levels.js');
+const { LEVEL2, LEVEL3, LEVEL7, storyLevelDef, storyReact, storyResult, storySetup, storyWave, storyTick } = await import('../src/js/levels.js');
 const { t, setLang, digits } = await import('../src/js/locale.js');
 const { computeStep, defend, forecastCap, resolveChoice } = await import('../src/js/engine.js');
 const { CHAPTERS, chapterLevels } = await import('../src/js/chapters.js');
@@ -460,4 +460,69 @@ test('story level 2: right-sized estimate earns the savings bonus, under/over/qu
     lostShare: 0, hpDelta: 0, verdict: 'heavy', bonus: 0, upkeep: 1.6, quietUpkeep: 47 };
   o.est.quietUpkeep = 47;
   assert.ok(storyReact('quiet')[1].includes('47'), 'quiet reaction quotes quiet upkeep');
+});
+
+test('story level 3: herd beats spike in 3s, first goal warns live, second does not', () => {
+  const s = newState(0); setS(s); storySetup(2);
+  assert.equal(s.level, 2);
+  assert.equal(storyLevelDef(2), LEVEL3);
+  assert.ok(s.match && s.match.score == 0, 'match tracking armed');
+  assert.equal(s.est, null, 'no forecast gauge in the derby');
+  const [attack, goal1, varBeat, goal2] = LEVEL3.beats;
+  assert.equal(goal1.ramp, 3); assert.equal(goal2.ramp, 3);
+  assert.ok(goal1.live && goal1.warn > 0 && goal1.talk == goal1.at - goal1.warn,
+    'first goal: live countdown before the spike');
+  assert.ok(goal2.live && !goal2.warn && goal2.talk == goal2.at,
+    'second goal: no warning at all');
+  assert.ok(goal2.rps > goal1.rps && goal1.rps > attack.rps * 1.8, 'spikes dwarf the attack');
+  // traffic really jumps inside the 3 second ramp and falls after the hold
+  s.t = goal1.at; const before = storyWave().rps;
+  s.t = goal1.at + 3; const peak = storyWave().rps;
+  s.t = goal1.at + 3 + goal1.fall.hold + goal1.fall.dur; const after = storyWave().rps;
+  assert.ok(peak >= goal1.rps && peak > before * 1.5, 'herd lands in 3s: ' + before + ' -> ' + peak);
+  assert.ok(after < peak * .8, 'surge falls again: ' + after);
+  assert.ok(varBeat.rps < goal1.rps, 'VAR is sustained, not a spike');
+});
+
+test('story level 3: both routes win, idle and sell-everything lose, goals are measured', () => {
+  const drive = (plan, sellAfterGoal1 = false) => {
+    const s = newState(0); setS(s); storySetup(2);
+    const buy = k => { const p = price(k, s.L[k]);
+      assert.ok(p != null && s.money >= p && s.open.includes(k), 'can buy ' + k);
+      s.money -= p; s.spent += p; s.L[k]++; if (k == 'cache') s.warm = 2.5; };
+    (plan.start || []).forEach(buy);
+    let pending = [], buyAt = 0, lost = false, done = false;
+    for (let i = 0; i < 30 * 300 && !done && !lost; i++) {
+      if (computeStep(s, 1 / 30, storyWave).some(e => e.type == 'lose')) lost = true;
+      const e = storyTick();
+      if (e && (e.type == 'talk' || e.type == 'live')) pending.push(...(plan[e.beat.id] || []));
+      if (pending.length && s.t >= buyAt) { const k = pending[0], p = price(k, s.L[k]);
+        if (p != null && s.money >= p) { buy(k); pending.shift(); buyAt = s.t + .5; } }
+      if (sellAfterGoal1 && e?.type == 'react' && e.beat.id == 'goal1')
+        for (const k of Object.keys(s.L)) while (s.L[k] > 0) { s.money += refund(k); s.L[k]--; }
+      if (e?.type == 'done') done = true;
+      s.P.length = 0;
+    }
+    return { s, lost, done };
+  };
+  const cacheRoute = drive({ start: ['cdn', 'cache', 'v'], attack: ['v', 'db', 'lb'],
+    goal1: ['v', 'lb'], var: ['h', 'q', 'wk', 'db', 'wk'] });
+  assert.ok(cacheRoute.done && !cacheRoute.lost && cacheRoute.s.hp > 80,
+    'cache/CDN route wins, hp ' + cacheRoute.s.hp);
+  assert.ok(cacheRoute.s.match.goals.goal1.lostShare < .05, 'ready build: first goal seen live');
+  const queueRoute = drive({ start: ['v', 'h', 'lb', 'q'], attack: ['wk', 'db', 'lb'],
+    goal1: ['v', 'h'], var: ['wk', 'db', 'cache', 'cdn'] });
+  assert.ok(queueRoute.done && !queueRoute.lost && queueRoute.s.hp > 90,
+    'server/queue route wins, hp ' + queueRoute.s.hp);
+  const res = storyResult();
+  assert.equal(res.stars, 3, 'third star: high health and <5% lost at both goals');
+  assert.ok(res.lines[1][0].includes('۲۴۰') && res.lines[1][1].includes('240'),
+    'result quotes the real first peak in both languages');
+  const idle = drive({});
+  assert.ok(idle.lost, 'doing nothing loses');
+  const sold = drive({ start: ['cdn', 'cache', 'v'], attack: ['v', 'db', 'lb'],
+    goal1: ['v', 'lb'], var: [] }, true);
+  assert.ok(sold.lost, 'selling everything after the first goal loses the second');
+  const scaler = drive({ start: ['ex', 'ex', 'v'], attack: ['ex'], goal1: [], var: ['ex'] });
+  assert.ok(scaler.lost, 'auto-scaler alone wakes too late for a 3s herd');
 });

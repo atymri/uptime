@@ -191,3 +191,10 @@ html:not(.fa) #story.aside .dlg{left:calc(12px + var(--gw))}html:not(.fa) #story
 @media (hover:hover){.info .play:hover{scale:1.07;rotate:-1.5deg}}
 #home .langbtn,#home .soundbtn{display:inline-flex;align-items:center;gap:6px}
 @media (prefers-reduced-motion:reduce){.logo2,.info .bot,.info h2,.info p,.info .play{animation:none}}
+
+/* live dialogue (level 3 goal warning): Bit shouts, the game keeps
+   running, and the box never blocks the dock */
+#story.live .spot{display:none}
+#story.live .dlg{pointer-events:none;width:min(560px,calc(100% - 2 * var(--gw) - 16px));left:calc(50% - min(560px,calc(100% - 2 * var(--gw) - 16px)) / 2);border-color:#ff5c52;bottom:max(56px,9vh);padding:16px 20px 12px}
+#story.live .guide{bottom:max(56px,9vh)}
+@media (max-height:520px){#story.live .dlg{bottom:40px;padding:12px 16px 8px}#story.live .guide{bottom:40px}}

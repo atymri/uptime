@@ -11,6 +11,7 @@ let muted = false;
 try { muted = localStorage.getItem(KEY) == 'off'; } catch {}
 
 let ctx = null, master = null, sfxBus = null, musicBus = null, noiseBuf = null;
+let crowdGain = null, crowdFilter = null, crowdLevel = 0;
 let musicState = () => ({ scene: 'menu', intensity: 0 });
 let step = 0, nextNoteAt = 0, timer = 0, lastErrorAt = -10;
 
@@ -33,9 +34,18 @@ function ensureAudio() {
     sfxBus = ctx.createGain(); sfxBus.gain.value = .9; sfxBus.connect(master);
     musicBus = ctx.createGain(); musicBus.gain.value = .5; musicBus.connect(master);
 
+    // stadium crowd: one looping noise bed through a bandpass, silent
+    // until level 3 reports traffic (setCrowd). No files, like everything.
+    crowdFilter = ctx.createBiquadFilter(); crowdFilter.type = 'bandpass';
+    crowdFilter.frequency.value = 500; crowdFilter.Q.value = .45;
+    crowdGain = ctx.createGain(); crowdGain.gain.value = 0;
+    crowdFilter.connect(crowdGain); crowdGain.connect(sfxBus);
+
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const crowd = ctx.createBufferSource(); crowd.buffer = noiseBuf; crowd.loop = true;
+    crowd.connect(crowdFilter); crowd.start();
   }
   if (ctx.state == 'suspended') ctx.resume().catch(() => {});
   startMusic();
@@ -150,6 +160,28 @@ function sfxBossClear() {
   seq([60, 64, 67, 72, 76, 79, 84], { gap: .09, dur: .26, type: 'square', gain: .032 });
   [48, 55, 60].forEach((n, i) => tone({ f: midi(n), at: i * .18, dur: .4, type: 'triangle', gain: .04 }));
 }
+/* referee whistle: a shrill square with a fast trill, n peeps */
+function sfxWhistle(n = 1) {
+  for (let i = 0; i < n; i++) {
+    const at = i * .28;
+    tone({ f: 2350, at, dur: .2, type: 'square', gain: .016 });
+    tone({ f: 2350, at: at + .05, dur: .15, type: 'square', gain: .012 });
+    noise({ at, dur: .2, gain: .012, from: 2350, q: 6 });
+  }
+}
+/* crowd roar swell on top of the bed: attack, goal, VAR hush */
+function sfxCrowd(level = .5) {
+  noise({ dur: 1.6, gain: .02 + level * .05, from: 420, to: 700 + level * 500, q: .5 });
+  noise({ at: .15, dur: 1.2, gain: level * .03, from: 1100, to: 1600, q: .6 });
+}
+/* continuous crowd bed follows the traffic level 3 reports (0..1) */
+function setCrowd(v) {
+  crowdLevel = clamp01(v);
+  if (!ctx || !crowdGain) return;
+  const g = muted ? 0 : crowdLevel * .055;
+  crowdGain.gain.setTargetAtTime(g, ctx.currentTime, .4);
+  crowdFilter.frequency.setTargetAtTime(420 + crowdLevel * 650, ctx.currentTime, .4);
+}
 function sfxWin() {
   seq([72, 76, 79, 84, 79, 84, 88], { gap: .11, dur: .28, type: 'square', gain: .03 });
   [48, 55, 60, 64].forEach((n, i) => tone({ f: midi(n), at: i * .22, dur: .34, type: 'triangle', gain: .035 }));
@@ -241,6 +273,7 @@ function setMuted(v) {
   if (muted) {
     stopMusic();
     if (master && ctx) master.gain.setTargetAtTime(0, ctx.currentTime, .03);
+    setCrowd(0);
   } else if (ensureAudio()) {
     master.gain.setTargetAtTime(.9, ctx.currentTime, .03);
     sfxClick();
@@ -269,5 +302,5 @@ function initSound(getMusicState) {
 export {
   initSound, setMuted, soundButtonHTML, syncSoundButtons,
   sfxAtkMiss, sfxBoss, sfxBossClear, sfxBuy, sfxCard, sfxChoice, sfxClick, sfxCrash, sfxDefend, sfxDenied, sfxError, sfxLose, sfxRegion,
-  sfxSell, sfxUnlock, sfxUpgrade, sfxWave, sfxWin,
+  sfxSell, sfxUnlock, sfxUpgrade, sfxWave, sfxWhistle, sfxCrowd, setCrowd, sfxWin,
 };

@@ -47,15 +47,15 @@ server and one database, and traffic grows every wave.
 
 **Story** — eight chapters and 34 levels, following the structure of
 *System Design Interview* volumes 1–2. Chapter 1, “System Design Basics”, has seven
-levels, each one a bad day at work. Only its first two levels are playable now; the
-other five, including the finale boss fight, and chapters 2–8 are locked,
+levels, each one a bad day at work. Only its first three levels are playable now; the
+other four, including the finale boss fight, and chapters 2–8 are locked,
 coming soon.
 
 | # | Level | The problem |
 |---|-------|-------------|
 | 1 | Sale's on, site's gone | Sale night, and everyone shows up at once. |
 | 2 | We went viral. Send help | A tiny café's video is suddenly everywhere. |
-| 3 | Goal! And we're offline | The final is live and everyone is watching. |
+| 3 | Goal! And we're offline | Derby, 87th minute, level. A goal sends everyone to your site in three seconds. |
 | 4 | Results are out, so is the server | Exam results day. |
 | 5 | Who deployed on Friday? | A weekend of one breakage after another. |
 | 6 | Bots with nothing to do | An army of bots hits your site. |

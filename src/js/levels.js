@@ -83,6 +83,41 @@ const LEVEL2={
   ['یه مشتری از قهوه‌اش <mark>استوری</mark> گذاشت. <mark>شروع</mark> رو بزن، ببینیم چی می‌شه.','A customer just posted their coffee. Hit <mark>Start</mark> and let’s see.',()=>elRect('#start'),()=>!paused]]
 };
 
+/* Level 3: the thundering herd. Traffic is calm until a goal, then it
+   jumps tenfold in three seconds and falls again half a minute later.
+   Nothing bought after the goal helps the goal: the auto-scaler wakes in
+   4 s, the spike lands in 3. What eats the herd is one cached answer for
+   everyone (cache + CDN) or a queue that parks the comments. The first
+   goal comes with a live countdown the player shops against while the
+   game keeps running; the second goal has no warning at all, so selling
+   everything after the first goal is punished. Goal windows are measured
+   (served vs lost) and quoted back: how many people saw the goal live. */
+const LEVEL3={
+ waves:1,duration:224,money:480,
+ pay:.18,               // a free stream: viewers pay almost nothing
+ open:['v','h','lb','cache','db','cdn','q','wk','ex'], // everything levels 1-2 taught
+ start:{rps:45,mix:[6,1,1,2,0]},
+ beats:[
+  {id:'attack',talk:14,at:20,ramp:4,react:34,rps:120,mix:[6,1,.5,2.5,0],fall:{to:85,dur:8,hold:4},grant:160,fx:'attack',say:[
+   ['حمله‌ست. توپ داره می‌ره سمت دروازه و همه دارن رفرش می‌کنن؛ ترافیک داره می‌پره بالا.','They’re attacking. The ball is heading for goal and everyone is refreshing; traffic is jumping.',onNode('users')],
+   ['این تازه دست‌گرمیه. گل واقعی سه ثانیه‌ای میاد و هیچ‌کس فرصت خرید نداره. کش (cache) و CDN موج خوندن رو می‌خورن، صف کامنت‌ها رو عقب می‌ندازه. هر راهی می‌خوای بری، از الان.','This is just the warm-up. A real goal lands in three seconds and nobody gets to shop then. A cache and CDN eat the reading wave; a queue parks the comments. Pick a route now.',()=>elRect('#dock')]]},
+  {id:'goal1',live:true,warn:8,talk:44,at:52,ramp:3,react:82,rps:240,mix:[4.5,1,.5,4,0],fall:{to:175,dur:16,hold:5},grant:260,fx:'goal',goal:true,say:[
+   ['داره می‌ره تو گل... چند ثانیه بیشتر نداری! هرچی می‌خوای بخری الان بخر، بعدش دیره.','It’s going in… a few seconds, that’s all you get! Buy now or don’t bother.',()=>elRect('#matchbar')]]},
+  {id:'var',talk:88,at:94,ramp:6,react:120,rps:170,mix:[7,.5,.5,2,0],grant:240,fx:'var',say:[
+   ['داور رفت بازبینی (VAR). هیچ‌کس نمی‌ره؛ همه وایسادن ببینن گل قبوله یا نه.','The referee went to VAR. Nobody leaves; everyone is waiting to hear if the goal stands.',onNode('users')],
+   ['این سکوت از خود گل بدتره: ترافیک نمی‌خوابه. چیزی رو نفروش؛ بازی هنوز تموم نشده.','This silence is worse than the goal: traffic won’t drop. Don’t sell anything; the match isn’t over.',()=>elRect('#dock')]]},
+  {id:'goal2',live:true,talk:138,at:138,ramp:3,react:174,rps:300,mix:[4.5,1,1,1.5,2],fall:{to:170,dur:16,hold:5},fx:'goal',goal:true,say:[
+   ['ضدحمله... گل دوم! این یکی رو خودم هم ندیدم میاد!','Counter-attack… second goal! Even I didn’t see that one coming!',()=>elRect('#matchbar')]]},
+  {id:'final',talk:180,at:186,ramp:8,react:212,rps:80,mix:[6,1,1,2,0],fx:'final',say:[
+   ['دقیقه‌های آخره. همه دارن خلاصه و جدول رو باز می‌کنن؛ یه موج کوچیک دیگه و تمومه.','Last minutes. Everyone is opening the highlights and the table; one small wave and we’re done.',onNode('users')]]}
+ ],
+ intro:[
+  ['دربی، دقیقهٔ ۸۷، مساوی. سایت پخش زنده دست توئه؛ همه دارن نگاه می‌کنن و کامنت می‌ذارن.','Derby night, 87th minute, level. The live stream site is yours; everyone is watching and commenting.',onNode('users')],
+  ['تا وقتی گل نشده ترافیک آرومه. گل که بشه، همه توی <mark>سه ثانیه</mark> با هم می‌ریزن رو سایت. اون لحظه دیگه وقت خرید نیست؛ ظرفیتِ قبل از گل مهمه.','While it’s level, traffic is calm. The second there’s a goal, everyone hits the site in <mark>three seconds</mark>. No shopping then; what matters is the capacity you had before the goal.',()=>elRect('#matchbar')],
+  ['پولت کمه و همه‌چی رو نمی‌شه خرید. یه راه رو انتخاب کن و آماده باش. <mark>شروع</mark> رو بزن.','Money is tight and you can’t buy everything. Pick a route and be ready. Hit <mark>Start</mark>.',()=>elRect('#start'),()=>!paused]],
+ lose:['سایت وسط گل خوابید. اشکالی نداره؛ این بار قبل از گل آماده باش.','The site went down mid-goal. That’s fine; this time be ready before it happens.']
+};
+
 /* Level 7, the story finale: the whole level is ONE boss fight. It combines the
    database mechanics of two endless bosses - Gone viral’s cache stampede and
    hot shard, Flash sale’s row locks and database crash - because the level is
@@ -106,8 +141,8 @@ const LEVEL7={
   ['آماده‌ای؟ <mark>شروع</mark> رو بزن و دیتابیس رو سرپا نگه دار.','Ready? Press <mark>Start</mark> and keep the database standing.',()=>elRect('#start'),()=>!paused]]
 };
 
-/* every playable story level, by index; levels 3-6 join here as they are built */
-const LEVELS_DEF={0:LEVEL1,1:LEVEL2,6:LEVEL7};
+/* every playable story level, by index; levels 4-6 join here as they are built */
+const LEVELS_DEF={0:LEVEL1,1:LEVEL2,2:LEVEL3,6:LEVEL7};
 const storyLevelDef=(level=S.level)=>LEVELS_DEF[level]||LEVEL1;
 const storyPay=level=>(LEVELS_DEF[level]||LEVEL1).pay;
 const faN=n=>(''+n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -116,9 +151,14 @@ const faN=n=>(''+n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
    While a forecast is being shopped against (talk..at), the mix already shifts
    to the coming surge’s mix, so the capacity gauge prices the right traffic. */
 function storyWave(){const L=storyLevelDef();if(L.boss)return L.wave();const B=L.beats;let i=-1;while(i+1<B.length&&S.t>=B[i+1].at)i++;
- const to=i<0?L.start:B[i],from=i<1?L.start:B[i-1],k=i<0?1:Math.min(1,(S.t-to.at)/5),mix=(a)=>a.mix.map(x=>x/10);
+ const to=i<0?L.start:B[i],from=i<1?L.start:B[i-1],k=i<0?1:Math.min(1,(S.t-to.at)/(to.ramp??5)),mix=(a)=>a.mix.map(x=>x/10);
  const next=B[i+1],fc=next&&next.forecast&&S.t>=next.talk?mix(next):null;
- return{name:'',tip:'',q:1,rps:from.rps+(to.rps-from.rps)*k,mix:fc||mix(to).map((x,j)=>mix(from)[j]+(x-mix(from)[j])*k)}}
+ // a spike beat holds its peak, then falls to fall.to before the next beat:
+ // the goal surge is three seconds up and half a minute down, not a plateau
+ let rps=from.rps+(to.rps-from.rps)*k;
+ if(to.fall&&S.t>to.at+(to.ramp??5)+to.fall.hold)
+  rps=to.rps+(to.fall.to-to.rps)*Math.min(1,(S.t-to.at-(to.ramp??5)-to.fall.hold)/to.fall.dur);
+ return{name:'',tip:'',q:1,rps,mix:fc||mix(to).map((x,j)=>mix(from)[j]+(x-mix(from)[j])*k)}}
 
 function storySetup(level=0){
  const L=LEVELS_DEF[level]||LEVEL1;
@@ -127,7 +167,8 @@ function storySetup(level=0){
    hinted:false,crashed:false,ceilPrev:L.ceilPrev,ceil:L.ceilPrev,bossDone:false});return}
  Object.assign(S,{story:true,level,money:L.money,open:[...L.open],spent:0,next:0,reacted:0,hinted:false,crashed:false,
   est:L.beats.some(b=>b.forecast)?{forecast:0,mix:null,beat:null,armed:null,peak:0,peakCap:0,maxPeak:0,maxPeakCap:0,
-   failedAt:0,servedAt:0,hpAt:100,bonus:0,upkeep:0,quietUpkeep:0,lastT:0,last:null}:null})}
+   failedAt:0,servedAt:0,hpAt:100,bonus:0,upkeep:0,quietUpkeep:0,lastT:0,last:null}:null,
+  match:L.beats.some(b=>b.goal)?{score:0,fired:{},goals:{},armed:null}:null})}
 
 /* forecast bookkeeping: measure what the estimate actually did. Upkeep is
    integrated every tick; during a forecast beat’s surge the peak traffic,
@@ -169,18 +210,61 @@ function storyTick(){
  const B=L.beats,b=B[S.next],r=B[S.reacted];
  const c=B.find(x=>x.crash);
  if(c&&!S.crashed&&S.t>=c.at){S.crashed=true;S.down={i:0,age:0};return{type:'crash'}}
+ if(S.match){ // live-match beats: the clock never stops for a goal
+  for(const x of B){
+   if(x.goal&&S.t>=x.at&&S.t<x.at+24&&S.match.armed!=x.id){
+    S.match.armed=x.id;S.match.goals[x.id]={servedAt:S.served,failedAt:S.failed,peak:0}}
+   if(x.goal&&S.match.armed==x.id){
+    const g=S.match.goals[x.id];g.peak=Math.max(g.peak,S.m.rps||0);
+    if(S.t>=x.at+24){const sv=S.served-g.servedAt,fl=S.failed-g.failedAt;
+     Object.assign(g,{served:sv,failed:fl,lostShare:fl/Math.max(1,sv+fl),seen:sv/Math.max(1,sv+fl)});
+     S.match.armed=null}}
+   if(x.fx&&!S.match.fired[x.id]&&S.t>=x.at){S.match.fired[x.id]=1;
+    if(x.fx=='goal')S.match.score++;
+    return{type:'fx',fx:x.fx,beat:x}}}}
  if(b&&S.t>=b.talk){S.next++;S.open.push(...b.open||[]);S.money+=b.grant||0;
   if(S.est&&b.forecast){S.est.forecast=b.forecast;S.est.mix=b.mix;S.est.beat=b.id}
-  return{type:'talk',beat:b}}
+  return{type:b.live?'live':'talk',beat:b}}
  if(r&&S.next>S.reacted&&S.t>=r.react){S.reacted++;estScore(r);return{type:'react',beat:r}}
  if(!S.hinted&&S.hp<50){S.hinted=true;return{type:'hint'}}
  if(S.t>=L.duration)return{type:'done'};
  return null}
 
+/* what the match bar shows: clock (87:00 to 90+5 over the level), score,
+   the live countdown before the first goal, and how many people saw the
+   goals live so far (measured over the goal windows, not estimated) */
+function matchInfo(){
+ if(!S.match)return null;
+ const L=storyLevelDef(),min=87+S.t/L.duration*8,mm=Math.floor(min),ss=Math.floor((min-mm)*60);
+ const clock=(mm>90?'90+'+(mm-90):mm)+':'+String(ss).padStart(2,'0');
+ const g1=L.beats.find(b=>b.warn),countdown=g1&&S.t>=g1.talk&&S.t<g1.at?Math.ceil(g1.at-S.t):0;
+ let sv=0,fl=0;for(const id in S.match.goals){const g=S.match.goals[id];
+  if(g.served!=null){sv+=g.served;fl+=g.failed}
+  else if(S.match.armed==id){sv+=S.served-g.servedAt;fl+=S.failed-g.failedAt}}
+ const phase=[...L.beats].reverse().find(b=>S.t>=b.at)?.id||'calm';
+ return{clock,score:S.match.score,countdown,phase,seen:sv+fl>50?sv/(sv+fl):null}}
+const goalLine=(id)=>{
+ const g=S.match?.goals[id];if(!g||g.seen==null)return null;
+ const seen=Math.round(g.seen*100),lost=Math.round(g.lostShare*100);
+ return g.lostShare<.05
+  ?['گل شد و سایت وایساد. از هر صد نفر، <mark>'+faN(seen)+' نفر</mark> گل رو زنده دیدن.','Goal, and the site held. <mark>'+seen+' of every hundred</mark> saw it live.',()=>elRect('#matchbar')]
+  :g.lostShare<.2
+  ?['گل شد، ولی از هر صد نفر <mark>'+faN(lost)+' نفر</mark> صفحهٔ خطا دیدن. اون سه ثانیه رو ظرفیتِ قبل از گل تعیین می‌کنه، نه خریدِ بعدش.','Goal, but <mark>'+lost+' of every hundred</mark> got an error page. Those three seconds are decided by the capacity you had before the goal, not what you buy after.',()=>elRect('#matchbar')]
+  :['گل شد و سایت کم آورد: از هر صد نفر <mark>'+faN(lost)+' نفر</mark> گل رو ندیدن. موج سه ثانیه‌ای رو نمی‌شه وسطش خرید؛ باید از قبل آماده بود.','Goal, and the site folded: <mark>'+lost+' of every hundred</mark> missed it. A three-second wave can’t be bought mid-flight; you have to be ready before it.',()=>elRect('#matchbar')]};
+
 /* Bit’s comment after the player has (or has not) acted. Level 2 reactions
-   quote the measured estimate: forecast, actual peak, capacity at the peak,
-   requests lost, upkeep — so the maths is seen, not just said. */
+   quote the measured estimate; level 3 reactions quote the measured goal
+   windows — so the lesson is seen in numbers, not just said. */
 function storyReact(id){const L=S.L,two=L.h>0&&L.lb>0;
+ if(S.level==2){
+  if(id=='attack')return L.cache&&L.cdn?['کش و CDN آماده‌ان. همه یه چیز می‌خوان: نتیجه. همون یه جواب رو به همه می‌دن و سرور نفس می‌کشه.','Cache and CDN are ready. Everyone wants one thing: the score. They hand that one answer to everyone, and the server breathes.',onNode('cache')]
+   :L.q&&L.wk?['صف و ورکر آماده‌ان: کامنت‌ها چند ثانیه عقب می‌افتن تا پخش و نتیجه زنده بمونه.','Queue and worker are ready: comments wait a few seconds so the stream and the score stay live.',onNode('q')]
+   :two?['سرورها آماده‌ان، ولی موج گل خوندنه، نه کار سنگین. ببینیم زور سرور به سه ثانیه می‌رسه یا نه.','Servers are ready, but a goal wave is reading, not heavy work. Let’s see if raw power survives three seconds.',onNode('lb')]
+   :['هنوز آماده نیستی. گل که بشه، دیگه وقت خرید نیست.','You’re not ready yet. Once it’s a goal, there’s no time to shop.',onNode('a0')];
+  if(id=='goal1'||id=='goal2')return goalLine(id)||['گل شد.','Goal.',()=>elRect('#matchbar')];
+  if(id=='var')return['گل قبول شد! ۱–۰. چند دقیقهٔ آخره؛ هرچی داری نگه دار، ضدحمله خبر نمی‌کنه.','Goal stands! 1–0. A few minutes left; keep everything you have, a counter-attack doesn’t send a warning.',()=>elRect('#matchbar')];
+  if(id=='final')return['سوت پایان نزدیکه و سایت هنوز سرپاست.','The final whistle is close and the site is still standing.',()=>elRect('#matchbar')];
+ }
  if(S.level==1&&S.est?.last&&S.est.last.id==id){const e=S.est.last,fc=faN(e.forecast),pk=faN(e.peak),cp=faN(e.peakCap);
   if(id=='quiet')return e.verdict=='lean'
    ?['ساعت خلوت فقط <mark>'+faN(e.quietUpkeep)+' سکه</mark> خرج نگه‌داری داشت. ظرفیت اضافه نداشتی، پولش رو هم ندادی.','Quiet-hour upkeep: <mark>'+e.quietUpkeep+' coins</mark>. Nothing spare sitting around, nothing to pay for.',()=>elRect('#forecast')]
@@ -206,13 +290,30 @@ function storyReact(id){const L=S.L,two=L.h>0&&L.lb>0;
  return two?['یه سرور رفت ولی سایت نخوابید! load balancer کاربرا رو فرستاد سراغ اون یکی. <mark>آپ‌تایم</mark> یعنی همین.','One server died and the site stayed up! The balancer sent people to the other. That’s <mark>uptime</mark>.',onStat(6)]
   :['فقط یه سرور داشتی و سایت کامل خوابید. به این می‌گن «تک‌نقطه‌ی خرابی». <mark>آپ‌تایم</mark> رو ببین.','Only one server, so the whole site went dark: a single point of failure. Look at <mark>uptime</mark>.',onStat(6)]}
 
-const storyHint=()=>S.level==1&&S.est?.forecast?['سرنخ: ظرفیتت از اوج پیش‌بینی‌شده، <mark>'+faN(S.est.forecast)+'</mark>، کمتره. تا سبز شدن نوار بخر، نه بیشتر.','Hint: you’re under the forecast peak of <mark>'+S.est.forecast+'</mark>. Buy until the bar’s green, then stop.',()=>elRect('#forecast')]
+const storyHint=()=>S.level==2?['سرنخ: همه یه چیز می‌خوان: نتیجه. کش (cache) و CDN همون یه جواب رو به همه می‌دن. مقیاس‌دهندهٔ خودکار چهار ثانیه طول می‌کشه بیدار بشه؛ موج گل سه ثانیه‌ست.','Hint: everyone wants one thing: the score. A cache and CDN hand that one answer to everyone. The auto-scaler needs four seconds to wake; the goal wave takes three.',onPart('cache')]
+ :S.level==1&&S.est?.forecast?['سرنخ: ظرفیتت از اوج پیش‌بینی‌شده، <mark>'+faN(S.est.forecast)+'</mark>، کمتره. تا سبز شدن نوار بخر، نه بیشتر.','Hint: you’re under the forecast peak of <mark>'+S.est.forecast+'</mark>. Buy until the bar’s green, then stop.',()=>elRect('#forecast')]
  :({db:['سرنخ: گره‌ی کار <mark>دیتابیس</mark>ه. کمتر ازش بپرس، یا بزرگ‌ترش کن.','Hint: the <mark>database</mark> is the bottleneck. Ask it less, or make it bigger.',onNode('db')],
  queue:['سرنخ: صف تندتر پر می‌شه تا خالی. یه <mark>worker</mark> دیگه؟','Hint: the queue fills faster than it empties. Another <mark>worker</mark>?',onPart('wk')]})[S.cause]
  ||['سرنخ: <mark>سرور</mark> از پسِ کار برنمیاد. زورشو بیشتر کن، یا کارشو کم کن.','Hint: the <mark>server</mark> can’t keep up. Give it more power, or less to do.',onNode('a0')];
 
 function storyResult(){
- const lost=S.failed/Math.max(1,S.served+S.failed),stars=1+(S.hp>=70)+(S.hp>=90&&lost<.04);
+ const lost=S.failed/Math.max(1,S.served+S.failed);
+ const goalLost=S.match?Object.values(S.match.goals).map(g=>g.lostShare??1):[];
+ const stars=S.level==2?1+(S.hp>=70)+(S.hp>=90&&goalLost.length==2&&goalLost.every(x=>x<.05))
+  :1+(S.hp>=70)+(S.hp>=90&&lost<.04);
+ if(S.level==2&&S.match){const pct=Math.round(lost*100);
+  const g1=S.match.goals.goal1,g2=S.match.goals.goal2;
+  const seen=g=>g?.seen==null?'—':Math.round(g.seen*100),seenFa=g=>g?.seen==null?'—':faN(Math.round(g.seen*100));
+  const both=g1&&g2&&g1.lostShare<.05&&g2.lostShare<.05;
+  return{stars,lines:[
+   [`سوت پایان! ۲–۰ بردیم و سایت هم برد. ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>سلامت ${faN(Math.ceil(S.hp))}، درخواستِ ازدست‌رفته ${faN(pct)}٪، خرج ${faN(S.spent)} سکه.`,
+    `Full time! We won 2–0, and so did the site. ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>Health ${Math.ceil(S.hp)}, requests lost ${pct}%, ${S.spent} coins spent.`],
+   [`گل اول رو از هر صد نفر <mark>${seenFa(g1)} نفر</mark> زنده دیدن، گل دوم رو <mark>${seenFa(g2)} نفر</mark>. اوج‌ها <mark>${faN(Math.round(g1?.peak||0))}</mark> و <mark>${faN(Math.round(g2?.peak||0))} درخواست در ثانیه</mark> بودن و هر دو توی سه ثانیه رسیدن.`,
+    `The first goal was seen live by <mark>${seen(g1)} of every hundred</mark>, the second by <mark>${seen(g2)}</mark>. The peaks were <mark>${Math.round(g1?.peak||0)}</mark> and <mark>${Math.round(g2?.peak||0)} requests a second</mark>, and both landed in three seconds.`],
+   both?['قبل از هر دو گل آماده بودی. جهش هم‌زمان (thundering herd) رو ظرفیتِ لحظهٔ قبل می‌گیره، نه خریدِ وسط موج.','You were ready before both goals. A thundering herd is caught by the capacity you already had, not by shopping mid-wave.']
+    :lost>=.04?['یه جاهایی موج از ظرفیتت رد شد. دفعهٔ بعد قبل از گل آماده باش؛ وسط سه ثانیه هیچ خریدی به دادت نمی‌رسه.','The wave got past your capacity in places. Next time be ready before the goal; no purchase saves you inside three seconds.']
+    :['سایت نخوابید، ولی یه عده گل رو از دست دادن. آماده بودن قبل از گل، همون فرق ستارهٔ سومه.','The site stayed up, but some people missed a goal. Being ready before it is exactly what the third star is for.']]}}
+
  if(S.level==6){const fa=n=>(''+n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),pct=Math.round(lost*100);
   return{stars,lines:[
    [`باس آخر شکست خورد! ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>سلامت ${fa(Math.ceil(S.hp))}، درخواستِ ازدست‌رفته ${fa(pct)}٪، حمله‌ی دفع‌شده ${fa(S.blocked)} تا.`,`The final boss is down! ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>Health ${Math.ceil(S.hp)}, requests lost ${pct}%, ${S.blocked} attacks blocked.`],
@@ -233,4 +334,4 @@ function storyResult(){
   two?['چه شد و چرا: کار رو بین دو سرور پخش کردی، برای همین سوختنِ یکی سایت رو نخوابوند.','What happened: you split the work across two servers, so losing one didn’t take the site down.']
      :['چه شد و چرا: همه‌چیز روی یه سرور بود، برای همین وقتی سوخت سایت خوابید. دفعه‌ی بعد دو تا + load balancer رو امتحان کن.','What happened: everything ran on one server, so when it died the site did too. Next time try two and a load balancer.']]}}
 
-export {LEVEL1,LEVEL2,LEVEL7,LEVELS_DEF,closeInfo,onNode,onPart,onStat,storyHint,storyLevelDef,storyPay,storyReact,storyResult,storySetup,storyTick,storyWave};
+export {LEVEL1,LEVEL2,LEVEL3,LEVEL7,LEVELS_DEF,closeInfo,matchInfo,onNode,onPart,onStat,storyHint,storyLevelDef,storyPay,storyReact,storyResult,storySetup,storyTick,storyWave};

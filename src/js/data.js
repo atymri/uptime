@@ -94,6 +94,7 @@ function newState(mode){return{
  flash:0,         // cache-hit flash until this clock time
  story:false,open:[],next:0,reacted:0,crashed:false,hinted:false, // story-mode progress
  est:null,        // forecast-vs-capacity tracking (levels with an estimate to check)
+ match:null,      // live-match tracking (level 3: clock, score, goal windows)
  level:0,         // story level index (0 = first, 6 = final boss)
  T:0,ceil:0,ceilPrev:0, // boss clock, player's sustainable-rps ceiling (last normal wave)
  pend:null,mit:null,chKey:null,phKey:null,partDown:null,flap:null, // incident question + phase mechanics

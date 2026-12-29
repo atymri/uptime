@@ -66,3 +66,20 @@
 @media (max-height:520px){#forecast{top:6px;padding:4px 10px;font-size:12px;gap:7px}#forecast b{font-size:14px}.fa #forecast{font-size:14px}#forecast .fc-track{width:min(120px,22vw);height:10px}}
 @media (prefers-reduced-motion:reduce){#forecast .fc-track i{transition:none}}
 .fa #forecast .fc-track em{left:auto;right:66.6%}
+
+/* match bar (level 3): a scoreboard sticker, same family as the boss bar */
+#matchbar{position:absolute;top:10px;left:50%;translate:-50%;z-index:4;pointer-events:none;display:flex;align-items:center;gap:12px;max-width:min(94%,640px);padding:6px 16px;border:3px solid var(--ink);border-radius:14px;background:#0b0f0c;color:#fff;box-shadow:0 4px 0 var(--drop);rotate:-.6deg;font-size:14px;white-space:nowrap}
+#matchbar[hidden]{display:none}
+#matchbar .mb-clock{font:800 19px/1 'JetBrains Mono',monospace;color:#f2cc60}
+#matchbar .mb-score{font:800 19px/1 'Mona Sans',Vz,system-ui,sans-serif;background:#55ee84;color:#0b0f0c;border-radius:8px;padding:2px 9px}
+#matchbar .mb-phase{font-weight:700}
+#matchbar .mb-cd{color:#ff7b72;font-weight:800}
+#matchbar .mb-cd b{font-size:20px}
+#matchbar.countdown{background:#5a1e1e;animation:mbPulse .5s ease-in-out infinite alternate}
+@keyframes mbPulse{from{scale:1}to{scale:1.045}}
+#matchbar .mb-seen{display:flex;align-items:center;gap:7px}
+#matchbar .mb-track{display:inline-block;width:74px;height:10px;border:2px solid #fff;border-radius:99px;overflow:hidden;background:#ffffff2b}
+#matchbar .mb-track i{display:block;height:100%;background:#55ee84;transition:width .3s ease}
+.fa #matchbar{font-family:Lz,sans-serif;font-size:16px}
+@media (max-height:520px){#matchbar{top:6px;padding:4px 10px;gap:8px;font-size:12px}#matchbar .mb-clock,#matchbar .mb-score{font-size:15px}#matchbar .mb-track{width:48px}.fa #matchbar{font-size:14px}}
+@media (prefers-reduced-motion:reduce){#matchbar.countdown{animation:none}#matchbar .mb-track i{transition:none}}
