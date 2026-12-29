@@ -5,6 +5,7 @@ import {reset,sim} from './sim.js';
 import {clamp,closeMenu,pic,ready} from './ui.js';
 import {storyStart,storyStop} from './story.js';
 import {ICONS} from './icons.js';
+import {CHAPTERS} from './chapters.js';
 import {sfxCard,soundButtonHTML,syncSoundButtons} from './sound.js';
 /* menu.js: home screen (story / endless) and the story level deck */
 const num=n=>lang=='fa'?_d(''+n):''+n;
@@ -30,11 +31,11 @@ function botSVG(kind){
  </g>${sad?drop(30,82,0)+drop(203,112,.7):''}</svg>`}
 
 const city=()=>`<div class="city">${[[2,46],[17,72],[36,55],[55,66],[72,48],[87,60]].map(([x,h])=>`<i style="left:${x}%;height:${h}%"></i>`).join('')}</div><div class="clouds"></div>`;
-let home=null,deck=null,focusMode=null,deckAt=0,homeBusy=false;
+let home=null,deck=null,chapters=null,focusMode=null,deckAt=0,homeBusy=false;
 function layer(id){let e=$(id);if(!e){e=document.createElement('div');e.id=id;e.className='nofix';document.body.appendChild(e)}return e}
 
 function setGameInert(v){document.querySelector('.game').inert=v}
-function openHome(){closeDeck();setGameInert(true);if(typeof storyStop=='function')storyStop();setPaused(true);$('over').style.display='none';
+function openHome(){closeDeck();closeChapters();setGameInert(true);if(typeof storyStop=='function')storyStop();setPaused(true);$('over').style.display='none';
  focusMode=null;homeBusy=false;home=layer('home');home.hidden=false;renderHome()}
 function renderHome(){
  const half=(m,title,text)=>`<section class="half ${m}" data-pick="${m}">${city()}<div class="rays"></div></section>`;
@@ -57,7 +58,36 @@ function placeRays(){if(!home||home.hidden)return;const W=home.clientWidth,H=hom
   rays.style.left=((m=='story'?cut/2+50:cut/2)/100*W)+'px';
   rays.style.top=cy+'px'}}
 function startMode(m){if(homeBusy)return;homeBusy=true;home.classList.add('leaving',m);
- setTimeout(()=>{if(m=='story'){openDeck();home.hidden=true}else{home.hidden=true;setGameInert(false);reset(2);sim(.001);ready()}homeBusy=false},520)}
+ setTimeout(()=>{if(m=='story'){openChapters();home.hidden=true}else{home.hidden=true;setGameInert(false);reset(2);sim(.001);ready()}homeBusy=false},520)}
+
+
+/* ---- chapter decks ---- */
+const CHAPTER_ART={
+ scale:'<circle cx="24" cy="42" r="13" fill="#fff"/><path d="M37 42h25l18-22M62 42h18M62 42l18 22"/><rect x="80" y="8" width="34" height="26" rx="5" fill="#fff"/><rect x="80" y="50" width="34" height="26" rx="5" fill="#fff"/><path d="M114 21h15M114 63h15"/><ellipse cx="143" cy="42" rx="13" ry="24" fill="#fff"/><path d="M130 42h26"/>',
+ hash:'<circle cx="80" cy="42" r="29" stroke-dasharray="7 6"/><circle cx="80" cy="13" r="10" fill="#fff"/><circle cx="106" cy="57" r="10" fill="#fff"/><circle cx="54" cy="57" r="10" fill="#fff"/><path d="M80 42 96 24" stroke="#ff5c52"/><circle cx="80" cy="42" r="6" fill="#ffe934"/>',
+ fanout:'<circle cx="34" cy="42" r="15" fill="#fff"/><path d="M49 42h28l30-25M77 42h30M77 42l30 25"/><circle cx="121" cy="15" r="11" fill="#fff"/><circle cx="121" cy="42" r="11" fill="#fff"/><circle cx="121" cy="69" r="11" fill="#fff"/>',
+ video:'<rect x="18" y="14" width="62" height="52" rx="8" fill="#fff"/><path d="M43 27l24 13-24 13Z" fill="#ff5c52"/><path d="M88 22h22M88 42h34M88 62h22"/><rect x="116" y="14" width="24" height="16" fill="#fff"/><rect x="116" y="54" width="24" height="16" fill="#fff"/>',
+ map:'<path d="M28 8v68M62 8v68M96 8v68M130 8v68M14 25h132M14 50h132" stroke-width="4"/><path d="M80 10c-17 0-27 11-27 24 0 18 27 40 27 40s27-22 27-40c0-13-10-24-27-24Z" fill="#ff5c52" stroke-linejoin="round"/><circle cx="80" cy="35" r="9" fill="#fff"/>',
+ queue:'<rect x="16" y="24" width="25" height="38" rx="5" fill="#fff"/><rect x="49" y="24" width="25" height="38" rx="5" fill="#fff"/><rect x="82" y="24" width="25" height="38" rx="5" fill="#fff"/><path d="M41 43h8M74 43h8M107 43h14"/><path d="M121 62V25l13 18 13-28" stroke="#ff5c52"/>',
+ storage:'<rect x="18" y="12" width="58" height="58" rx="7" fill="#fff"/><path d="M18 31h58M37 12v58M57 12v58"/><path d="M91 58V28M91 28h24l-7 10 7 10H91" fill="#ffe934"/><rect x="124" y="52" width="22" height="18" fill="#fff"/>',
+ exchange:'<path d="M34 10v64M126 10v64M34 24h92M34 42h92M34 60h92"/><path d="M48 24l22-8M48 42l30-8M48 60l18-8" stroke="#1a7f37"/><path d="M112 16l-22 8M112 34l-30 8M112 52l-18 8" stroke="#ff5c52"/><circle cx="80" cy="42" r="7" fill="#ffe934"/>'};
+const chapterArt=k=>`<svg viewBox="0 0 160 84" aria-hidden="true"><g fill="none" stroke="#0b0f0c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${CHAPTER_ART[k]}</g></svg>`;
+function openChapters(){closeDeck();chapters=layer('chapters');chapters.hidden=false;setGameInert(true);renderChapters()}
+function closeChapters(){if(chapters)chapters.hidden=true}
+function renderChapters(){
+ const card=(c,i)=>`<article class="chapter-deck${c.open?'':' locked'}"><div class="chapter-card">
+  <div class="chapter-badge"><span>${t('ui.chapter')} ${num(i+1)}</span></div>
+  <div class="chapter-art">${chapterArt(c.art)}</div>${c.open?'':`<span class="chapter-lock">${ICONS.lock}</span>`}
+  <h2>${t('chapter.'+(i+1)+'.title')}</h2>
+  <p class="chapter-meta"><b>${t('ui.levelCount',num(c.levels))}</b> · ${t('ui.volume')} ${num(c.volume)} · ${t('ui.bookChapters',num(c.book[0]),num(c.book[1]))}<br>${t('chapter.'+(i+1)+'.topic')}${c.open?' · '+t('ui.firstLevelOpen'):''}</p>
+  <button class="chapter-open" data-chapter="${i}" ${c.open?'':'disabled'}>${c.open?t('ui.openChapter'):ICONS.lock+t('ui.soon')}</button>
+ </div></article>`;
+ chapters.className='nofix';
+ chapters.innerHTML=city()+`<main class="chapters-main"><div class="chapters-top">
+  <button class="lang" data-lang>${ICONS.globe} ${t('ui.lang')}</button><h1>${t('ui.chapters')}</h1><button class="back">${t('ui.back')}</button></div>
+  <section class="chapters-board" aria-label="${t('ui.chapters')}">${[1,2].map(v=>`<div class="chapter-volume"><b>${t('ui.volume')} ${num(v)}</b></div><div class="chapters-grid">${CHAPTERS.map((c,i)=>c.volume==v?card(c,i):'').join('')}</div>`).join('')}</section>
+  <div class="chapters-dots" aria-hidden="true">${CHAPTERS.map((c,i)=>`<i class="${i?'':'on'}"></i>`).join('')}<span>›</span></div></main>`;
+}
 
 /* ---- story deck ---- */
 const LEVELS=[
@@ -103,9 +133,9 @@ const swipeEnd=e=>{if(!swipe||e.pointerId!=swipe.id)return;const from=swipe.at;s
 
 function homeLabel(){$('homebtn').innerHTML=ICONS.home+' '+t('ui.home')}
 
-function menuLang(){if(home&&!home.hidden)renderHome();if(deck&&!deck.hidden)renderDeck()}
+function menuLang(){if(home&&!home.hidden)renderHome();if(chapters&&!chapters.hidden)renderChapters();if(deck&&!deck.hidden)renderDeck()}
 
-export {LEVELS,OPEN,botSVG,city,closeDeck,deck,deckAt,dragging,focusMode,home,homeBusy,homeLabel,layer,menuLang,num,openDeck,openHome,place,renderDeck,renderHome,setFocus,setGameInert,startMode,step,swipe,swipeEnd,swiped,themeLabel,wheelAt,wheelSum};
+export {LEVELS,OPEN,botSVG,chapters,city,closeChapters,closeDeck,deck,deckAt,dragging,focusMode,home,homeBusy,homeLabel,layer,menuLang,num,openChapters,openDeck,openHome,place,renderDeck,renderHome,setFocus,setGameInert,startMode,step,swipe,swipeEnd,swiped,themeLabel,wheelAt,wheelSum};
 
 // side effects (listeners, DOM inserts) run once from main, in original script order
 export function initMenu(){
@@ -125,6 +155,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.clos
  if(q('#home')){if(q('[data-lang],[data-sound]'))return;const go=q('.play'),p=q('[data-pick]');
   if(go)return startMode(go.dataset.go);
   if(p){const m=p.dataset.pick;return focusMode==m?startMode(m):setFocus(m)}}
+ else if(q('#chapters')){if(q('.back'))return openHome();const c=q('[data-chapter]');if(c&&!c.disabled){closeChapters();openDeck()}}
  else if(q('#deck')){if(q('.back'))return openHome();if(q('.thm')){$('theme').click();return}const s=q('[data-step]'),l=q('[data-level]'),c=q('.qcard:not(.top)');if(c){const to=+c.dataset.i;if(to!=Math.round(deckAt))sfxCard(Math.sign(to-deckAt));deckAt=to;place()}else if(s)step(+s.dataset.step);else if(l)storyStart(+l.dataset.level)}});
 document.addEventListener('keydown',e=>{
  if(home&&!home.hidden){if(e.key=='ArrowLeft')setFocus('endless');else if(e.key=='ArrowRight')setFocus('story');else if(e.key=='Escape')setFocus(null);else if(e.key=='Enter'&&focusMode){e.preventDefault();startMode(focusMode)}}
