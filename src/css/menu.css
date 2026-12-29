@@ -140,7 +140,7 @@ html:not(.fa) .chapter-open{font-family:inherit;font-weight:900;font-size:16px;p
  .chapter-card h2{font-size:23px;min-height:50px}.chapter-meta{font-size:12.5px;line-height:1.45}
  .chapters-dots{display:flex;justify-content:center;align-items:center;gap:7px;direction:ltr;margin-top:1px}
  .chapters-dots i{width:9px;height:9px;border-radius:99px;background:#fff6}.chapters-dots i.on{width:25px;background:#fff}
- .chapters-dots span{margin-inline-start:8px;width:34px;height:28px;display:grid;place-items:center;background:#fff;color:#0b0f0c;border:3px solid #0b0f0c;border-radius:9px;box-shadow:0 3px 0 #0b0f0c;font-weight:900}
+ .chapters-dots button{font-family:inherit;cursor:pointer;margin-inline-start:8px;width:34px;height:28px;display:grid;place-items:center;background:#fff;color:#0b0f0c;border:3px solid #0b0f0c;border-radius:9px;box-shadow:0 3px 0 #0b0f0c;font-weight:900}
 }
 
 /* ---- story dialogue ---- */

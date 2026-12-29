@@ -45,9 +45,11 @@ server and one database, and traffic grows every wave.
 
 ## Modes
 
-**Story** — seven levels, each one a bad day at work. Only the first level is
-playable now. The other six, including the finale boss fight, are on the deck,
-locked, coming soon.
+**Story** — eight chapters and 34 levels, following the structure of
+*System Design Interview* volumes 1–2. Chapter 1, “First Shift”, has seven
+levels, each one a bad day at work. Only its first level is playable now; the
+other six, including the finale boss fight, and chapters 2–8 are locked,
+coming soon.
 
 | # | Level | The problem |
 |---|-------|-------------|
@@ -120,7 +122,8 @@ src/
     sim.js      game state and the tick loop
     draw.js     canvas art for every part
     ui.js       dock, panels, popups, buying and selling
-    menu.js     home screen and the story level deck
+    menu.js     home screen, chapter decks and the story level deck
+    chapters.js eight-chapter story structure and future level catalog
     story.js    level dialogue and spotlight
     locales/    fa.js / en.js — every string, both languages
 tests/          unit tests + headless full-game checks

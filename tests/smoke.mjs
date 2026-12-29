@@ -27,6 +27,8 @@ await page.goto(`http://127.0.0.1:${port}/index.html`);
 await page.waitForTimeout(800);
 await page.click('[data-go="story"]');
 await page.waitForTimeout(1200);
+await page.click('[data-chapter="0"]');
+await page.waitForTimeout(600);
 await page.click('[data-level="0"]');
 await page.waitForTimeout(1000);
 const hud = await page.evaluate(() => document.getElementById('hud').innerText);

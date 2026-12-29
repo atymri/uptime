@@ -86,7 +86,7 @@ function renderChapters(){
  chapters.innerHTML=city()+`<main class="chapters-main"><div class="chapters-top">
   <button class="lang" data-lang>${ICONS.globe} ${t('ui.lang')}</button><h1>${t('ui.chapters')}</h1><button class="back">${t('ui.back')}</button></div>
   <section class="chapters-board" aria-label="${t('ui.chapters')}">${[1,2].map(v=>`<div class="chapter-volume"><b>${t('ui.volume')} ${num(v)}</b></div><div class="chapters-grid">${CHAPTERS.map((c,i)=>c.volume==v?card(c,i):'').join('')}</div>`).join('')}</section>
-  <div class="chapters-dots" aria-hidden="true">${CHAPTERS.map((c,i)=>`<i class="${i?'':'on'}"></i>`).join('')}<span>›</span></div></main>`;
+  <div class="chapters-dots">${CHAPTERS.map((c,i)=>`<i class="${i?'':'on'}" aria-hidden="true"></i>`).join('')}<button data-chapters-next aria-label="${t('ui.next')}">›</button></div></main>`;
 }
 
 /* ---- story deck ---- */
@@ -155,7 +155,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.clos
  if(q('#home')){if(q('[data-lang],[data-sound]'))return;const go=q('.play'),p=q('[data-pick]');
   if(go)return startMode(go.dataset.go);
   if(p){const m=p.dataset.pick;return focusMode==m?startMode(m):setFocus(m)}}
- else if(q('#chapters')){if(q('.back'))return openHome();const c=q('[data-chapter]');if(c&&!c.disabled){closeChapters();openDeck()}}
+ else if(q('#chapters')){if(q('.back'))return openHome();if(q('[data-chapters-next]')){const b=chapters.querySelector('.chapters-board'),d=b.querySelector('.chapter-deck');b.scrollBy({left:d.offsetWidth+20,behavior:'smooth'});return}const c=q('[data-chapter]');if(c&&!c.disabled){closeChapters();openDeck()}}
  else if(q('#deck')){if(q('.back'))return openChapters();if(q('.thm')){$('theme').click();return}const s=q('[data-step]'),l=q('[data-level]'),c=q('.qcard:not(.top)');if(c){const to=+c.dataset.i;if(to!=Math.round(deckAt))sfxCard(Math.sign(to-deckAt));deckAt=to;place()}else if(s)step(+s.dataset.step);else if(l)storyStart(+l.dataset.level)}});
 document.addEventListener('keydown',e=>{
  if(home&&!home.hidden){if(e.key=='ArrowLeft')setFocus('endless');else if(e.key=='ArrowRight')setFocus('story');else if(e.key=='Escape')setFocus(null);else if(e.key=='Enter'&&focusMode){e.preventDefault();startMode(focusMode)}}
