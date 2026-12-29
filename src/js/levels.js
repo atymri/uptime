@@ -47,7 +47,7 @@ const LEVEL1={
 
 /* Level 2: the estimate is the mechanic. Bit does the back-of-the-envelope
    maths out loud BEFORE each surge (talk < at, so the player shops against
-   a forecast, not a fire), the forecast gauge compares the build's real
+   a forecast, not a fire), the forecast gauge compares the build’s real
    sustainable capacity (engine forecastCap) with the predicted peak, and
    each reaction is scored from measured numbers: capacity at the actual
    peak, requests lost, upkeep paid. Right-sized builds earn a savings
@@ -60,32 +60,32 @@ const LEVEL2={
  start:{rps:30,mix:[6,1,1,2,0]},
  beats:[
   {id:'viral',talk:20,at:27,react:56,rps:110,mix:[5.5,1,1,2.5,0],forecast:110,grant:170,say:[
-   ['یه مشتری از قهوه‌اش ویدیو گرفت و یه پیج معروف ری‌پستش کرد. اول <mark>حساب</mark> کنیم، بعد خرید: پیج <mark>یه میلیون</mark> فالوور داره و اگه فقط <mark>۱٪</mark>شون بیان، می‌شن <mark>ده هزار نفر</mark>.','A customer filmed their coffee and a famous page reposted it. <mark>Estimate</mark> first, shop second: the page has <mark>a million</mark> followers, and if just <mark>1%</mark> show up, that is <mark>ten thousand people</mark>.',onNode('users')],
-   ['نصفشون توی ده دقیقهٔ اول میان: حدود <mark>۸ نفر در ثانیه</mark>. هر نفر منو و عکس‌ها رو باز می‌کنه، حدود <mark>۱۴ درخواست</mark>. ۸×۱۴ می‌شه حدود <mark>۱۱۰ درخواست در ثانیه</mark>. اوج پیش‌بینی همینه.','Half of them arrive in the first ten minutes: about <mark>8 people a second</mark>. Each opens the menu and the photos, about <mark>14 requests</mark>. 8×14 is about <mark>110 requests a second</mark>. That is the forecast peak.',()=>elRect('#forecast')],
-   ['نوار بالای صفحه <mark>ظرفیت تو</mark> رو با همین عدد مقایسه می‌کنه و با هر خرید تکون می‌خوره. کم بخری درخواست گم می‌شه، زیاد بخری توی خلوتی خرج نگه‌داری می‌دی. <mark>به‌اندازه</mark> بخر.','The bar up top compares <mark>your capacity</mark> with that number and moves with every purchase. Too little and requests get lost; too much and upkeep eats the quiet hour. Buy <mark>right-sized</mark>.',()=>elRect('#forecast')]]},
+   ['یه پیج معروف ویدیوی قهوه رو ری‌پست کرد. صبر کن، اول <mark>حساب</mark>: پیج <mark>یه میلیون</mark> فالوور داره. فقط <mark>۱٪</mark>شون هم بیان می‌شن <mark>ده هزار نفر</mark>.','A big page reposted the coffee video. Hold on, <mark>maths</mark> first: <mark>a million</mark> followers. Even <mark>1%</mark> showing up is <mark>ten thousand people</mark>.',onNode('users')],
+   ['نصف این ده هزار نفر توی ده دقیقهٔ اول میان؛ یعنی ثانیه‌ای حدود <mark>۸ نفر</mark>. هر نفر منو و چند تا عکس باز می‌کنه، دور و بر <mark>۱۴ درخواست</mark>. ۸×۱۴، حدود <mark>۱۱۰ درخواست در ثانیه</mark>. اوج موج همینه.','Half of them land in the first ten minutes, so about <mark>8 people a second</mark>. Each opens the menu and a few photos, roughly <mark>14 requests</mark>. 8×14: about <mark>110 requests a second</mark>. That’s the peak.',()=>elRect('#forecast')],
+   ['نوار بالا <mark>ظرفیتت</mark> رو کنار همین ۱۱۰ می‌ذاره و با هر خرید جابه‌جا می‌شه. قرمز یعنی کم میاری، زرد یعنی زیادی خریدی و خرج نگه‌داری می‌دی. <mark>سبزش کن</mark>.','The bar up top puts <mark>your capacity</mark> next to that 110 and moves as you buy. Red means you’ll fall short; yellow means you overbought and upkeep will bill you. <mark>Get it green</mark>.',()=>elRect('#forecast')]]},
   {id:'reserve',talk:62,at:69,react:96,rps:110,mix:[4,3,2,1,0],forecast:110,grant:70,say:[
-   ['حالا ملت <mark>کامنت</mark> می‌ذارن، ثبت‌نام می‌کنن و جا <mark>رزرو</mark> می‌کنن. از اون ده هزار نفر، حدود <mark>۲٪</mark> رزرو می‌کنن و هر رزرو چند تا <mark>نوشتن</mark> توی دیتابیسه.','Now people are <mark>commenting</mark>, signing up and <mark>booking</mark> tables. About <mark>2%</mark> of those ten thousand book, and every booking is several <mark>writes</mark> to the database.',onNode('db')],
-   ['حسابش می‌شه اوج حدود <mark>۱۱۰ درخواست در ثانیه</mark>، ولی این دفعه بیشترش <mark>نوشتنه</mark>؛ cache به نوشتن کمک نمی‌کنه. ظرفیتت رو با نوار چک کن.','The maths says a peak of about <mark>110 requests a second</mark>, but this time most of it is <mark>writes</mark>; a cache does not help writes. Check your capacity on the bar.',()=>elRect('#forecast')]]},
+   ['حالا دارن <mark>کامنت</mark> می‌ذارن، ثبت‌نام می‌کنن، میز <mark>رزرو</mark> می‌کنن. از اون ده هزار نفر حدود <mark>۲٪</mark> رزرو می‌کنن و هر رزرو چند تا <mark>نوشتن</mark> توی دیتابیسه.','Now they’re <mark>commenting</mark>, signing up, <mark>booking</mark> tables. About <mark>2%</mark> of those ten thousand book, and every booking <mark>writes</mark> to the database a few times.',onNode('db')],
+   ['اوج باز حدود <mark>۱۱۰ درخواست در ثانیه</mark>ست، ولی این بار بیشترش <mark>نوشتنه</mark> و کش (cache) جلوی نوشتن رو نمی‌گیره. نوار رو نگاه کن؛ ظرفیتت برای این ترکیب هم کافیه؟','Peak’s still about <mark>110 a second</mark>, but this time it’s mostly <mark>writes</mark>, and a cache can’t absorb writes. Check the bar: does your capacity hold for this mix too?',()=>elRect('#forecast')]]},
   {id:'tv',talk:102,at:110,react:140,rps:190,mix:[6,1,1,2,0],forecast:190,open:['ex'],grant:220,say:[
-   ['تلویزیون هم کافه رو نشون داد! <mark>دو میلیون</mark> بیننده، ۱٪شون <mark>بیست هزار نفر</mark>، نصفشون توی ده دقیقهٔ اول و هر نفر حدود <mark>۱۱ درخواست</mark>: اوج حدود <mark>۱۹۰ درخواست در ثانیه</mark>.','TV showed the café too! <mark>Two million</mark> viewers, 1% of them is <mark>twenty thousand people</mark>, half in the first ten minutes at about <mark>11 requests</mark> each: a peak near <mark>190 requests a second</mark>.',onNode('users')],
-   ['یه قطعهٔ تازه آوردم: <mark>مقیاس‌دهندهٔ خودکار</mark> (Auto-scaler). با شلوغی خودش ظرفیت اضافه می‌کنه و با خلوتی جمعش می‌کنه، ولی حدود <mark>۴ ثانیه</mark> طول می‌کشه بیدار بشه. سرور دستی فوری‌ه، ولی توی خلوتی هم خرج داره. انتخاب با توئه.','I brought a new part: the <mark>auto-scaler</mark>. It adds capacity as things get busy and takes it back when they quieten, but needs about <mark>4 seconds</mark> to wake up. Manual servers are instant, but they cost upkeep in the quiet too. Your call.',onPart('ex')]]},
+   ['تلویزیون هم نشونش داد. <mark>دو میلیون</mark> بیننده؛ ۱٪شون <mark>بیست هزار نفر</mark>ه. نصفشون توی ده دقیقهٔ اول، هر نفر حدود <mark>۱۱ درخواست</mark>. اوج: حدود <mark>۱۹۰ درخواست در ثانیه</mark>.','TV picked it up too. <mark>Two million</mark> viewers; 1% of that is <mark>twenty thousand people</mark>. Half in the first ten minutes, about <mark>11 requests</mark> each. Peak: roughly <mark>190 a second</mark>.',onNode('users')],
+   ['یه قطعهٔ تازه: <mark>مقیاس‌دهندهٔ خودکار</mark> (Auto-scaler). شلوغ که بشه خودش ظرفیت اضافه می‌کنه، خلوت که بشه جمعش می‌کنه. فقط <mark>۴ ثانیه</mark> طول می‌کشه بیدار بشه. سرور دستی همون لحظه آماده‌ست، ولی توی خلوتی هم خرجش رو می‌دی.','New part: the <mark>auto-scaler</mark>. It adds capacity when it’s busy and hands it back when it’s quiet. Catch: <mark>4 seconds</mark> to wake up. A manual server is ready instantly, but you pay for it in the quiet too.',onPart('ex')]]},
   {id:'quiet',talk:158,at:152,react:182,rps:35,mix:[6,1,1,2,0],forecast:35,say:()=>{const up=S.m.up||0,fa=n=>(''+n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
    return [
-   ['استوری تموم شد و ترافیک خوابید: اوج بعدی فقط حدود <mark>۳۵ درخواست در ثانیه</mark>ست. هرچی برای اوج خریدی حالا <mark>خرج نگه‌داری</mark> داره: الان حدود <mark>'+fa(up.toFixed(1))+' سکه در ثانیه</mark>.','The story ended and traffic fell asleep: the next peak is only about <mark>35 requests a second</mark>. Whatever you bought for the peak now charges <mark>upkeep</mark>: about <mark>'+up.toFixed(1)+' coins a second</mark> right now.',()=>elRect('#forecast')],
-   ['سرور اضافه رو می‌تونی <mark>بفروشی</mark>، یا بذاری مقیاس‌دهنده خودش جمعش کنه. شام امشب دوباره شلوغ می‌شه، پس همه‌چیز رو هم نفروش.','You can <mark>sell</mark> the extra servers, or let the auto-scaler take its capacity back by itself. Dinner gets busy again, so do not sell everything.',()=>elRect('#dock')]]}},
+   ['استوری تموم شد. اوج بعدی فقط <mark>۳۵ درخواست در ثانیه</mark>ست. ولی هرچی برای اوج خریدی هنوز <mark>خرج نگه‌داری</mark> داره: الان <mark>'+fa(up.toFixed(1))+' سکه در ثانیه</mark>.','Story’s over. Next peak is just <mark>35 requests a second</mark>. But everything you bought for the peak still charges <mark>upkeep</mark>: <mark>'+up.toFixed(1)+' coins a second</mark> right now.',()=>elRect('#forecast')],
+   ['سرور اضافه رو <mark>بفروش</mark>، یا بذار مقیاس‌دهنده خودش جمع کنه. فقط حواست باشه شام دوباره شلوغه؛ همه رو نفروش.','<mark>Sell</mark> the spare servers, or let the auto-scaler fold its capacity away. Just don’t sell everything: dinner gets busy again.',()=>elRect('#dock')]]}},
   {id:'dinner',talk:188,at:194,react:220,rps:125,mix:[5,2,1,1,1],forecast:125,grant:90,say:[
-   ['مشتری‌های تازه برای <mark>شام</mark> برمی‌گردن: <mark>۵۰۰ رزرو</mark> داریم و سفارش‌ها با رسید و پیامک همراهن. حسابش اوج حدود <mark>۱۲۵ درخواست در ثانیه</mark> می‌شه، این دفعه قابل پیش‌بینی.','The new customers are back for <mark>dinner</mark>: we have <mark>500 bookings</mark>, and orders come with receipts and texts. The maths says a peak near <mark>125 requests a second</mark>, predictable this time.',onNode('a0')],
-   ['آخرین حساب مرحله‌ست: ظرفیت رو به‌اندازهٔ <mark>۱۲۵</mark> نگه دار، نه بیشتر.','Last estimate of the level: keep capacity sized for <mark>125</mark>, not more.',()=>elRect('#forecast')]]}
+   ['مشتری‌های تازه برای <mark>شام</mark> برگشتن. <mark>۵۰۰ تا رزرو</mark> داریم؛ سفارش، رسید، پیامک. اوج حدود <mark>۱۲۵ درخواست در ثانیه</mark>ست. این یکی رو از قبل می‌دونستیم.','The new crowd is back for <mark>dinner</mark>. <mark>500 bookings</mark>: orders, receipts, texts. Peak around <mark>125 requests a second</mark>. This one we saw coming.',onNode('a0')],
+   ['آخرین موجه. ظرفیت رو روی همون <mark>۱۲۵</mark> نگه دار؛ بیشترش فقط خرجه.','Last surge. Keep capacity at that <mark>125</mark>. Anything above it is just cost.',()=>elRect('#forecast')]]}
  ],
  intro:[
-  ['سلام دوباره! این <mark>کافهٔ</mark> توئه: منو، عکس قهوه‌ها و رزرو جا. صبح آرومیه... فعلاً.','Hi again! This is your <mark>café</mark>: a menu, coffee photos and table bookings. A quiet morning… for now.',onNode('a0')],
-  ['قطعه‌های مرحلهٔ قبل همه هستن. این دفعه اول <mark>حساب</mark> می‌کنیم چقدر ترافیک میاد، بعد به همون اندازه ظرفیت می‌خریم.','Every part from last level is here. This time we first <mark>estimate</mark> how much traffic is coming, then buy capacity to match.',()=>elRect('#dock')],
-  ['یه مشتری همین الان از قهوه‌اش <mark>استوری</mark> گذاشت. <mark>شروع</mark> رو بزن.','A customer just posted a <mark>story</mark> of their coffee. Press <mark>Start</mark>.',()=>elRect('#start'),()=>!paused]]
+  ['کافهٔ توئه: منو، عکس قهوه‌ها، رزرو میز. صبح خلوتیه. فعلاً.','Your café: menu, coffee photos, table bookings. Quiet morning. For now.',onNode('a0')],
+  ['همهٔ قطعه‌های مرحلهٔ قبل هستن. این بار قبل از موج <mark>حساب</mark> می‌کنیم چقدر میان، بعد به همون اندازه می‌خریم.','Everything from last level is still here. This time we <mark>count</mark> who’s coming before we buy.',()=>elRect('#dock')],
+  ['یه مشتری از قهوه‌اش <mark>استوری</mark> گذاشت. <mark>شروع</mark> رو بزن، ببینیم چی می‌شه.','A customer just posted their coffee. Hit <mark>Start</mark> and let’s see.',()=>elRect('#start'),()=>!paused]]
 };
 
 /* Level 7, the story finale: the whole level is ONE boss fight. It combines the
-   database mechanics of two endless bosses - Gone viral's cache stampede and
-   hot shard, Flash sale's row locks and database crash - because the level is
+   database mechanics of two endless bosses - Gone viral’s cache stampede and
+   hot shard, Flash sale’s row locks and database crash - because the level is
    about data outgrowing a single database: reads, writes, one hot key, then
    the primary itself. Dialogue (Bit) stays; incidents and defence taps are
    the boss mechanics from endless mode. */
@@ -114,7 +114,7 @@ const faN=n=>(''+n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 
 /* traffic right now: eases from the previous beat to the current one over 5 seconds.
    While a forecast is being shopped against (talk..at), the mix already shifts
-   to the coming surge's mix, so the capacity gauge prices the right traffic. */
+   to the coming surge’s mix, so the capacity gauge prices the right traffic. */
 function storyWave(){const L=storyLevelDef();if(L.boss)return L.wave();const B=L.beats;let i=-1;while(i+1<B.length&&S.t>=B[i+1].at)i++;
  const to=i<0?L.start:B[i],from=i<1?L.start:B[i-1],k=i<0?1:Math.min(1,(S.t-to.at)/5),mix=(a)=>a.mix.map(x=>x/10);
  const next=B[i+1],fc=next&&next.forecast&&S.t>=next.talk?mix(next):null;
@@ -130,7 +130,7 @@ function storySetup(level=0){
    failedAt:0,servedAt:0,hpAt:100,bonus:0,upkeep:0,quietUpkeep:0,lastT:0,last:null}:null})}
 
 /* forecast bookkeeping: measure what the estimate actually did. Upkeep is
-   integrated every tick; during a forecast beat's surge the peak traffic,
+   integrated every tick; during a forecast beat’s surge the peak traffic,
    the capacity at that peak and the requests lost are recorded, and the
    reaction is scored from those numbers (right-sized = savings bonus). */
 function estTick(L){
@@ -177,17 +177,17 @@ function storyTick(){
  if(S.t>=L.duration)return{type:'done'};
  return null}
 
-/* Bit's comment after the player has (or has not) acted. Level 2 reactions
+/* Bit’s comment after the player has (or has not) acted. Level 2 reactions
    quote the measured estimate: forecast, actual peak, capacity at the peak,
    requests lost, upkeep — so the maths is seen, not just said. */
 function storyReact(id){const L=S.L,two=L.h>0&&L.lb>0;
  if(S.level==1&&S.est?.last&&S.est.last.id==id){const e=S.est.last,fc=faN(e.forecast),pk=faN(e.peak),cp=faN(e.peakCap);
   if(id=='quiet')return e.verdict=='lean'
-   ?['خلوتی رو ارزون رد کردی: خرج نگه‌داری این ساعت فقط <mark>'+faN(e.quietUpkeep)+' سکه</mark> شد. ظرفیت اضافه نداشتی که پولش رو بدی.','You rode the quiet hour cheaply: upkeep for it was only <mark>'+e.quietUpkeep+' coins</mark>. No spare capacity, no bill for it.',()=>elRect('#forecast')]
-   :['توی خلوتی <mark>'+faN(e.quietUpkeep)+' سکه</mark> فقط خرج نگه‌داری دادی و هنوز حدود <mark>'+faN(e.upkeep.toFixed(1))+' سکه در ثانیه</mark> می‌دی. ظرفیت اوج، توی خلوتی هم پول می‌خواد.','The quiet hour cost you <mark>'+e.quietUpkeep+' coins</mark> of upkeep, and you are still paying about <mark>'+e.upkeep.toFixed(1)+' coins a second</mark>. Peak capacity bills you in the quiet too.',()=>elRect('#forecast')];
-  if(e.verdict=='under')return['اوج واقعی <mark>'+pk+'</mark> بود و ظرفیتت <mark>'+cp+'</mark>؛ <mark>'+faN(e.failed)+' درخواست</mark> گم شد و سلامت <mark>'+faN(Math.max(0,e.hpDelta))+'</mark> کم شد. حساب رو داشتی، کم خریدی.','The real peak was <mark>'+e.peak+'</mark> and your capacity <mark>'+e.peakCap+'</mark>; <mark>'+e.failed+' requests</mark> were lost and health dropped <mark>'+Math.max(0,e.hpDelta)+'</mark>. You had the estimate and bought too little.',()=>elRect('#forecast')];
-  if(e.verdict=='over')return['اوج واقعی <mark>'+pk+'</mark> بود و ظرفیتت <mark>'+cp+'</mark>؛ تمیز رد شد، ولی زیادی خریدی. خرج نگه‌داریت الان <mark>'+faN(e.upkeep.toFixed(1))+' سکه در ثانیه</mark>ست و توی خلوتی هم ادامه داره.','The real peak was <mark>'+e.peak+'</mark> and your capacity <mark>'+e.peakCap+'</mark>; it passed cleanly, but you over-bought. Upkeep is now <mark>'+e.upkeep.toFixed(1)+' coins a second</mark>, and it continues into the quiet.',()=>elRect('#forecast')];
-  return['حسابت درست بود: پیش‌بینی <mark>'+fc+'</mark>، اوج واقعی <mark>'+pk+'</mark>، ظرفیتت <mark>'+cp+'</mark> و فقط <mark>'+faN(e.failed)+' درخواست</mark> گم شد.'+(e.bonus?' <mark>'+faN(e.bonus)+' سکه پاداش صرفه‌جویی</mark> گرفتی.':''),'Your estimate was right: forecast <mark>'+e.forecast+'</mark>, real peak <mark>'+e.peak+'</mark>, your capacity <mark>'+e.peakCap+'</mark>, and only <mark>'+e.failed+' requests</mark> lost.'+(e.bonus?' A <mark>'+e.bonus+'-coin savings bonus</mark> is yours.':''),()=>elRect('#forecast')]}
+   ?['ساعت خلوت فقط <mark>'+faN(e.quietUpkeep)+' سکه</mark> خرج نگه‌داری داشت. ظرفیت اضافه نداشتی، پولش رو هم ندادی.','Quiet-hour upkeep: <mark>'+e.quietUpkeep+' coins</mark>. Nothing spare sitting around, nothing to pay for.',()=>elRect('#forecast')]
+   :['توی خلوتی <mark>'+faN(e.quietUpkeep)+' سکه</mark> فقط خرج نگه‌داری دادی و هنوز ثانیه‌ای <mark>'+faN(e.upkeep.toFixed(1))+' سکه</mark> می‌دی. سروری که برای اوج خریدی، توی خلوتی هم پول می‌خواد.','You paid <mark>'+e.quietUpkeep+' coins</mark> of upkeep in the quiet, and you’re still paying <mark>'+e.upkeep.toFixed(1)+' coins a second</mark>. Servers bought for the peak don’t stop billing when it passes.',()=>elRect('#forecast')];
+  if(e.verdict=='under')return['اوج واقعی <mark>'+pk+'</mark> بود، ظرفیتت <mark>'+cp+'</mark>. <mark>'+faN(e.failed)+' درخواست</mark> گم شد و سلامت <mark>'+faN(Math.max(0,e.hpDelta))+'</mark> تا کم شد. عدد رو داشتی؛ کم خریدی.','Real peak <mark>'+e.peak+'</mark>, your capacity <mark>'+e.peakCap+'</mark>. <mark>'+e.failed+' requests</mark> lost, health down <mark>'+Math.max(0,e.hpDelta)+'</mark>. You had the number and bought under it.',()=>elRect('#forecast')];
+  if(e.verdict=='over')return['اوج واقعی <mark>'+pk+'</mark> بود، ظرفیتت <mark>'+cp+'</mark>. رد شد، ولی زیادی خریدی: خرج نگه‌داریت الان ثانیه‌ای <mark>'+faN(e.upkeep.toFixed(1))+' سکه</mark>ست و توی خلوتی هم ادامه داره.','Real peak <mark>'+e.peak+'</mark>, your capacity <mark>'+e.peakCap+'</mark>. It held, but you bought too much: upkeep is <mark>'+e.upkeep.toFixed(1)+' coins a second</mark> now, and it keeps running in the quiet.',()=>elRect('#forecast')];
+  return['پیش‌بینی <mark>'+fc+'</mark>، اوج واقعی <mark>'+pk+'</mark>، ظرفیتت <mark>'+cp+'</mark>. فقط <mark>'+faN(e.failed)+' درخواست</mark> گم شد.'+(e.bonus?' <mark>'+faN(e.bonus)+' سکه</mark> پاداش صرفه‌جویی گرفتی.':''),'Forecast <mark>'+e.forecast+'</mark>, real peak <mark>'+e.peak+'</mark>, your capacity <mark>'+e.peakCap+'</mark>. Only <mark>'+e.failed+' requests</mark> lost.'+(e.bonus?' <mark>'+e.bonus+' coins</mark> back for sizing it right.':''),()=>elRect('#forecast')]}
  if(id=='crowd')return two?['دو تا سرور و یه تقسیم‌کننده. اگه یکیشون بیفته، اون یکی هست. گرون‌تر، ولی خیالت راحت‌تر.','Two servers and a balancer. If one dies, the other stays. Pricier, but safer.',onNode('lb')]
   :L.h?['سرور دوم بدون <mark>load balancer</mark> بیشترِ کار رو بیکار می‌مونه؛ همه هنوز سراغ اولی می‌رن.','Without a <mark>load balancer</mark> the second server barely helps; most people still hit the first.',onNode('a0')]
   :L.v?['سرورِ قوی‌تر: ارزون و سریع. فقط یادت باشه همه‌ی تخم‌مرغا توی یه سبده.','A stronger server: cheap and quick. Just remember all your eggs are in one basket.',onNode('a0')]
@@ -206,7 +206,7 @@ function storyReact(id){const L=S.L,two=L.h>0&&L.lb>0;
  return two?['یه سرور رفت ولی سایت نخوابید! load balancer کاربرا رو فرستاد سراغ اون یکی. <mark>آپ‌تایم</mark> یعنی همین.','One server died and the site stayed up! The balancer sent people to the other. That’s <mark>uptime</mark>.',onStat(6)]
   :['فقط یه سرور داشتی و سایت کامل خوابید. به این می‌گن «تک‌نقطه‌ی خرابی». <mark>آپ‌تایم</mark> رو ببین.','Only one server, so the whole site went dark: a single point of failure. Look at <mark>uptime</mark>.',onStat(6)]}
 
-const storyHint=()=>S.level==1&&S.est?.forecast?['سرنخ: نوار بالای صفحه رو ببین؛ ظرفیتت از اوج پیش‌بینی <mark>'+faN(S.est.forecast)+'</mark> کمتره. همون‌قدر بخر که نوار سبز بشه، نه بیشتر.','Hint: watch the bar up top; your capacity is under the forecast peak of <mark>'+S.est.forecast+'</mark>. Buy until the bar turns green, no more.',()=>elRect('#forecast')]
+const storyHint=()=>S.level==1&&S.est?.forecast?['سرنخ: ظرفیتت از اوج پیش‌بینی‌شده، <mark>'+faN(S.est.forecast)+'</mark>، کمتره. تا سبز شدن نوار بخر، نه بیشتر.','Hint: you’re under the forecast peak of <mark>'+S.est.forecast+'</mark>. Buy until the bar’s green, then stop.',()=>elRect('#forecast')]
  :({db:['سرنخ: گره‌ی کار <mark>دیتابیس</mark>ه. کمتر ازش بپرس، یا بزرگ‌ترش کن.','Hint: the <mark>database</mark> is the bottleneck. Ask it less, or make it bigger.',onNode('db')],
  queue:['سرنخ: صف تندتر پر می‌شه تا خالی. یه <mark>worker</mark> دیگه؟','Hint: the queue fills faster than it empties. Another <mark>worker</mark>?',onPart('wk')]})[S.cause]
  ||['سرنخ: <mark>سرور</mark> از پسِ کار برنمیاد. زورشو بیشتر کن، یا کارشو کم کن.','Hint: the <mark>server</mark> can’t keep up. Give it more power, or less to do.',onNode('a0')];
@@ -221,11 +221,11 @@ function storyResult(){
  if(S.level==1&&S.est){const e=S.est,pct=Math.round(lost*100);
   return{stars,lines:[
    [`کافه سرپا موند! ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>سلامت ${faN(Math.ceil(S.hp))}، درخواستِ ازدست‌رفته ${faN(pct)}٪، خرج ${faN(S.spent)} سکه.`,`The café stayed standing! ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>Health ${Math.ceil(S.hp)}, requests lost ${pct}%, ${S.spent} coins spent.`],
-   [`حساب مرحله: بزرگ‌ترین اوج واقعی <mark>${faN(Math.round(e.maxPeak))} درخواست در ثانیه</mark> بود و ظرفیتت اون لحظه <mark>${faN(Math.round(e.maxPeakCap))}</mark>. پاداش صرفه‌جویی <mark>${faN(e.bonus)} سکه</mark> گرفتی و کل خرج نگه‌داری <mark>${faN(Math.round(e.upkeep))} سکه</mark> شد، ازش <mark>${faN(Math.round(S.est.quietUpkeep))} سکه</mark> توی ساعت خلوت.`,
-    `The level's maths: the biggest real peak was <mark>${Math.round(e.maxPeak)} requests a second</mark> and your capacity then was <mark>${Math.round(e.maxPeakCap)}</mark>. You earned <mark>${e.bonus} coins</mark> of savings bonus and paid <mark>${Math.round(e.upkeep)} coins</mark> of upkeep in total, <mark>${Math.round(e.quietUpkeep)}</mark> of it in the quiet hour.`],
-   e.bonus>=60?['چه شد و چرا: قبل هر موج حساب کردی و به‌اندازه خریدی؛ نه درخواست گم شد، نه توی خلوتی پول الکی دادی. تخمین سرانگشتی یعنی همین.','What happened: you estimated before each surge and bought to match; no lost requests, no wasted upkeep. That is back-of-the-envelope estimation.']
-    :lost>=.04?['چه شد و چرا: ظرفیتت از اوج‌ها کمتر بود و درخواست گم شد. دفعهٔ بعد نوار پیش‌بینی رو سبز کن، بعد ادامه بده.','What happened: your capacity sat under the peaks and requests were lost. Next time turn the forecast bar green before continuing.']
-    :['چه شد و چرا: سایت نخوابید، ولی ظرفیت اضافه خرج نگه‌داری ساخت. دفعهٔ بعد به‌اندازهٔ پیش‌بینی بخر تا پاداش صرفه‌جویی رو بگیری.','What happened: the site stayed up, but spare capacity billed you upkeep. Next time buy to the forecast and take the savings bonus.']]}}
+   [`بزرگ‌ترین اوج <mark>${faN(Math.round(e.maxPeak))} درخواست در ثانیه</mark> بود؛ ظرفیتت اون لحظه <mark>${faN(Math.round(e.maxPeakCap))}</mark>. پاداش صرفه‌جویی: <mark>${faN(e.bonus)} سکه</mark>. خرج نگه‌داری کل: <mark>${faN(Math.round(e.upkeep))} سکه</mark>، که <mark>${faN(Math.round(S.est.quietUpkeep))} تاش</mark> توی ساعت خلوت رفت.`,
+    `Biggest peak: <mark>${Math.round(e.maxPeak)} requests a second</mark>, against capacity <mark>${Math.round(e.maxPeakCap)}</mark>. Savings bonus: <mark>${e.bonus} coins</mark>. Total upkeep: <mark>${Math.round(e.upkeep)} coins</mark>, <mark>${Math.round(e.quietUpkeep)}</mark> of it in the quiet hour.`],
+   e.bonus>=60?['قبل هر موج حساب کردی و به همون اندازه خریدی. نه درخواست گم شد، نه توی خلوتی پول اضافه دادی. تخمین سرانگشتی (back-of-the-envelope) یعنی همین.','You counted before each surge and bought to match. No lost requests, no upkeep wasted in the quiet. That’s back-of-the-envelope estimation.']
+    :lost>=.04?['ظرفیتت زیر اوج‌ها موند و درخواست گم شد. دفعهٔ بعد قبل از ادامه دادن نوار رو سبز کن.','Your capacity sat under the peaks and requests were lost. Next time, get the bar green before you continue.']
+    :['سایت نخوابید، ولی ظرفیت اضافه‌ات خرج نگه‌داری ساخت. دفعهٔ بعد به اندازهٔ پیش‌بینی بخر و پاداش رو بگیر.','The site stayed up, but spare capacity billed you for it. Next time buy to the forecast and take the bonus.']]}}
 
  const fa=n=>(''+n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),pct=Math.round(lost*100),two=S.L.h>0&&S.L.lb>0;
  return{stars,lines:[
