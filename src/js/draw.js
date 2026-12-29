@@ -3,7 +3,7 @@ import {_d,digits,lang,t} from './locale.js';
 import {COL,S,T,breakerOpen,clock,paused,sel,speed,nsh} from './data.js';
 import {B,MODS,hov,nodes,pick} from './sim.js';
 import {cam} from './ui.js';
-import {LEVEL1} from './levels.js';
+import {storyLevelDef} from './levels.js';
 import {storyOn} from './story.js';
 /* rendering: canvas sprites, map layout, main draw pass */
 // replies travel back as comic speech bubbles with a status
@@ -140,7 +140,7 @@ const mark=kind=>{dot(22,-20,12,'#3fb950');c.save();c.translate(22,-20);c.lineJo
 // comic wave banner (DOM, animated by css): "Wave 3" slams in, holds, pops out
 const wnum=n=>lang=='fa'?_d(''+n):''+n;
 function flash(html,bad){const e=$('wb');if(e)e.innerHTML=`<div class="wbx${bad?' bad':''}">${html}</div>`}
-function waveBanner(n=S.wave+1,tries=0){if(storyOn&&LEVEL1.waves<2&&!S.m?.boss)return;const o=$('over');if(o&&o.style.display=='grid'&&tries<240)return void setTimeout(()=>waveBanner(n,tries+1),250);
+function waveBanner(n=S.wave+1,tries=0){if(storyOn&&storyLevelDef().waves<2&&!S.m?.boss)return;const o=$('over');if(o&&o.style.display=='grid'&&tries<240)return void setTimeout(()=>waveBanner(n,tries+1),250);
  flash(`<span class="wb-t"><span dir="auto">${t('ui.wave')} <em>${wnum(n)}</em>!</span></span>`)}
 function crashBanner(txt){flash(`<span class="wb-t">${txt}</span>`,1)}
 function bossBanner(name,tries=0){const o=$('over');if(o&&o.style.display=='grid'&&tries<240)return void setTimeout(()=>bossBanner(name,tries+1),250);

@@ -5,8 +5,8 @@ import {B,nodes,pendingBoss,refreshMetrics,reset,setHov,setPendingBoss,setPick,s
 import {art,bossBanner,c,defPop,drag,flash,group,icon,setC,setDrag,setView,view,waveBanner} from './draw.js';
 import {startTour,tourI,tourSeen} from './tour.js';
 import {homeLabel,menuLang,themeLabel} from './menu.js';
-import {LEVEL1,storyWave} from './levels.js';
-import {defend,resolveChoice} from './engine.js';
+import {storyLevelDef,storyWave} from './levels.js';
+import {defend,forecastCap,resolveChoice} from './engine.js';
 import {ICONS} from './icons.js';
 import {storyOn} from './story.js';
 import {sfxBoss,sfxBossClear,sfxBuy,sfxChoice,sfxDefend,sfxDenied,sfxLose,sfxRegion,sfxSell,sfxUnlock,sfxUpgrade,sfxWave,sfxWin,syncSoundButtons} from './sound.js';
@@ -51,8 +51,8 @@ function bossBar(){const el=$('bossbar'),b=bossNow();
  el.innerHTML=`<span class="bb-name">${b.name}</span><span class="bb-pips">${pips}</span><span class="bb-track"><span class="bb-fill" style="display:block;width:${Math.min(100,S.t/b.len*100)}%"></span></span>`;
  el.setAttribute('aria-label',t('boss.phase',ph+1,b.ph.length))}
 function hudChips(){
- const b=bossNow(),dur=b?b.len:S.story?LEVEL1.duration:30;
- const waves=storyOn?LEVEL1.waves:S.mode<2?14:0,left=`<b>${nd(Math.max(0,dur-S.t)|0)}s</b>`;
+ const b=bossNow(),dur=b?b.len:S.story?storyLevelDef().duration:30;
+ const waves=storyOn?storyLevelDef().waves:S.mode<2?14:0,left=`<b>${nd(Math.max(0,dur-S.t)|0)}s</b>`;
  $('hud').innerHTML=`${storyOn&&waves<2?`<span class="chip">${ICONS.timer}${left}</span>`:`<span class="chip wv"><span class="wl">${t('ui.wave')} <span class="wnum"><em>${nd(S.wave+1)}</em>${waves?`<small>/${nd(waves)}</small>`:''}</span></span><span class="wt">${left}</span></span>`}<span class="chip">${ICONS.coin}<b>${nd(fmt(S.money))}</b></span><span class="chip">${t('ui.served')} <b>${nd(fmt(S.served))}</b></span><span class="chip" title="${t('ui.budgetTip')}">${ICONS.shield}<span class="hp"><i style="width:${S.hp}%"></i></span> <b>${nd(Math.ceil(S.hp))}</b></span>`;
 }
 function statsBar(m){
@@ -64,14 +64,24 @@ function livePanel(m){
   db:t('live.dbLine',pc(m.ur),pc(m.wdb),(m.conns|0),m.maxConn),
   q:t('live.waiting',S.queue|0),cache:t('live.cacheLine',pc(m.hit),(m.workingSet||0).toFixed(1),m.warm>0?t('live.cold'):t('live.warm')),
   rl:t('live.rejecting',pc(m.thr)),lb:t('live.lbLine',pc(m.lb),Math.round(m.lbCap||LB_CAP[S.L.lb]||0)),cdn:t('live.cdnDrag'),cb:t('live.dbAt',pc(m.udb)),
-  ex:t('live.exLine',Math.round((m.ex||0)*100),Math.min(100,S.L.ex*20)),cp:t('live.cpLine',20,(20/(1+.8*S.L.cp)).toFixed(1)),
+  ex:t('live.exLine',Math.round((m.ex||0)*100),Math.min(100,S.L.ex*30)),cp:t('live.cpLine',20,(20/(1+.8*S.L.cp)).toFixed(1)),
   gz:t('live.imagesLess'),si:t('live.used',pc(m.us)),ws:t('live.used',pc(m.uw)),waf:t('live.blocking',pc(BLOCK[S.L.waf])),
   rep:t('live.repLine',(m.lag||0).toFixed(1),pc(m.stale)),shard:t('live.shardLine',m.shards||1,(m.shardEff||1).toFixed(1)),
   idx:t('live.idxLine'),rg:t('live.rgLine',S.L.rg,(m.regM||1).toFixed(1)),sb:S.dbDown?t('status.takingOver'):t('status.inSync'),hc:t('status.checking'),
   xapi:t('live.xapiLine',pc(m.xs[0])),xmob:t('live.xmobLine',pc(m.xs[1])),xbot:t('live.xbotLine',pc(m.xs[2]),pc(BLOCK[S.L.waf]||0))}[sel]||'';
 }
+/* forecast gauge: predicted peak vs the build's real sustainable capacity
+   (engine forecastCap at the surge's mix). Red = under, green = right-sized
+   (92-130% of forecast), yellow = over-bought and paying upkeep for it.
+   It moves with every buy/sell while shopping against the estimate. */
+function forecastBar(){const el=$('forecast');if(!el)return;const f=S.story&&S.est?.forecast;
+ if(!f){el.hidden=true;return}
+ const cap=forecastCap(S,f,S.est.mix),ratio=cap/f,state=ratio<.92?'under':ratio>1.3?'over':'right';
+ el.hidden=false;el.className=state;
+ el.innerHTML=`<span class="fc-t">${t('story.forecast')} <b>${nd(f)}</b></span><span class="fc-track"><i style="width:${Math.min(100,ratio/1.5*100)}%"></i><em></em></span><span class="fc-c">${t('story.capacity')} <b>${nd(Math.round(cap))}</b></span><span class="fc-n">${t('story.fc.'+state)}</span>`;
+ el.setAttribute('aria-label',t('story.forecast')+' '+f+', '+t('story.capacity')+' '+Math.round(cap))}
 function hud(){const m=S.m;if(!m.c)return;
- hudChips();bossBar();statsBar(m);livePanel(m);
+ hudChips();bossBar();forecastBar();statsBar(m);livePanel(m);
  for(const b of $('dock').querySelectorAll('[data-buy]'))b.disabled=!can(b.dataset.buy)}
 function buy(k,p,upgrade){if(!can(k))return;S.money-=price(k,S.L[k]);S.spent+=price(k,S.L[k]);const n=++S.L[k],key={v:'a0',h:'a'+n,rep:'r'+(n-1),shard:'s'+(nsh()-1)}[k]||k;delete S.pop[key];if(k=='cache')S.warm=2.5;clearLog();refreshMetrics();if(k=='rg')sfxRegion();else if(upgrade||k=='v'||k=='db')sfxUpgrade();else sfxBuy();panel();if(S.auto)arrange();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('#hud .chip')[1]?.animate([{scale:1.18,rotate:'-2deg'},{scale:1,rotate:'0deg'}],{duration:320,easing:'cubic-bezier(.3,1.7,.5,1)'})}}
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-view.x)/view.s,(e.clientY-r.top-view.y)/view.s]},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gh=$('ghost'),bin=$('trash'),drop=()=>{setDrag(null);gh.style.display=bin.style.display='none'};

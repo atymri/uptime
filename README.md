@@ -47,8 +47,8 @@ server and one database, and traffic grows every wave.
 
 **Story** — eight chapters and 34 levels, following the structure of
 *System Design Interview* volumes 1–2. Chapter 1, “System Design Basics”, has seven
-levels, each one a bad day at work. Only its first level is playable now; the
-other six, including the finale boss fight, and chapters 2–8 are locked,
+levels, each one a bad day at work. Only its first two levels are playable now; the
+other five, including the finale boss fight, and chapters 2–8 are locked,
 coming soon.
 
 | # | Level | The problem |

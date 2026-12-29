@@ -50,3 +50,19 @@
 #bossbar .bb-track{position:absolute;left:10px;right:10px;bottom:3px;height:4px;border-radius:99px;background:#0003;overflow:hidden}
 #bossbar .bb-fill{height:100%;background:#0b0f0c;border-radius:99px;transition:width .25s linear}
 @media (max-height:520px){#bossbar{top:6px;padding:4px 10px 8px}#bossbar .bb-name{font-size:14px}.fa #bossbar .bb-name{font-size:16px}}
+
+/* forecast gauge: predicted peak vs your capacity, comic sticker like the
+   boss bar. The track runs 0-150% of forecast; the tick marks 100%. */
+#forecast{position:absolute;top:10px;left:50%;translate:-50%;z-index:4;pointer-events:none;display:flex;align-items:center;gap:10px;max-width:min(94%,600px);padding:6px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff3d6;color:#0b0f0c;box-shadow:0 4px 0 var(--drop);rotate:-.6deg;font-size:14px;white-space:nowrap}
+#forecast[hidden]{display:none}
+#forecast.under{background:#ff7b72}#forecast.right{background:#55ee84}#forecast.over{background:#f2cc60}
+#forecast b{font-size:17px}
+#forecast .fc-track{position:relative;flex:none;width:min(180px,26vw);height:12px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+#forecast .fc-track i{display:block;height:100%;background:#0b0f0c;border-radius:99px;transition:width .25s ease}
+#forecast .fc-track em{position:absolute;top:-2px;bottom:-2px;left:66.6%;width:3px;background:#ff5c52}
+#forecast .fc-n{font-weight:700}
+.fa #forecast{font-family:Lz,sans-serif;font-size:16px}
+.fa #forecast b{font-family:'Mona Sans',Vz,system-ui,sans-serif}
+@media (max-height:520px){#forecast{top:6px;padding:4px 10px;font-size:12px;gap:7px}#forecast b{font-size:14px}.fa #forecast{font-size:14px}#forecast .fc-track{width:min(120px,22vw);height:10px}}
+@media (prefers-reduced-motion:reduce){#forecast .fc-track i{transition:none}}
+.fa #forecast .fc-track em{left:auto;right:66.6%}

@@ -21,9 +21,9 @@ globalThis.devicePixelRatio = 1;
 const { uslAt } = await import('../src/js/core.js');
 const { price, newState, U, setS, breakerOpen } = await import('../src/js/data.js');
 const { wave, nodes, spawn } = await import('../src/js/sim.js');
-const { LEVEL7, storySetup, storyWave, storyTick } = await import('../src/js/levels.js');
+const { LEVEL2, LEVEL7, storyLevelDef, storyReact, storyResult, storySetup, storyWave, storyTick } = await import('../src/js/levels.js');
 const { t, setLang, digits } = await import('../src/js/locale.js');
-const { computeStep, defend, resolveChoice } = await import('../src/js/engine.js');
+const { computeStep, defend, forecastCap, resolveChoice } = await import('../src/js/engine.js');
 const { CHAPTERS, chapterLevels } = await import('../src/js/chapters.js');
 
 test('USL: one server is 1x, scaling is sublinear and bends down', () => {
@@ -378,4 +378,84 @@ test('chapter catalog: all 27 future levels are specified and locked', () => {
     l.book >= c.book[0] && l.book <= c.book[1] &&
     l.title.length === 2 && l.title.every(Boolean) &&
     l.mechanic.length === 2 && l.mechanic.every(Boolean))));
+});
+
+test('story level 2: estimation beats talk before the surge, autoscaler unlocks at the TV beat', () => {
+  const s = newState(0); setS(s); storySetup(1);
+  assert.equal(s.level, 1);
+  assert.equal(storyLevelDef(1), LEVEL2);
+  assert.deepEqual(s.open, LEVEL2.open);
+  assert.ok(!s.open.includes('ex'), 'autoscaler locked until the TV beat');
+  assert.ok(s.est && s.est.bonus == 0, 'estimate tracking armed');
+  for (const b of LEVEL2.beats) {
+    assert.ok(b.forecast > 0, b.id + ' carries a forecast');
+    if (b.id != 'quiet') assert.ok(b.talk < b.at, b.id + ': Bit talks before traffic jumps');
+  }
+  const tv = LEVEL2.beats.find(b => b.id == 'tv');
+  assert.deepEqual(tv.open, ['ex']);
+  // level 1 and the boss keep their old shape: no estimate tracking
+  const s1 = newState(0); setS(s1); storySetup(0);
+  assert.equal(s1.est, null);
+  const s7 = newState(0); setS(s7); storySetup(6);
+  assert.equal(s7.est, null);
+});
+
+test('story level 2: forecast capacity is the real engine capacity and moves with purchases', () => {
+  const s = newState(0); setS(s); storySetup(1);
+  const viral = LEVEL2.beats[0];
+  const bare = forecastCap(s, viral.forecast, viral.mix);
+  assert.ok(bare < viral.forecast * .5, 'bare build far under forecast: ' + bare);
+  Object.assign(s.L, { cdn: 1, cache: 1, v: 2 }); s.warm = 2.5;
+  const right = forecastCap(s, viral.forecast, viral.mix);
+  assert.ok(right > viral.forecast && right < viral.forecast * 1.3,
+    'right-sized build lands in the green band: ' + right);
+  // autoscaler capacity counts at the TV forecast once unlocked and bought
+  Object.assign(s.L, { db: 1 });
+  const tv = LEVEL2.beats.find(b => b.id == 'tv');
+  const before = forecastCap(s, tv.forecast, tv.mix);
+  s.L.ex = 2;
+  const after = forecastCap(s, tv.forecast, tv.mix);
+  assert.ok(before < tv.forecast * .92 && after > tv.forecast * .92,
+    'autoscaler crosses the forecast line: ' + before + ' -> ' + after);
+});
+
+test('story level 2: right-sized estimate earns the savings bonus, under/over/quiet are scored', () => {
+  // drive the whole level with the right-sized autoscaler plan from simulation
+  const s = newState(0); setS(s); storySetup(1);
+  const plan = { viral: ['cdn', 'cache', 'v', 'v'], reserve: ['db'], tv: ['ex', 'ex'], quiet: [], dinner: ['q', 'wk'] };
+  let done = false;
+  for (let i = 0; i < 30 * 300 && !done; i++) {
+    const ev = computeStep(s, 1 / 30, storyWave);
+    assert.ok(!ev.some(e => e.type == 'lose'), 'right-sized player never loses');
+    const e = storyTick();
+    if (e?.type == 'talk') for (const k of plan[e.beat.id] || []) {
+      const p = price(k, s.L[k]); assert.ok(p != null && s.money >= p && s.open.includes(k), 'can buy ' + k);
+      s.money -= p; s.spent += p; s.L[k]++; if (k == 'cache') s.warm = 2.5;
+    }
+    if (e?.type == 'done') done = true;
+    s.P.length = 0;
+  }
+  assert.ok(done && s.hp > 90, 'clean win, hp ' + s.hp);
+  assert.equal(s.est.bonus, 120, 'four right-sized peaks x 30 savings bonus');
+  assert.ok(s.est.maxPeak >= 190 && s.est.maxPeakCap > 160, 'peak vs capacity recorded');
+  const res = storyResult();
+  assert.ok(res.lines[1][0].includes('۱۹۰') && res.lines[1][1].includes('190'),
+    'result quotes the real peak in both languages');
+  // idle player loses on the first surge
+  const idle = newState(0); setS(idle); storySetup(1);
+  let lost = false;
+  for (let i = 0; i < 30 * 120 && !lost; i++) {
+    if (computeStep(idle, 1 / 30, storyWave).some(e => e.type == 'lose')) lost = true;
+    storyTick(); idle.P.length = 0;
+  }
+  assert.ok(lost, 'doing nothing loses');
+  // fabricated verdicts: over-bought and quiet-heavy reactions quote numbers
+  const o = newState(0); setS(o); storySetup(1);
+  o.est.last = { id: 'tv', forecast: 190, peak: 190, peakCap: 300, ratio: 1.58, failed: 0,
+    lostShare: 0, hpDelta: 0, verdict: 'over', bonus: 0, upkeep: 2 };
+  assert.ok(storyReact('tv')[1].includes('300'), 'over reaction quotes capacity');
+  o.est.last = { id: 'quiet', forecast: 35, peak: 35, peakCap: 245, ratio: 7, failed: 0,
+    lostShare: 0, hpDelta: 0, verdict: 'heavy', bonus: 0, upkeep: 1.6, quietUpkeep: 47 };
+  o.est.quietUpkeep = 47;
+  assert.ok(storyReact('quiet')[1].includes('47'), 'quiet reaction quotes quiet upkeep');
 });

@@ -5,9 +5,9 @@ import {nodes,reset,sim} from './sim.js';
 import {crashBanner,setShout,view} from './draw.js';
 import {panel,ready,setPause,startOverAsk} from './ui.js';
 import {botSVG,closeChapters,closeDeck,home,layer,openChapters,openHome,setGameInert} from './menu.js';
-import {LEVEL1,LEVEL7,storyHint,storyReact,storyResult,storySetup} from './levels.js';
+import {storyHint,storyLevelDef,storyReact,storyResult,storySetup} from './levels.js';
 import {sfxClick,sfxCrash,sfxLose,sfxUnlock,sfxWin} from './sound.js';
-/* story.js: level dialogue, mascot and spotlight. Levels 1 and 7 (the final boss) exist so far. */
+/* story.js: level dialogue, mascot and spotlight, for any defined level. */
 let curLevel=0;
 let storyOn=false,talk=null,talkRaf=0,storyWatch=0,entered=false;
 const nodeRect=k=>{const q=nodes()[k];if(!q)return null;const r=cv.getBoundingClientRect(),s=view.s;return{left:r.left+view.x+(q[0]-58)*s,top:r.top+view.y+(q[1]-48)*s,width:116*s,height:122*s}};
@@ -41,14 +41,14 @@ function follow(){if(!talk)return;const e=$('story'),[,,at,wait]=talk.lines[talk
  if(tall){e.classList.remove('up');e.style.setProperty('--aw',Math.min(780,r.left-24-e.querySelector('.guide').offsetWidth)+'px')}
  talkRaf=requestAnimationFrame(follow);if(wait&&wait())next()}
 
-function storyStart(level=0){curLevel=level;closeDeck();closeChapters();setGameInert(false);storyOn=true;entered=false;reset(0);storySetup(level);sim(.001);ready();say(level==6?LEVEL7.intro:LEVEL1.intro,storyResume)}
+function storyStart(level=0){curLevel=level;closeDeck();closeChapters();setGameInert(false);storyOn=true;entered=false;reset(0);storySetup(level);sim(.001);ready();say(storyLevelDef(level).intro,storyResume)}
 function storyStop(){storyOn=false;hideTalk()}
 function storyResume(){setPaused(false);setPause()}
 // after a new problem the game waits, so the player can think and shop
 function storyHold(){setPaused(true);setPause();$('start').style.display='block';$('start').textContent=t('story.continue')}
 function storyEvent(e){
  if(e.type=='crash'){sfxCrash();return crashBanner(setShout(t('story.serverCrashed')))}
- if(e.type=='talk'){if(e.beat.open?.length)sfxUnlock();panel();return say(e.beat.say,storyHold)}
+ if(e.type=='talk'){if(e.beat.open?.length)sfxUnlock();panel();return say(typeof e.beat.say=='function'?e.beat.say():e.beat.say,storyHold)}
  if(e.type=='react')return say([storyReact(e.beat.id)],storyResume,true);
  if(e.type=='hint')return say([storyHint()],storyHold,true);
  storyEnd(true)}

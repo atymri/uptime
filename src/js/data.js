@@ -93,6 +93,7 @@ function newState(mode){return{
  blame:{db:0,app:0,thr:0,queue:0,slow:0,conn:0},cause:null, // lose-cause attribution
  flash:0,         // cache-hit flash until this clock time
  story:false,open:[],next:0,reacted:0,crashed:false,hinted:false, // story-mode progress
+ est:null,        // forecast-vs-capacity tracking (levels with an estimate to check)
  level:0,         // story level index (0 = first, 6 = final boss)
  T:0,ceil:0,ceilPrev:0, // boss clock, player's sustainable-rps ceiling (last normal wave)
  pend:null,mit:null,chKey:null,phKey:null,partDown:null,flap:null, // incident question + phase mechanics
@@ -153,12 +154,13 @@ export function setCanvasTheme(v){return T=v}
 export function setLast(v){return last=v}
 export function setClock(v){return clock=v}
 
-// economy helpers (read live state S and catalog U)
-const appN=()=>1+S.L.h;
-const cap=()=>INST[Math.min(S.L.v,INST.length-1)].cap;
-const dbcap=()=>DBCAP[Math.min(S.L.db,DBCAP.length-1)];
-const drain=()=>[6,12,24,48,96,160][Math.min(S.L.wk,5)];
-const nsh=()=>[1,2,4,8][Math.min(S.L.shard,3)];
+// economy helpers (read live state S and catalog U; L can be passed to
+// price a hypothetical build, e.g. the forecast capacity check)
+const appN=(L=S.L)=>1+L.h;
+const cap=(L=S.L)=>INST[Math.min(L.v,INST.length-1)].cap;
+const dbcap=(L=S.L)=>DBCAP[Math.min(L.db,DBCAP.length-1)];
+const drain=(L=S.L)=>[6,12,24,48,96,160][Math.min(L.wk,5)];
+const nsh=(L=S.L)=>[1,2,4,8][Math.min(L.shard,3)];
 const price=(k,i)=>{
  if(k=='v')return INST[i+1]&&INST[i+1].p;
  if(k=='lb')return [70,180,420][i];

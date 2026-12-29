@@ -1,7 +1,7 @@
 import {CACHE_SIZE,DBCAP,LB_CAP,USL_A,USL_B,tier} from './core.js';
 import {rnd,rndInt,rndPick,rndRange} from './rng.js';
 import {ATK_GAP,ATK_WIN,BLOCK,BOSS_CEIL,BOSS_K,EV,EX,PH_LEN,U,nsh,cap,dbcap,drain,speed} from './data.js';
-import {LEVEL1,LEVEL7} from './levels.js';
+import {storyPay} from './levels.js';
 // engine.js: pure simulation step. It mutates the given state object S
 // (money, hp, queue, metrics...) and returns the events the UI should react to.
 // It never touches the DOM, the canvas, or the clock — so it can run headless in Node.
@@ -64,11 +64,11 @@ function clusterOf(S, L, dt, regM = 1, bm = 1) {
   const alpha = USL_A * Math.pow(.72, Math.min(3, L.cache));
   const beta  = USL_B * Math.pow(.72, Math.min(3, L.cp));
   const usl = n / (1 + alpha * (n - 1) + beta * n * (n - 1));
-  const c = cap() * usl / n * regM * bm; // effective capacity of one server (x regions, x boss boost/stun)
+  const c = cap(L) * usl / n * regM * bm; // effective capacity of one server (x regions, x boss boost/stun)
   const hot = n == 1 ? 1 : L.lb ? 1 / n : .7;
 
   // auto-scaler: metric arrives late, the new instance cold-starts, scale-in is slow
-  const exTarget = L.ex && (S.m.cpu || 0) > .8 ? Math.min(1, L.ex * .2) : 0;
+  const exTarget = L.ex && (S.m.cpu || 0) > .8 ? Math.min(1, L.ex * .3) : 0;
   S.ex = (S.ex || 0) + (exTarget - (S.ex || 0)) * Math.min(1, dt / (exTarget > (S.ex || 0) ? 4 : 8));
   const exF = S.ex || 0;
   const el = l => c * (1 + exF * Math.min(1, Math.max(0, l / c - .8)));
@@ -177,7 +177,7 @@ function queueOf(S, L, dt, f, J, regM = 1) {
   if (L.q) {
     // dt=0 is a metrics refresh (paused buy/sell/upgrade): report the drain
     // rate the workers would sustain, without moving the queue itself
-    jobs = Math.min(S.dbDown ? 0 : drain() * regM, dt ? S.queue / dt + f * J : drain() * regM);
+    jobs = Math.min(S.dbDown ? 0 : drain(L) * regM, dt ? S.queue / dt + f * J : drain(L) * regM);
     S.queue = Math.max(0, S.queue + (f * J - jobs) * dt);
     if (S.queue > 300) { over = dt ? (S.queue - 300) / dt : 0; S.queue = Math.min(S.queue, 300); }
   }
@@ -190,7 +190,7 @@ function databaseOf(S, L, w, tr, hit, f, jobs, over, admit, aok, regM = 1, bm = 
   const perConn = 20 / (1 + .8 * L.cp);       // PgBouncer keeps fewer connections per server
   const conns = (1 + L.h) * perConn * (fx.has('api') && !L.cb ? 2 : 1); // boss: partner API timeouts pile up connections
   const connFactor = Math.min(1, maxConn / Math.max(1, conns));
-  const shards = nsh();
+  const shards = nsh(L);
   const skew = L.shard ? 1 - .35 * (1 - 1 / shards) * (L.cache ? .35 : 1) : 1;
   const shardEff = shards * skew;
 
@@ -198,8 +198,8 @@ function databaseOf(S, L, w, tr, hit, f, jobs, over, admit, aok, regM = 1, bm = 
   const qr = L.idx ? 1 + (w.q - 1) * .45 : w.q, ixR = L.idx ? .8 : 1, ixW = L.idx ? 1.15 : 1;
   const dbR = qr * ixR * f * (tr.R * (1 - hit) + .5 * tr.A + 3 * tr.miss + tr.bp);
   const dbW = w.q * ixW * (2 * f * tr.Wr + (L.q ? jobs : 2 * f * tr.J)) * (1 + .12 * (L.rg || 0)); // cross-region replication amplifies writes
-  const dbReadCap = dbcap() * shardEff * (1 + .8 * L.rep) * (1 + .15 * L.cp) * connFactor * regM * bm * (fx.has('hotkey') ? .7 : 1);
-  const dbWriteCap = dbcap() * shardEff * .6 * (1 + .15 * L.cp) * connFactor * regM * bm * (fx.has('rowlock') ? .5 : 1);
+  const dbReadCap = dbcap(L) * shardEff * (1 + .8 * L.rep) * (1 + .15 * L.cp) * connFactor * regM * bm * (fx.has('hotkey') ? .7 : 1);
+  const dbWriteCap = dbcap(L) * shardEff * .6 * (1 + .15 * L.cp) * connFactor * regM * bm * (fx.has('rowlock') ? .5 : 1);
   const ur = dbR / Math.max(1, dbReadCap), uwr = dbW / Math.max(1, dbWriteCap);
   const udb = Math.max(ur, uwr);
   const dok = Math.min(1, 1 / udb);
@@ -216,7 +216,11 @@ function databaseOf(S, L, w, tr, hit, f, jobs, over, admit, aok, regM = 1, bm = 
 }
 
 function latencyOf(S, L, tr, cl, db, load, admit, lbCap, lbLoad) {
-  const up = Object.keys(U).reduce((s, k) => s + L[k] * U[k].upkeep, 0) * (1 + .25 * (L.rg || 0)); // every region runs its own copy
+  // upkeep per part level; the auto-scaler only bills for the capacity it
+  // has actually spun up, so scaling in during a quiet hour really saves
+  // money (manual servers bill whether they are busy or not)
+  const exFrac = L.ex ? Math.min(1, (S.ex || 0) / Math.min(1, L.ex * .3)) : 0;
+  const up = Object.keys(U).reduce((s, k) => s + L[k] * U[k].upkeep * (k == 'ex' ? exFrac : 1), 0) * (1 + .25 * (L.rg || 0)); // every region runs its own copy
   const ua = cl.hot * load * admit / Math.max(1, cl.c);
   const lat = (20 / (1 - .9 * Math.min(ua, .95)) + db.touch / Math.max(1, tr.core) * 15 * db.qr / (1 - .9 * Math.min(db.udb, .95)) + (L.q ? 0 : tr.J / tr.rps * 400) + Math.min(L.shard, 3) * 8
     + (L.rg || 0) * 9 + Math.max(0, db.conns / db.maxConn - 1) * 30 + (L.lb ? Math.max(0, lbLoad / lbCap - 1) * 40 : 0) + db.lag * 8) * (1 - tr.I / tr.rps)
@@ -232,7 +236,7 @@ function latencyOf(S, L, tr, cl, db, load, admit, lbCap, lbLoad) {
 // money, served/failed counters, and the SLO error budget (the HP bar)
 function economyOf(S, dt, tr, db, la) {
   // stale reads (lagging replicas / cache) annoy users, so they pay less
-  S.money = Math.max(0, S.money + (db.ok * .13 * (S.story ? (S.level == 6 ? LEVEL7.pay : LEVEL1.pay) : 1) * (1 - .5 * db.stale) - la.up) * dt);
+  S.money = Math.max(0, S.money + (db.ok * .13 * (S.story ? storyPay(S.level) : 1) * (1 - .5 * db.stale) - la.up) * dt);
   S.served += db.ok * dt;
   S.failed = (S.failed || 0) + Math.max(0, tr.all - db.ok) * dt;
 
@@ -294,6 +298,12 @@ function computeStep(S, dt, waveFn){
   if (!w.boss && S.wave >= 12) S.ceilPrev = S.ceil;
 
   S.m = metricsOf(S, L, w, tr, cl, ca, ad, sv, db, la, ec.allowed);
+  // sustainable rps at the current mix, crediting a ramped auto-scaler:
+  // the busiest server against its effective capacity, the database, the
+  // balancer. This is the number the forecast gauge compares against the
+  // predicted peak, so buying/selling moves it immediately (dt=0 refresh).
+  const busy = cl.hot * ad.load, useCap = Math.max(.05, busy / Math.max(1, cl.el(busy)), db.udb, L.lb ? ad.lbLoad / Math.max(1, ad.lbCap) : 0);
+  S.m.capRps = Math.min(1e6, tr.rps / useCap);
 
   // boss attacks: the boss aims at one part; tap it before the ring runs out
   // (defend()). Timers run in real seconds (dt / speed), so x4 speed stays fair.
@@ -352,4 +362,16 @@ function resolveChoice(S, r) {
   if (R == 'good') S.hp = Math.min(100, S.hp + 8);
   return true;
 }
-export {computeStep, defend, resolveChoice};
+// Capacity of the player's current build against a forecast peak, measured
+// by running the real engine on a clone at that rps and mix (mix sums to 10,
+// like the level data). The auto-scaler is counted fully ramped and the
+// cache warm, so the gauge answers "if the peak came now and stayed, could
+// this build hold it?" — the same physics the wave itself will use.
+function forecastCap(S, rps, mix) {
+  const c = { ...S, L: { ...S.L }, m: {}, P: [], blame: { ...S.blame }, queue: 0,
+    ex: Math.min(1, S.L.ex * .3), warm: 0, down: null, dbDown: null, flap: null,
+    pend: null, atk: null, partDown: null, stun: null, boost: null };
+  computeStep(c, 0, () => ({ name: '', tip: '', q: 1, rps, mix: mix.map(x => x / 10) }));
+  return c.m.capRps || 0;
+}
+export {computeStep, defend, forecastCap, resolveChoice};
