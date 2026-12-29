@@ -361,3 +361,12 @@ test('chapter catalog: chapter 4 completes volume 1 without opening it', () => {
   assert.ok(chapter.catalog.every(l => l.title.every(Boolean) && l.mechanic.every(Boolean)));
   assert.equal(CHAPTERS.slice(1, 4).reduce((n, c) => n + c.catalog.length, 0), 14);
 });
+
+test('chapter catalog: chapters 5-6 cover volume 2 chapters 1-6', () => {
+  for (const chapter of CHAPTERS.slice(4, 6)) {
+    assert.equal(chapter.open, false);
+    assert.equal(chapter.catalog.length, chapter.levels);
+    assert.ok(chapter.catalog.every(l => l.book >= chapter.book[0] && l.book <= chapter.book[1]));
+    assert.ok(chapter.catalog.every(l => l.title.every(Boolean) && l.mechanic.every(Boolean)));
+  }
+});

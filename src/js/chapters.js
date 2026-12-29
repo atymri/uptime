@@ -20,8 +20,14 @@ const CHAPTERS=[
   {book:14,title:['همه همزمان پلی زدن','Everyone pressed play'],mechanic:['CDN، سپر مبدأ و پخش تکه‌ای','CDN, origin shield and chunked playback']},
   {book:15,title:['فایل رو دو جا ویرایش کردی','You edited the file in two places'],mechanic:['تکه‌بندی، حذف تکراری و حل تعارض نسخه','Chunking, deduplication and version conflicts']},
   {book:16,title:['مصاحبه‌گر گفت: از اول طراحی کن','The interviewer said: design it again'],mechanic:['باس جمع‌بندی جلد ۱','Volume 1 synthesis boss']}]},
- {id:'location',volume:2,book:[1,3],levels:3,open:false,art:'map'},
- {id:'queue-alarm',volume:2,book:[4,6],levels:3,open:false,art:'queue'},
+ {id:'location',volume:2,book:[1,3],levels:3,open:false,art:'map',catalog:[
+  {book:1,title:['نزدیک‌ترین پیتزا، دورترین سرور','Nearest pizza, farthest server'],mechanic:['Geohash، Quadtree و نمایهٔ مکانی','Geohash, quadtree and spatial index']},
+  {book:2,title:['دوستت نزدیکه، لوکیشنش قدیمیه','Your friend is near, their location is old'],mechanic:['نمونه‌برداری لوکیشن و Pub/Sub مکانی','Location sampling and spatial pub/sub']},
+  {book:3,title:['ترافیک عوض شد، نقشه نفهمید','Traffic changed, the map missed it'],mechanic:['کش کاشی نقشه و مسیریابی','Map tile cache and routing']}]},
+ {id:'queue-alarm',volume:2,book:[4,6],levels:3,open:false,art:'queue',catalog:[
+  {book:4,title:['پیام رفت، ولی نرسید','The message left, but never arrived'],mechanic:['پارتیشن لاگ و گروه مصرف‌کننده','Log partitions and consumer groups']},
+  {book:5,title:['داشبورد سبز بود، سایت خوابیده بود','Dashboard green, site down'],mechanic:['متریک، کاهش نمونه و هشدار','Metrics, downsampling and alerting']},
+  {book:6,title:['یه کلیک، هزار بار شمرده شد','One click, counted a thousand times'],mechanic:['تجمیع جریانی و رویداد دیررس','Stream aggregation and late events']}]},
  {id:'saved',volume:2,book:[7,10],levels:4,open:false,art:'storage'},
  {id:'money',volume:2,book:[11,13],levels:3,open:false,art:'exchange'},
 ];
