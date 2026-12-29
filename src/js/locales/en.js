@@ -396,7 +396,6 @@ export const en = {
   "ui.back": "Back",
   "ui.chapters": "Chapters",
   "ui.chapter": "Chapter",
-  "ui.volume": "Volume",
   "ui.bookCredit": "Based on System Design Interview by Alex Xu",
   "ui.bookRepo": "source repo",
   "ui.openChapter": "Open chapter",
