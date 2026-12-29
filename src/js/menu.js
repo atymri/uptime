@@ -109,8 +109,8 @@ function renderDeck(deal){deck.innerHTML=city()+`<button class="back">${t('ui.ba
  <nav><button data-step="-1" aria-label="previous">‹</button><div class="dots">${LEVELS.map(()=>'<i></i>').join('')}</div><button data-step="1" aria-label="next">›</button></nav>`;
  for(const e of deck.querySelectorAll('[data-k]'))pic(e,e.dataset.k);syncSoundButtons();place()}
 function place(){const mid=Math.round(deckAt);deck.querySelectorAll('.qcard').forEach((e,i)=>{const d=i-deckAt,a=Math.abs(d);e.style.zIndex=50-Math.round(a*5);
-  e.style.transform=`rotate(${d*6.5}deg) scale(${1-a*.01})`; // gentler arc: bigger-radius pivot farther below the pile keeps the same card spacing, levels always left-to-right, centre never moves
-  e.style.opacity=clamp((4-a)*1.5,0,1);e.style.pointerEvents=a>3.5?'none':'';e.inert=a>3.5;
+  e.style.transform=`rotate(${d*4.3}deg) scale(${1-a*.015})`; // wide-radius fan: pivot far below the pile, each card steps ~64% of a card width so neighbours stay readable, levels always left-to-right
+  e.style.opacity=clamp((3.2-a)*1.2,0,1);e.style.pointerEvents=a>2.8?'none':'';e.inert=a>2.8;
   e.classList.toggle('top',i==mid)});
  deck.querySelectorAll('.dots i').forEach((e,i)=>e.classList.toggle('on',i==mid));
  const [a,b]=deck.querySelectorAll('[data-step]');a.disabled=mid==0;b.disabled=mid==LEVELS.length-1}
@@ -142,7 +142,7 @@ export {LEVELS,OPEN,botSVG,chapters,city,closeChapters,closeDeck,deck,deckAt,dra
 export function initMenu(){
 window.addEventListener('resize',placeRays);
 document.addEventListener('pointerdown',e=>{swiped=false;if(!deck||deck.hidden||e.button||!e.target.closest('#deck')||e.target.closest('nav,.back,.thm,.lang,.sound'))return;
- const c=deck.querySelector('.qcard');swipe={x:e.clientX,at:deckAt,unit:c.offsetWidth*.48,id:e.pointerId}});
+ const c=deck.querySelector('.qcard');swipe={x:e.clientX,at:deckAt,unit:c.offsetWidth*.64,id:e.pointerId}});
 document.addEventListener('pointermove',e=>{if(!swipe||e.pointerId!=swipe.id)return;const dx=e.clientX-swipe.x;
  if(!swiped){if(Math.abs(dx)<8)return;swiped=true;dragging(true)}
  deckAt=clamp(swipe.at-dx/swipe.unit,-.3,LEVELS.length-.7);place()});
