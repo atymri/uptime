@@ -340,3 +340,15 @@ test('chapters: eight book-based chapters, 34 levels, only chapter 1 open', () =
   }
   setLang('en');
 });
+
+test('chapter catalog: volume 1 chapters 2-3 list every locked level bilingually', () => {
+  for (const chapter of CHAPTERS.slice(1, 3)) {
+    assert.equal(chapter.catalog.length, chapter.levels);
+    assert.equal(chapter.open, false);
+    for (const level of chapter.catalog) {
+      assert.ok(level.book >= chapter.book[0] && level.book <= chapter.book[1]);
+      assert.equal(level.title.length, 2); assert.ok(level.title.every(Boolean));
+      assert.equal(level.mechanic.length, 2); assert.ok(level.mechanic.every(Boolean));
+    }
+  }
+});

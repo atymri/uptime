@@ -3,8 +3,18 @@
    them is actually built; listing a chapter here never opens unfinished work. */
 const CHAPTERS=[
  {id:'first-shift',volume:1,book:[1,3],levels:7,open:true,art:'scale'},
- {id:'numbers',volume:1,book:[4,8],levels:5,open:false,art:'hash'},
- {id:'one-post',volume:1,book:[9,13],levels:5,open:false,art:'fanout'},
+ {id:'numbers',volume:1,book:[4,8],levels:5,open:false,art:'hash',catalog:[
+  {book:4,title:['ربات‌ها صف رو دور زدن','Bots skipped the line'],mechanic:['محدودکنندهٔ نرخ: سطل توکن و پنجرهٔ لغزان','Rate limiter: token bucket and sliding window']},
+  {book:5,title:['یه سرور رفت، همه‌چیز جابه‌جا شد','One server left, everything moved'],mechanic:['هش سازگار و گره مجازی','Consistent hashing and virtual nodes']},
+  {book:6,title:['سه نسخه، سه جواب مختلف','Three copies, three answers'],mechanic:['ذخیرهٔ کلید-مقدار، Quorum و تکثیر','Key-value store, quorum and replication']},
+  {book:7,title:['دو سفارش، یه شماره','Two orders, one number'],mechanic:['شناسهٔ Snowflake و انحراف ساعت','Snowflake IDs and clock skew']},
+  {book:8,title:['لینک کوتاه شد، دردسر بلند','Short link, long trouble'],mechanic:['کوتاه‌کنندهٔ URL و کش خواندن','URL shortener and read cache']}]},
+ {id:'one-post',volume:1,book:[9,13],levels:5,open:false,art:'fanout',catalog:[
+  {book:9,title:['خزنده اومد، سایت خوابید','The crawler came, the site slept'],mechanic:['مرز خزش و ادب خزنده','Crawler frontier and politeness']},
+  {book:10,title:['پیامک رسید، سه بار رسید','The text arrived, three times'],mechanic:['کانال اعلان و صف پیام مرده','Notification channels and dead-letter queue']},
+  {book:11,title:['سلبریتی پست گذاشت','A celebrity posted'],mechanic:['Fan-out هنگام نوشتن، خواندن و ترکیبی','Write, read and hybrid fan-out']},
+  {book:12,title:['آنلاین بود، ولی جواب نداد','Online, but not answering'],mechanic:['حضور کاربر و همگام‌سازی آفلاین','Presence and offline sync']},
+  {book:13,title:['تایپ کردی «س»، سرور لرزید','You typed “s”, the server shook'],mechanic:['Trie و پیشنهادهای Top-K','Trie and top-K suggestions']}]},
  {id:'big-file',volume:1,book:[14,16],levels:4,open:false,art:'video'},
  {id:'location',volume:2,book:[1,3],levels:3,open:false,art:'map'},
  {id:'queue-alarm',volume:2,book:[4,6],levels:3,open:false,art:'queue'},
